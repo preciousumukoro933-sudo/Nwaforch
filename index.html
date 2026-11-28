@@ -195,6 +195,19 @@ textarea{min-height:110px;resize:vertical}
 .cta h2{font-size:clamp(30px,3.6vw,44px)}
 @media (max-width:980px){.story{grid-template-columns:1fr;gap:40px}.themes{grid-template-columns:1fr;gap:36px}}
 @media (max-width:700px){.page-head{padding:120px 0 52px}}
+
+.top{position:fixed;transition:background .3s,box-shadow .3s}
+.top.scrolled{background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.top.scrolled .nav{height:62px}
+.nav{transition:height .3s}
+.crumb{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--taupe);margin-bottom:22px}
+.crumb a{color:var(--mocha);text-underline-offset:4px;text-decoration-color:var(--lime)}
+.next-page{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:44px 0;border-top:1px solid var(--line)}
+.next-page span{font-family:var(--serif);font-size:clamp(24px,3vw,34px)}
+.fnav{display:flex;gap:22px;flex-wrap:wrap;list-style:none}
+.fnav a{color:var(--taupe);text-decoration:none}.fnav a:hover{color:var(--mocha)}
+.totop{background:none;border:0;font:inherit;color:var(--mocha);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lime)}
+.foot{align-items:center}
 </style>
 </head>
 <body>
@@ -202,7 +215,7 @@ textarea{min-height:110px;resize:vertical}
 <header class="top">
   <div class="wrap nav">
     <a class="logo" href="/">Charity Nwafor</a>
-    <ul class="links" id="links"><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul>
+    <ul class="links" id="links"><li><a href="/" aria-current="page">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul>
     <div class="right">
       <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
@@ -330,7 +343,7 @@ textarea{min-height:110px;resize:vertical}
 </section>
 </main>
 
-<div class="wrap foot"><span>© 2026 Charity Nwafor</span><span>Faith, purpose and intentional living</span></div>
+<div class="wrap foot"><span>© 2026 Charity Nwafor</span><ul class="fnav"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul><button class="totop" type="button">Back to top</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -368,6 +381,12 @@ form.onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim(),t=$('fText'
  form.classList.remove('open');open.setAttribute('aria-expanded',false);open.textContent='Write a review';say('Review posted. It shows once Charity approves it.')};
 }
 
+
+const topbar=document.querySelector('.top');const onScroll=()=>topbar.classList.toggle('scrolled',scrollY>12);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const closeMenu=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded',false);menu.setAttribute('aria-label','Open menu')};
+document.addEventListener('click',e=>{if(links.classList.contains('open')&&!links.contains(e.target)&&!menu.contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){closeMenu();menu.focus()}});
+document.querySelectorAll('.totop').forEach(b=>b.onclick=()=>scrollTo({top:0,behavior:'smooth'}));
 </script>
 </body>
 </html>
