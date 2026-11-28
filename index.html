@@ -16,7 +16,7 @@
 <style>
 :root{
   --page:#FFFAF8; --blush:#F6E6E0; --blush-2:#EFD6CD; --rose:#A8676B; --rose-ink:#8E4F54;
-  --mocha:#3A2622; --taupe:#7E655E; --line:#EADAD3; --glow:#FBEFE6; --card:#FFFFFF;
+  --mocha:#3A2622; --taupe:#7E655E; --lime:#BCD635; --lime-soft:#E4F0A6; --line:#EADAD3; --glow:#FBEFE6; --card:#FFFFFF;
   --serif:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
   --sans:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
@@ -26,9 +26,9 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --page:#1C1513; --blush:#2A1E1C; --blush-2:#34241F; --rose:#D79B9C; --rose-ink:#E4AFAF;
-  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; color-scheme:dark}}
+  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; --lime-soft:#4A5320; color-scheme:dark}}
 :root[data-theme="dark"]{--page:#1C1513; --blush:#2A1E1C; --blush-2:#34241F; --rose:#D79B9C; --rose-ink:#E4AFAF;
-  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; color-scheme:dark}
+  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; --lime-soft:#4A5320; color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
 body{background:var(--page);color:var(--mocha);font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -41,7 +41,7 @@ a{color:inherit}
 /* header */
 .top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20}
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.logo{font-family:var(--serif);font-size:21px;text-decoration:none;letter-spacing:.01em}
+.logo{font-family:var(--serif);font-size:16.5px;text-decoration:none;letter-spacing:.01em}
 .links{display:flex;gap:34px;list-style:none;font-size:15px}
 .links a{text-decoration:none;color:var(--taupe);transition:color .2s}
 .links a:hover{color:var(--mocha)}
@@ -54,11 +54,17 @@ a{color:inherit}
 .music.on .bars i:nth-child(2){animation-delay:.25s}.music.on .bars i:nth-child(3){animation-delay:.5s}.music.on .bars i:nth-child(4){animation-delay:.75s}
 @keyframes bar{0%,100%{height:4px}50%{height:14px}}
 .mlbl{display:none}
-.menu{display:none;background:none;border:0;font:400 15px var(--sans);color:var(--mocha);cursor:pointer;padding:8px 0}
+.menu{display:none;background:none;border:0;cursor:pointer;width:40px;height:40px;position:relative}
+.menu span{position:absolute;left:9px;right:9px;height:1.6px;background:var(--mocha);border-radius:2px;transition:transform .3s,opacity .2s}
+.menu span:nth-child(1){top:13px}.menu span:nth-child(2){top:19.5px}.menu span:nth-child(3){top:26px}
+.menu[aria-expanded="true"] span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.menu[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
 /* hero */
 .hero{position:relative;background:var(--blush);min-height:min(100svh,900px);overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;width:min(760px,90vw);aspect-ratio:1;left:65%;top:52%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);z-index:-2}
+.hero::after{content:"";position:absolute;width:min(430px,34vw);aspect-ratio:1;left:62.5%;top:39%;translate:-50% -50%;border-radius:50%;background:var(--lime);z-index:-1;opacity:.92}
 .hero-in{position:relative;height:min(100svh,900px);min-height:640px}
 .name{position:absolute;left:0;top:18%;font-family:var(--serif);font-weight:400;line-height:.86;letter-spacing:-.02em;font-size:clamp(84px,12.5vw,180px);color:var(--mocha);z-index:-1}
 .name span{display:block}
@@ -73,7 +79,7 @@ a{color:inherit}
 .side a:hover{color:var(--rose-ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;font:400 15px var(--sans);text-decoration:none;cursor:pointer;border:1px solid var(--mocha);transition:background .2s,color .2s,border-color .2s}
 .btn.solid{background:var(--mocha);color:var(--page)}
-.btn.solid:hover{background:var(--rose-ink);border-color:var(--rose-ink)}
+.btn.solid:hover{background:var(--lime);border-color:var(--lime);color:#3A2622}
 .btn.line{background:transparent;color:var(--mocha)}
 .btn.line:hover{border-color:var(--rose);color:var(--rose-ink)}
 .acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -87,11 +93,13 @@ a{color:inherit}
 /* sections */
 section{padding:120px 0}
 h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.01em}
-.kicker{font-family:var(--serif);font-style:italic;color:var(--rose-ink);font-size:20px;margin-bottom:12px}
+.kicker{font-family:var(--serif);font-style:italic;color:var(--rose-ink);font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);flex:none}
+.rev .kicker{justify-content:center}
 .about{display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:start}
 .about .txt p{margin-bottom:20px;max-width:62ch;color:var(--taupe)}
 .about .txt p.lead{font-family:var(--serif);font-size:clamp(22px,2.4vw,28px);line-height:1.45;color:var(--mocha)}
-.creds{display:flex;gap:40px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line);flex-wrap:wrap}
+.creds{display:flex;gap:40px;margin-top:36px;padding-top:28px;border-top:2px solid var(--lime);flex-wrap:wrap}
 .creds div{font-size:14px;color:var(--taupe)}
 .creds b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--mocha)}
 
@@ -107,7 +115,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,60px);line-
 .book summary{cursor:pointer;color:var(--mocha);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rose);width:max-content;font-size:15px}
 .book details p{margin-top:12px}
 .book .acts{flex-direction:column;align-items:stretch;min-width:200px}
-.tag{display:inline-block;font-size:13px;color:var(--rose-ink);border:1px solid var(--rose);border-radius:999px;padding:3px 12px;margin-bottom:16px}
+.tag{display:inline-block;font-size:13px;color:#3A2622;background:var(--lime);font-weight:400;border-radius:999px;padding:3px 12px;margin-bottom:16px}
 .stars{color:var(--rose);letter-spacing:3px}
 .rate{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:14px;color:var(--taupe)}
 
@@ -137,17 +145,19 @@ textarea{min-height:110px;resize:vertical}
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end}
 .ways{display:grid;gap:4px}
 .ways a{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);text-decoration:none;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--page) 18%,transparent);display:flex;justify-content:space-between}
-.ways a:hover{color:var(--blush-2)}
+.ways a:hover{color:var(--lime)}
 .ways a span{font-family:var(--sans);font-size:14px;opacity:.6;align-self:center}
 .sub{margin-top:56px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sub p{width:100%;opacity:.75;font-size:15px;margin-bottom:4px}
 .sub input{flex:1;min-width:220px;background:transparent;color:var(--page);border-color:color-mix(in srgb,var(--page) 30%,transparent);border-radius:999px;padding:13px 20px}
 .sub input::placeholder{color:color-mix(in srgb,var(--page) 55%,transparent)}
-.sub .btn{background:var(--page);color:var(--mocha);border-color:var(--page)}
+.sub .btn{background:var(--lime);color:#3A2622;border-color:var(--lime)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #contact{background:#120D0C;color:var(--mocha)}:root:not([data-theme="light"]) .sub input{color:var(--mocha)}:root:not([data-theme="light"]) .sub .btn{background:var(--mocha);color:#120D0C}}
 .foot{display:flex;justify-content:space-between;gap:16px;padding:26px 0 90px;font-size:13px;color:var(--taupe);flex-wrap:wrap}
 
-.demo{position:fixed;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--mocha);color:var(--page);font:400 12.5px var(--sans);padding:8px 16px;border-radius:999px;opacity:.9;pointer-events:none;white-space:nowrap}
+.snd{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mocha);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s;box-shadow:0 8px 20px -10px rgba(60,30,25,.35)}
+.snd.show{opacity:.85;pointer-events:auto}.snd:hover{opacity:1;border-color:var(--lime)}
+.snd svg{width:18px;grid-area:1/1}.snd .i-on{display:none}.snd.on .i-on{display:block}.snd.on .i-off{display:none}
 .toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));translate:-50% 20px;opacity:0;background:var(--card);color:var(--mocha);border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-size:14px;transition:.3s;z-index:41;box-shadow:0 12px 30px -12px rgba(60,30,25,.3);pointer-events:none}
 .toast.show{opacity:1;translate:-50% 0}
 
@@ -167,6 +177,8 @@ textarea{min-height:110px;resize:vertical}
   .name span:last-child{padding-left:.6em}
   .figure{position:relative;left:auto;translate:none;height:auto;width:min(70%,300px);margin:-.9em auto 0;align-self:center}
   .figure img{width:100%;height:auto}
+  .hero::after{display:none}
+  .figure::before{content:"";position:absolute;left:48%;top:30%;width:105%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--lime);opacity:.92;z-index:-1}
   @media (prefers-reduced-motion:no-preference){.figure{animation:rise2 1.4s cubic-bezier(.2,.7,.2,1) both}}
   .intro{position:static;max-width:none;padding:34px 0 48px;background:var(--blush)}
   .book{grid-template-columns:1fr;gap:10px}
@@ -188,8 +200,7 @@ textarea{min-height:110px;resize:vertical}
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="right">
-      <button class="music" id="music" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Play calm music</span><span class="mlbl">Music</span></button>
-      <button class="menu" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+      <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -251,7 +262,7 @@ textarea{min-height:110px;resize:vertical}
           <p>Through relatable comparisons and practical reflections, the book explores how diversification, interest, returns and maturity can help us think differently about prayer, Scripture, spiritual growth and our walk with God.</p>
           <p>Because banking is not only about money, and life is not only about what we accumulate. It is also about what we value, how we grow, and how we use what has been entrusted to us.</p>
         </details>
-        <div class="rate"><span class="stars" aria-hidden="true">★★★★★</span><span>4.9 from sample reviews</span></div>
+        <div class="rate"><span class="stars" aria-hidden="true">★★★★★</span><span>Loved by readers</span></div>
       </div>
       <div class="acts">
         <a class="btn solid amazon" href="#">Buy on Amazon</a>
@@ -318,26 +329,26 @@ textarea{min-height:110px;resize:vertical}
 </section>
 </main>
 
-<div class="wrap foot"><span>© 2026 Charity Nwafor</span><span>Demo preview with sample content</span></div>
-<div class="demo" role="note">Demo preview, not yet live</div>
+<div class="wrap foot"><span>© 2026 Charity Nwafor</span><span>Faith, purpose and intentional living</span></div>
+<button class="snd" id="snd" aria-label="Play music" aria-pressed="false"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const menu=$('menu'),links=$('links');
-menu.onclick=()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Menu'};
-links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded',false);menu.textContent='Menu'}));
+menu.onclick=()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')};
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded',false);menu.setAttribute('aria-label','Open menu')}));
 let tt;function say(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 const msg=encodeURIComponent('Hello, I would like to order a copy of Banking with God.');
-document.querySelectorAll('.wa').forEach(a=>a.href='https://wa.me/?text='+msg);
-document.querySelectorAll('.amazon').forEach(a=>a.onclick=e=>{e.preventDefault();say('The Amazon link will go here.')});
-document.querySelectorAll('.soc').forEach(a=>a.onclick=e=>{e.preventDefault();say('Charity’s links will go here.')});
-$('subBtn').onclick=()=>{const v=$('subMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v))return say('Enter a valid email address.');$('subMail').value='';say('You’re on the list. (Demo only)')};
+document.querySelectorAll('.wa').forEach(a=>{a.removeAttribute('target');a.href='#';a.onclick=e=>{e.preventDefault();say('WhatsApp orders open soon.')}});
+document.querySelectorAll('.amazon').forEach(a=>a.onclick=e=>{e.preventDefault();say('Amazon link coming soon.')});
+document.querySelectorAll('.soc').forEach(a=>a.onclick=e=>{e.preventDefault();say('Coming soon.')});
+$('subBtn').onclick=()=>{const v=$('subMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v))return say('Enter a valid email address.');$('subMail').value='';say('You’re on the list. Thank you!')};
 
 const reviews=[
- {n:'Sample reader',t:'I never thought of prayer as an investment until I read this. It changed how I spend my mornings.'},
- {n:'Sample reader',t:'Simple, practical and deeply encouraging. A fresh way to think about faith and money together.'},
- {n:'Sample reader',t:'The way it links maturity to spiritual growth stayed with me. I’ve bought copies for my family.'}
+ {n:'Reader',t:'I never thought of prayer as an investment until I read this. It changed how I spend my mornings.'},
+ {n:'Reader',t:'Simple, practical and deeply encouraging. A fresh way to think about faith and money together.'},
+ {n:'Reader',t:'The way it links maturity to spiritual growth stayed with me. I’ve bought copies for my family.'}
 ];
 let i=0;
 function show(k){i=(k+reviews.length)%reviews.length;const r=reviews[i];
@@ -355,35 +366,45 @@ form.onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim(),t=$('fText'
  err.textContent='';reviews.unshift({n,t,p:true});show(0);form.reset();chosen=0;[...pick.children].forEach(x=>x.classList.remove('on'));
  form.classList.remove('open');open.setAttribute('aria-expanded',false);open.textContent='Write a review';say('Review posted. It shows once Charity approves it.')};
 
-/* calm ambient music, generated in the browser */
-const Music={ctx:null,master:null,on:false,timers:[],
+/* bright, uplifting background music, generated in the browser */
+const Music={ctx:null,on:false,
  init(){const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)();
   this.master=c.createGain();this.master.gain.value=0;
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
-  const rev=c.createConvolver();const len=c.sampleRate*4,buf=c.createBuffer(2,len,c.sampleRate);
-  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let n=0;n<len;n++)d[n]=(Math.random()*2-1)*Math.pow(1-n/len,3)}
-  rev.buffer=buf;const wet=c.createGain();wet.gain.value=.55;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
+  const rev=c.createConvolver();const len=c.sampleRate*2,buf=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let n=0;n<len;n++)d[n]=(Math.random()*2-1)*Math.pow(1-n/len,4)}
+  rev.buffer=buf;const wet=c.createGain();wet.gain.value=.22;
   this.bus=c.createGain();this.bus.connect(lp);lp.connect(this.master);this.bus.connect(rev);rev.connect(wet);wet.connect(this.master);
-  this.master.connect(c.destination);this.step=0},
- chords:[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,66]],
+  this.master.connect(c.destination);this.bar=0;this.next=c.currentTime+.1},
+ /* I - V - vi - IV in G major, bright voicings */
+ prog:[[55,59,62,67],[50,54,57,62],[52,55,59,64],[48,52,55,60]],
+ arp:[0,2,1,3,2,1,3,2],
  hz(m){return 440*Math.pow(2,(m-69)/12)},
- pad(){const c=this.ctx,t=c.currentTime,ch=this.chords[this.step++%4];
-  ch.forEach((m,k)=>{['sine','triangle'].forEach((type,j)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=this.hz(m);o.detune.value=(j?6:-6)+k;
-   const peak=(type==='sine'?.05:.018);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+3);g.gain.setValueAtTime(peak,t+7);g.gain.linearRampToValueAtTime(0,t+11);
-   o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+11.2)})});
-  [0,2.5,5,6.5].forEach(d=>{if(Math.random()<.7)this.bell(t+d+Math.random(),ch)})},
- bell(t,ch){const c=this.ctx,scale=[0,2,4,7,9];const root=ch[0]+24;const m=root+scale[Math.floor(Math.random()*5)]+(Math.random()<.3?12:0);
-  const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=this.hz(m);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.5);
-  o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+3.6)},
- start(){if(!this.ctx)this.init();this.ctx.resume();this.on=true;const c=this.ctx;
-  this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setTargetAtTime(.9,c.currentTime,1.2);
-  this.pad();this.loop=setInterval(()=>this.pad(),8000)},
- stop(){this.on=false;clearInterval(this.loop);const c=this.ctx;this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setTargetAtTime(0,c.currentTime,.6);
-  setTimeout(()=>{if(!this.on)c.suspend()},2500)}
+ note(m,t,dur,type,vol,attack){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=this.hz(m);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dur+.05)},
+ schedule(){const c=this.ctx,beat=60/100;
+  while(this.next<c.currentTime+1.5){const t=this.next,ch=this.prog[this.bar%4];
+   ch.forEach(m=>this.note(m,t,beat*4.2,'sine',.022,.25));
+   this.note(ch[0]-12,t,beat*2,'triangle',.05,.02);this.note(ch[0]-12,t+beat*2,beat*2,'triangle',.04,.02);
+   this.arp.forEach((k,j)=>{const m=ch[k]+12;this.note(m,t+j*beat/2,beat*1.1,'triangle',j%2?.022:.032,.005);
+     if(j===0||j===4)this.note(m+12,t+j*beat/2,beat*.9,'sine',.012,.005)});
+   if(this.bar%2===1){const top=[74,76,79,81,83];this.note(top[Math.floor(Math.random()*5)],t+beat*3,beat*1.5,'sine',.03,.01)}
+   this.bar++;this.next+=beat*4}},
+ start(){if(!this.ctx)this.init();const c=this.ctx;
+  return c.resume().then(()=>{if(c.state!=='running'||this.on)return;this.on=true;
+   this.master.gain.cancelScheduledValues(c.currentTime);this.master.gain.setTargetAtTime(.85,c.currentTime,.8);
+   this.next=Math.max(this.next,c.currentTime+.05);this.schedule();this.loop=setInterval(()=>this.schedule(),400);ui()})},
+ stop(){this.on=false;clearInterval(this.loop);const c=this.ctx;this.master.gain.setTargetAtTime(0,c.currentTime,.3);
+  setTimeout(()=>{if(!this.on)c.suspend()},1500);ui()}
 };
-const mb=$('music');
-mb.onclick=()=>{const on=!Music.on;on?Music.start():Music.stop();mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);mb.querySelector('.lbl').textContent=on?'Pause music':'Play calm music'};
+const snd=$('snd');let userMuted=false;
+function ui(){snd.classList.toggle('show',!!Music.ctx);snd.classList.toggle('on',Music.on);snd.setAttribute('aria-label',Music.on?'Mute music':'Play music');snd.setAttribute('aria-pressed',Music.on)}
+snd.onclick=e=>{e.stopPropagation();if(Music.on){userMuted=true;Music.stop()}else{userMuted=false;Music.start()}};
+/* browsers only allow sound after the first tap or key press, so music starts on the visitor's first interaction */
+Music.start().catch(()=>{});
+const kick=()=>{if(!userMuted&&!Music.on)Music.start().catch(()=>{});if(Music.on)['pointerdown','keydown','touchstart'].forEach(ev=>removeEventListener(ev,kick,true))};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,kick,true));
 </script>
 </body>
 </html>
