@@ -36,7 +36,8 @@ a{color:inherit}
 /* header */
 .top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20}
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.logo{font-family:var(--serif);font-size:14.5px;text-decoration:none;letter-spacing:.01em}
+.logo{font-family:var(--serif);font-size:14.5px;text-decoration:none;letter-spacing:.01em;border:1px solid color-mix(in srgb,var(--mocha) 35%,transparent);border-radius:10px;padding:7px 14px;line-height:1.2;transition:border-color .2s,background .2s}
+.logo:hover{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,transparent)}
 .links{display:flex;gap:34px;list-style:none;font-size:15px}
 .links a{text-decoration:none;color:var(--taupe);transition:color .2s}
 .links a:hover{color:var(--mocha)}
