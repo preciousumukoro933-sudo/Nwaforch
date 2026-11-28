@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About Charity Nwafor</title>
+<meta name="description" content="The story of author Charity Nwafor, finance professional and woman of faith.">
+<meta property="og:title" content="Charity Nwafor, author">
+<meta property="og:description" content="Writing about faith, purpose and intentional living.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6E6E0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#FFFAF8; --blush:#F6E6E0; --blush-2:#EFD6CD; --rose:#A8676B; --rose-ink:#8E4F54;
+  --mocha:#3A2622; --taupe:#7E655E; --lime:#D9B77E; --lime-deep:#B8925A; --line:#EADAD3; --glow:#FBEFE6; --card:#FFFFFF;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{background:var(--page);color:var(--mocha);font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--blush)}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:2px}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+
+/* header */
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.logo{font-family:var(--serif);font-size:14.5px;text-decoration:none;letter-spacing:.01em}
+.links{display:flex;gap:34px;list-style:none;font-size:15px}
+.links a{text-decoration:none;color:var(--taupe);transition:color .2s}
+.links a:hover{color:var(--mocha)}
+.right{display:flex;align-items:center;gap:14px}
+.music{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--page) 70%,transparent);backdrop-filter:blur(6px);color:var(--mocha);font:400 14px var(--sans);padding:9px 16px 9px 14px;border-radius:999px;cursor:pointer}
+.music:hover{border-color:var(--rose)}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:2px;height:4px;background:var(--rose);border-radius:1px;transition:height .3s}
+.music.on .bars i{animation:bar 1.4s ease-in-out infinite}
+.music.on .bars i:nth-child(2){animation-delay:.25s}.music.on .bars i:nth-child(3){animation-delay:.5s}.music.on .bars i:nth-child(4){animation-delay:.75s}
+@keyframes bar{0%,100%{height:4px}50%{height:14px}}
+.menu{display:none;background:none;border:0;cursor:pointer;width:40px;height:40px;position:relative}
+.menu span{position:absolute;left:9px;right:9px;height:1.6px;background:var(--mocha);border-radius:2px;transition:transform .3s,opacity .2s}
+.menu span:nth-child(1){top:13px}.menu span:nth-child(2){top:19.5px}.menu span:nth-child(3){top:26px}
+.menu[aria-expanded="true"] span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.menu[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* hero */
+.hero{position:relative;background:var(--blush);min-height:min(100svh,900px);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;width:min(760px,90vw);aspect-ratio:1;left:72%;top:55%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);z-index:-2}
+.hero-in{position:relative;height:min(100svh,900px);min-height:640px}
+.name{position:absolute;left:0;top:18%;font-family:var(--serif);font-weight:500;line-height:.86;letter-spacing:-.02em;font-size:clamp(84px,12.5vw,180px);color:var(--mocha);z-index:-1}
+.name span{display:block}
+.name span:last-child{padding-left:.9em;font-style:italic;color:var(--rose-ink)}
+.figure{position:absolute;bottom:0;left:72%;translate:-50% 0;height:86%;width:auto;filter:drop-shadow(0 30px 40px rgba(90,50,40,.18))}
+.figure img{height:100%;width:auto;-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent);mask-image:linear-gradient(to bottom,#000 88%,transparent)}
+.intro{position:absolute;left:0;bottom:64px;max-width:330px}
+.intro p{color:var(--taupe);font-size:17px;margin-bottom:26px}
+.side{position:absolute;right:0;bottom:64px;max-width:240px;text-align:right}
+.side small{display:block;color:var(--taupe);font-size:14px;margin-bottom:6px}
+.side a{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.2;text-decoration:none}
+.side a:hover{color:var(--rose-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;font:400 15px var(--sans);text-decoration:none;cursor:pointer;border:1px solid var(--mocha);transition:background .2s,color .2s,border-color .2s}
+.btn.solid{background:var(--mocha);color:var(--page)}
+.btn.solid:hover{background:var(--lime);border-color:var(--lime);color:#3A2622}
+.btn.line{background:transparent;color:var(--mocha)}
+.btn.line:hover{border-color:var(--rose);color:var(--rose-ink)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:no-preference){
+  .figure{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}
+  .name span{animation:fade 1.4s ease both}.name span:last-child{animation-delay:.25s}
+}
+@keyframes rise{from{opacity:0;translate:-50% 30px}to{opacity:1;translate:-50% 0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* sections */
+section{padding:120px 0}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.01em}
+.kicker{font-family:var(--serif);font-style:italic;color:var(--rose-ink);font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);flex:none}
+.rev .kicker{justify-content:center}
+.about{display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:start}
+.about .txt p{margin-bottom:20px;max-width:62ch;color:var(--taupe)}
+.about .txt p.lead{font-family:var(--serif);font-size:clamp(22px,2.4vw,28px);line-height:1.45;color:var(--mocha)}
+.creds{display:flex;gap:40px;margin-top:36px;padding-top:28px;border-top:2px solid var(--lime);flex-wrap:wrap}
+.creds div{font-size:14px;color:var(--taupe)}
+.creds b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--mocha)}
+
+#books{background:var(--blush)}
+.books-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:56px;flex-wrap:wrap}
+.books-head p{color:var(--taupe);max-width:36ch}
+.book{display:grid;grid-template-columns:110px 1fr auto;gap:40px;padding:44px 0;border-top:1px solid var(--blush-2);align-items:start}
+.book:last-child{border-bottom:1px solid var(--blush-2)}
+.book .yr{font-family:var(--serif);font-style:italic;color:var(--rose-ink);font-size:19px;padding-top:10px}
+.book h3{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1.05;margin-bottom:14px}
+.book p{color:var(--taupe);max-width:58ch}
+.book details{margin-top:12px;color:var(--taupe);max-width:58ch}
+.book summary{cursor:pointer;color:var(--mocha);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rose);width:max-content;font-size:15px}
+.book details p{margin-top:12px}
+.book .acts{flex-direction:column;align-items:stretch;min-width:200px}
+.tag{display:inline-block;font-size:13px;color:#3A2622;background:var(--lime);font-weight:400;border-radius:999px;padding:3px 12px;margin-bottom:16px}
+.stars{color:var(--rose);letter-spacing:3px}
+.rate{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:14px;color:var(--taupe)}
+
+.rev{text-align:center;max-width:760px}
+.rev .stars{font-size:18px;margin:6px 0 26px}
+blockquote{font-family:var(--serif);font-size:clamp(24px,3vw,34px);line-height:1.4;min-height:3.2em}
+.by{margin-top:22px;color:var(--taupe);font-size:15px}
+.by em{font-style:normal;color:var(--rose-ink);margin-left:10px;font-size:13px}
+.nav2{display:flex;justify-content:center;align-items:center;gap:22px;margin:30px 0 40px}
+.nav2 button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mocha);cursor:pointer;display:grid;place-items:center}
+.nav2 button:hover{border-color:var(--rose)}
+.nav2 svg{width:18px}
+.count{font-size:14px;color:var(--taupe);min-width:48px}
+form{display:none;text-align:left;margin-top:34px;gap:18px;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+form.open{display:grid}
+label{display:grid;gap:8px;font-size:14px;color:var(--taupe)}
+input,textarea{font:inherit;font-size:16px;color:var(--mocha);background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+.pick{display:flex;gap:4px;margin-top:6px}
+.pick button{background:none;border:0;font-size:26px;color:var(--line);cursor:pointer;line-height:1}
+.pick button.on{color:var(--rose)}
+.err{color:#B4434A;font-size:14px;min-height:1em}
+.small{font-size:13px;color:var(--taupe)}
+
+#contact{background:var(--mocha);color:var(--page)}
+#contact .kicker{color:var(--blush-2)}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end}
+.ways{display:grid;gap:4px}
+.ways a{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);text-decoration:none;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--page) 18%,transparent);display:flex;justify-content:space-between}
+.ways a:hover{color:var(--lime)}
+.ways a span{font-family:var(--sans);font-size:14px;opacity:.6;align-self:center}
+.sub{margin-top:56px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sub p{width:100%;opacity:.75;font-size:15px;margin-bottom:4px}
+.sub input{flex:1;min-width:220px;background:transparent;color:var(--page);border-color:color-mix(in srgb,var(--page) 30%,transparent);border-radius:999px;padding:13px 20px}
+.sub input::placeholder{color:color-mix(in srgb,var(--page) 55%,transparent)}
+.sub .btn{background:var(--lime);color:#3A2622;border-color:var(--lime)}
+.foot{display:flex;justify-content:space-between;gap:16px;padding:26px 0 90px;font-size:13px;color:var(--taupe);flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));translate:-50% 20px;opacity:0;background:var(--card);color:var(--mocha);border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-size:14px;transition:.3s;z-index:41;box-shadow:0 12px 30px -12px rgba(60,30,25,.3);pointer-events:none}
+.toast.show{opacity:1;translate:-50% 0}
+
+@media (max-width:980px){
+  .links{display:none}
+  .links.open{display:flex;flex-direction:column;position:absolute;top:70px;right:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 26px;gap:16px;box-shadow:0 20px 40px -20px rgba(60,30,25,.35)}
+  .menu{display:block}
+  .about,.contact{grid-template-columns:1fr;gap:36px}
+  .side{display:none}
+}
+@media (max-width:700px){
+  section{padding:84px 0}
+    .hero-in{height:auto;min-height:0;display:flex;flex-direction:column;padding-top:96px}
+  .name{position:relative;top:auto;font-size:clamp(66px,20vw,112px);text-align:left}
+  .name span:last-child{padding-left:.6em}
+  .figure{position:relative;left:auto;translate:none;height:auto;width:min(82%,340px);margin:18px auto 0;align-self:center}
+  .figure img{width:100%;height:auto}
+  @media (prefers-reduced-motion:no-preference){.figure{animation:rise2 1.4s cubic-bezier(.2,.7,.2,1) both}}
+  .intro{position:static;max-width:none;padding:34px 0 48px;background:var(--blush)}
+  .book{grid-template-columns:1fr;gap:10px}
+  .book .yr{padding:0}
+  .book .acts{flex-direction:row;min-width:0;margin-top:14px}
+}
+@keyframes rise2{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+.page-head{background:var(--blush);padding:150px 0 72px}
+.page-head h1{font-family:var(--serif);font-weight:500;font-size:clamp(46px,7vw,92px);line-height:1;letter-spacing:-.01em}
+.page-head p{color:var(--taupe);max-width:46ch;margin-top:18px;font-size:18px}
+.links a[aria-current="page"]{color:var(--mocha);border-bottom:1.5px solid var(--lime);padding-bottom:3px}
+.more{display:inline-block;margin-top:10px;font-size:15px;color:var(--mocha);text-underline-offset:5px;text-decoration-color:var(--lime)}
+/* about page */
+.story{display:grid;grid-template-columns:5fr 6fr;gap:80px;align-items:end}
+.story-photo{display:flex;justify-content:center}
+.story-photo img{width:82%;height:auto;-webkit-mask-image:linear-gradient(to bottom,#000 90%,transparent);mask-image:linear-gradient(to bottom,#000 90%,transparent)}
+.story .txt p{color:var(--taupe);margin-bottom:20px;max-width:60ch}
+.story .txt p.lead{font-family:var(--serif);font-size:clamp(22px,2.4vw,28px);line-height:1.45;color:var(--mocha)}
+.pull{background:var(--blush);text-align:center}
+.pull blockquote{max-width:820px;margin:0 auto;font-style:italic}
+.pull cite{display:block;margin-top:22px;font-style:normal;color:var(--taupe);font-size:15px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:56px}
+.themes h3{font-family:var(--serif);font-weight:500;font-size:28px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.themes h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lime)}
+.themes p{color:var(--taupe)}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:48px;margin-top:80px}
+.cta h2{font-size:clamp(30px,3.6vw,44px)}
+@media (max-width:980px){.story{grid-template-columns:1fr;gap:40px}.themes{grid-template-columns:1fr;gap:36px}}
+@media (max-width:700px){.page-head{padding:120px 0 52px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="/">Charity Nwafor</a>
+    <ul class="links" id="links"><li><a href="/about" aria-current="page">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul>
+    <div class="right">
+      <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="page-head"><div class="wrap"><p class="kicker">About me</p><h1>My story</h1><p>Finance professional, author, and a woman of faith.</p></div></div>
+<section>
+  <div class="wrap">
+    <div class="story">
+      <div class="story-photo"><img src="charity.webp" alt="Charity Nwafor" width="493" height="840"></div>
+      <div class="txt">
+        <h2 style="margin-bottom:28px">Hello, I’m Charity.</h2>
+        <p class="lead">I’m a finance and development professional with a passion for faith, purpose and personal growth.</p>
+        <p>I hold a bachelor’s degree in Banking and Finance and a master’s degree in Finance and Investment. I currently work in the civil service, where I continue to build on my professional experience.</p>
+        <p>My first book, <em>Becoming Whole</em>, reflects my interest in personal growth and the journey of becoming the person you are called to be. In <em>Banking with God</em>, I bring together my background in finance and my Christian faith to explore lessons that connect everyday financial principles with spiritual growth.</p>
+        <div class="creds">
+          <div><b>B.Sc.</b>Banking and Finance</div>
+          <div><b>M.Sc.</b>Finance and Investment</div>
+          <div><b>Two books</b>Faith and personal growth</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="pull">
+  <div class="wrap">
+    <blockquote>“Banking is not only about money, and life is not only about what we accumulate. It is also about what we value, how we grow, and how we use what has been entrusted to us.”</blockquote>
+    <cite>From Banking with God</cite>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <p class="kicker">What I write about</p>
+    <h2>Three things I care about</h2>
+    <div class="themes">
+      <div><h3>Faith</h3><p>Seeing God at work in the ordinary parts of life, including our money, our work and our choices.</p></div>
+      <div><h3>Purpose</h3><p>Discovering who you are called to be, and growing into that person one honest step at a time.</p></div>
+      <div><h3>Intentional living</h3><p>Living on purpose: reflecting deeply, choosing well, and valuing what truly matters.</p></div>
+    </div>
+    <div class="cta"><h2>Read my books</h2><a class="btn solid" href="/books">Explore my books</a></div>
+  </div>
+</section>
+</main>
+
+<div class="wrap foot"><span>© 2026 Charity Nwafor</span><span>Faith, purpose and intentional living</span></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const menu=$('menu'),links=$('links');
+menu.onclick=()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')};
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded',false);menu.setAttribute('aria-label','Open menu')}));
+let tt;function say(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+const msg=encodeURIComponent('Hello, I would like to order a copy of Banking with God.');
+document.querySelectorAll('.wa').forEach(a=>{a.removeAttribute('target');a.href='#';a.onclick=e=>{e.preventDefault();say('WhatsApp orders open soon.')}});
+document.querySelectorAll('.amazon').forEach(a=>a.onclick=e=>{e.preventDefault();say('Amazon link coming soon.')});
+document.querySelectorAll('.soc').forEach(a=>a.onclick=e=>{e.preventDefault();say('Coming soon.')});
+if($('subBtn'))$('subBtn').onclick=()=>{const v=$('subMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v))return say('Enter a valid email address.');$('subMail').value='';say('You’re on the list. Thank you!')};
+
+if($("qText")){
+const reviews=[
+ {n:'Reader',t:'I never thought of prayer as an investment until I read this. It changed how I spend my mornings.'},
+ {n:'Reader',t:'Simple, practical and deeply encouraging. A fresh way to think about faith and money together.'},
+ {n:'Reader',t:'The way it links maturity to spiritual growth stayed with me. I’ve bought copies for my family.'}
+];
+let i=0;
+function show(k){i=(k+reviews.length)%reviews.length;const r=reviews[i];
+ $('qText').textContent='“'+r.t+'”';$('qName').textContent=r.n;$('qTag').textContent=r.p?'Awaiting approval':'';$('qCount').textContent=(i+1)+' of '+reviews.length}
+show(0);$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);
+const form=$('form'),open=$('openForm');
+open.onclick=()=>{const o=form.classList.toggle('open');open.setAttribute('aria-expanded',o);open.textContent=o?'Close':'Write a review'};
+const pick=$('pick');let chosen=0;
+for(let s=1;s<=5;s++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',s+' star'+(s>1?'s':''));
+ b.onclick=()=>{chosen=s;[...pick.children].forEach((x,k)=>x.classList.toggle('on',k<s))};pick.appendChild(b)}
+form.onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim(),t=$('fText').value.trim(),err=$('err');
+ if(!chosen)return err.textContent='Choose a star rating from 1 to 5.';
+ if(!n)return err.textContent='Add your name so readers know who wrote this.';
+ if(t.length<10)return err.textContent='Write at least a sentence about the book.';
+ err.textContent='';reviews.unshift({n,t,p:true});show(0);form.reset();chosen=0;[...pick.children].forEach(x=>x.classList.remove('on'));
+ form.classList.remove('open');open.setAttribute('aria-expanded',false);open.textContent='Write a review';say('Review posted. It shows once Charity approves it.')};
+}
+
+</script>
+</body>
+</html>
