@@ -7,6 +7,7 @@
 <meta name="description" content="Charity Nwafor, author of Banking with God and Becoming Whole. Writing about faith, purpose and intentional living.">
 <meta property="og:title" content="Charity Nwafor, author">
 <meta property="og:description" content="Writing about faith, purpose and intentional living.">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F6E6E0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,11 +25,6 @@
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --page:#1C1513; --blush:#2A1E1C; --blush-2:#34241F; --rose:#D79B9C; --rose-ink:#E4AFAF;
-  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; color-scheme:dark}}
-:root[data-theme="dark"]{--page:#1C1513; --blush:#2A1E1C; --blush-2:#34241F; --rose:#D79B9C; --rose-ink:#E4AFAF;
-  --mocha:#F5E8E3; --taupe:#C2AAA2; --line:#3C2C28; --glow:#3A2925; --card:#241A18; color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
 body{background:var(--page);color:var(--mocha);font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -41,7 +37,7 @@ a{color:inherit}
 /* header */
 .top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20}
 .nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.logo{font-family:var(--serif);font-size:16.5px;text-decoration:none;letter-spacing:.01em}
+.logo{font-family:var(--serif);font-size:14.5px;text-decoration:none;letter-spacing:.01em}
 .links{display:flex;gap:34px;list-style:none;font-size:15px}
 .links a{text-decoration:none;color:var(--taupe);transition:color .2s}
 .links a:hover{color:var(--mocha)}
@@ -62,16 +58,13 @@ a{color:inherit}
 
 /* hero */
 .hero{position:relative;background:var(--blush);min-height:min(100svh,900px);overflow:hidden;isolation:isolate}
-.hero::before{content:"";position:absolute;width:min(760px,90vw);aspect-ratio:1;left:65%;top:52%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);z-index:-2}
+.hero::before{content:"";position:absolute;width:min(760px,90vw);aspect-ratio:1;left:72%;top:55%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);z-index:-2}
 .hero-in{position:relative;height:min(100svh,900px);min-height:640px}
 .name{position:absolute;left:0;top:18%;font-family:var(--serif);font-weight:400;line-height:.86;letter-spacing:-.02em;font-size:clamp(84px,12.5vw,180px);color:var(--mocha);z-index:-1}
 .name span{display:block}
 .name span:last-child{padding-left:.9em;font-style:italic;color:var(--rose-ink)}
-.figure{position:absolute;bottom:62px;left:65%;translate:-50% 0;height:84%;width:auto;filter:drop-shadow(0 30px 40px rgba(90,50,40,.18))}
-.figure img{height:100%;width:auto;position:relative}
-.figure::after{content:"";position:absolute;left:60%;bottom:0;width:175%;aspect-ratio:4.2/1;translate:-50% 42%;border-radius:50%;z-index:-1;
-  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--lime) 55%,var(--page)) 0 46%,var(--lime) 47% 49%,color-mix(in srgb,var(--lime) 70%,var(--page)) 50% 66%,var(--lime) 67% 100%);
-  box-shadow:0 5px 0 var(--lime-deep),0 22px 34px -10px rgba(70,40,25,.35)}
+.figure{position:absolute;bottom:0;left:72%;translate:-50% 0;height:86%;width:auto;filter:drop-shadow(0 30px 40px rgba(90,50,40,.18))}
+.figure img{height:100%;width:auto;-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent);mask-image:linear-gradient(to bottom,#000 88%,transparent)}
 .intro{position:absolute;left:0;bottom:64px;max-width:330px}
 .intro p{color:var(--taupe);font-size:17px;margin-bottom:26px}
 .side{position:absolute;right:0;bottom:64px;max-width:240px;text-align:right}
@@ -153,7 +146,6 @@ textarea{min-height:110px;resize:vertical}
 .sub input{flex:1;min-width:220px;background:transparent;color:var(--page);border-color:color-mix(in srgb,var(--page) 30%,transparent);border-radius:999px;padding:13px 20px}
 .sub input::placeholder{color:color-mix(in srgb,var(--page) 55%,transparent)}
 .sub .btn{background:var(--lime);color:#3A2622;border-color:var(--lime)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #contact{background:#120D0C;color:var(--mocha)}:root:not([data-theme="light"]) .sub input{color:var(--mocha)}:root:not([data-theme="light"]) .sub .btn{background:var(--mocha);color:#120D0C}}
 .foot{display:flex;justify-content:space-between;gap:16px;padding:26px 0 90px;font-size:13px;color:var(--taupe);flex-wrap:wrap}
 
 .toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));translate:-50% 20px;opacity:0;background:var(--card);color:var(--mocha);border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-size:14px;transition:.3s;z-index:41;box-shadow:0 12px 30px -12px rgba(60,30,25,.3);pointer-events:none}
@@ -171,8 +163,7 @@ textarea{min-height:110px;resize:vertical}
     .hero-in{height:auto;min-height:0;display:flex;flex-direction:column;padding-top:96px}
   .name{position:relative;top:auto;font-size:clamp(66px,20vw,112px);text-align:left}
   .name span:last-child{padding-left:.6em}
-  .figure{position:relative;left:auto;translate:none;height:auto;width:min(70%,300px);margin:-.9em auto 34px;align-self:center}
-  .figure::after{width:140%}
+  .figure{position:relative;left:auto;translate:none;height:auto;width:min(82%,340px);margin:18px auto 0;align-self:center}
   .figure img{width:100%;height:auto}
   @media (prefers-reduced-motion:no-preference){.figure{animation:rise2 1.4s cubic-bezier(.2,.7,.2,1) both}}
   .intro{position:static;max-width:none;padding:34px 0 48px;background:var(--blush)}
@@ -204,7 +195,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="hero" id="home">
   <div class="wrap hero-in">
     <h1 class="name" aria-label="Charity Nwafor"><span>Charity</span><span>Nwafor</span></h1>
-    <div class="figure"><img src="charity.webp" alt="Charity Nwafor" width="493" height="1500" fetchpriority="high"></div>
+    <div class="figure"><img src="charity.webp" alt="Charity Nwafor" width="493" height="840" fetchpriority="high"></div>
     <div class="intro">
       <p>Finance professional and author, writing about faith, purpose and intentional living.</p>
       <div class="acts">
@@ -212,28 +203,6 @@ textarea{min-height:110px;resize:vertical}
         <a class="btn line" href="#about">About me</a>
       </div>
     </div>
-    <div class="side">
-      <small>New release</small>
-      <a href="#banking">Banking with God</a>
-    </div>
-  </div>
-</div>
-
-<section id="about">
-  <div class="wrap about">
-    <div>
-      <p class="kicker">About me</p>
-      <h2>Hello, I’m Charity.</h2>
-    </div>
-    <div class="txt">
-      <p class="lead">I’m a finance and development professional with a passion for faith, purpose and personal growth.</p>
-      <p>I hold a bachelor’s degree in Banking and Finance and a master’s degree in Finance and Investment, and I currently work in the civil service, where I continue to build on my professional experience.</p>
-      <p>Through my writing, I hope to encourage you to reflect more deeply on life, discover your purpose, and live with intention.</p>
-      <div class="creds">
-        <div><b>B.Sc.</b>Banking and Finance</div>
-        <div><b>M.Sc.</b>Finance and Investment</div>
-        <div><b>Two books</b>Faith and personal growth</div>
-      </div>
     </div>
   </div>
 </section>
