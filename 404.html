@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Page not found, Charity Nwafor</title>
+<title>Page not found | ShopwithOnyx</title>
 <meta name="description" content="Get in touch with author Charity Nwafor.">
 <meta property="og:title" content="Charity Nwafor, author">
 <meta property="og:description" content="Writing about faith, purpose and intentional living.">
@@ -210,14 +210,27 @@ textarea{min-height:110px;resize:vertical}
 .fnav a{color:var(--taupe);text-decoration:none}.fnav a:hover{color:var(--mocha)}
 .totop{background:none;border:0;font:inherit;color:var(--mocha);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lime)}
 .foot{align-items:center}
+
+.links{gap:24px}
+#work{background:var(--page);padding-top:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{display:flex;flex-direction:column;gap:12px;padding:34px 30px;background:var(--card);border:1px solid var(--line);border-radius:22px;text-decoration:none;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--rose);transform:translateY(-3px)}
+.card .num{font-family:var(--serif);font-style:italic;color:var(--rose-ink);font-size:18px}
+.card h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.6vw,32px);line-height:1.1}
+.card p{color:var(--taupe);flex:1}
+.card .go{font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--lime)}
+.soon{max-width:640px}.soon h2{margin-bottom:16px}.soon p{color:var(--taupe);margin-bottom:28px}
+@media (max-width:980px){.cards{grid-template-columns:1fr}}
+.rev .empty{font-family:var(--serif);font-size:clamp(22px,2.6vw,28px);color:var(--taupe);margin:10px 0 30px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap nav">
-    <a class="logo" href="/">Charity Nwafor</a>
-    <ul class="links" id="links"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul>
+    <a class="logo" href="/">ShopwithOnyx</a>
+    <ul class="links" id="links"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/store">Onyx Store</a></li><li><a href="/school">Business School</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul>
     <div class="right">
       <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
@@ -226,7 +239,7 @@ textarea{min-height:110px;resize:vertical}
 
 <main><div class="page-head" style="min-height:70vh"><div class="wrap"><p class="kicker">Page not found</p><h1>This page doesn’t exist.</h1><p>The link may be old or mistyped. Here’s the way back.</p><div class="acts" style="margin-top:30px"><a class="btn solid" href="/">Go to home page</a><a class="btn line" href="/books">See my books</a></div></div></div></main>
 
-<div class="wrap foot"><span>© 2026 Charity Nwafor</span><ul class="fnav"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul><button class="totop" type="button">Back to top</button></div>
+<div class="wrap foot"><span>© 2026 ShopwithOnyx · Charity Nwafor</span><ul class="fnav"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/books">Books</a></li><li><a href="/store">Onyx Store</a></li><li><a href="/school">Business School</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul><button class="totop" type="button">Back to top</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -242,13 +255,9 @@ document.querySelectorAll('.soc').forEach(a=>a.onclick=e=>{e.preventDefault();sa
 if($('subBtn'))$('subBtn').onclick=()=>{const v=$('subMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v))return say('Enter a valid email address.');$('subMail').value='';say('You’re on the list. Thank you!')};
 
 if($("qText")){
-const reviews=[
- {n:'Reader',t:'I never thought of prayer as an investment until I read this. It changed how I spend my mornings.'},
- {n:'Reader',t:'Simple, practical and deeply encouraging. A fresh way to think about faith and money together.'},
- {n:'Reader',t:'The way it links maturity to spiritual growth stayed with me. I’ve bought copies for my family.'}
-];
+const reviews=[];
 let i=0;
-function show(k){i=(k+reviews.length)%reviews.length;const r=reviews[i];
+function show(k){const nv=document.querySelector('.nav2'),st=document.querySelector('.rev > .stars');if(!reviews.length){$('qText').textContent='Reader reviews are on their way. Be the first to share yours.';$('qName').textContent='';$('qTag').textContent='';if(nv)nv.style.display='none';if(st)st.hidden=true;return}if(nv)nv.style.display='';if(st)st.hidden=false;i=(k+reviews.length)%reviews.length;const r=reviews[i];
  $('qText').textContent='“'+r.t+'”';$('qName').textContent=r.n;$('qTag').textContent=r.p?'Awaiting approval':'';$('qCount').textContent=(i+1)+' of '+reviews.length}
 show(0);$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);
 const form=$('form'),open=$('openForm');
