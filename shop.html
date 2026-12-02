@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop the Collection | ShopwithOnyx</title>
+<meta name="description" content="Browse books and hair essentials from ShopwithOnyx. Filter, search and sort the full collection.">
+<meta property="og:title" content="Shop the Collection | ShopwithOnyx">
+<meta property="og:description" content="Browse books and hair essentials from ShopwithOnyx. Filter, search and sort the full collection.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F0E0D'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23C4A479'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/store.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="shop">
+<main id="main">
+<section class="page-top">
+  <div class="wrap shop-top">
+    <div><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span id="crumbHere">Shop</span></nav>
+    <h1 id="shopTitle" data-reveal>The <em>collection</em></h1></div>
+    <p class="lede" id="shopBlurb" data-reveal>Books and hair essentials, brought together in one place.</p>
+  </div>
+</section>
+<div class="toolbar">
+  <div class="wrap toolbar-in">
+    <div class="chips" role="group" aria-label="Category">
+      <button class="chip" data-cat="" aria-pressed="true">All</button>
+      <button class="chip" data-cat="books" aria-pressed="false">Books</button>
+      <button class="chip" data-cat="hair" aria-pressed="false">Hair</button>
+    </div>
+    <div class="tools-right">
+      <label class="sr" for="q">Search products</label>
+      <input class="input" id="q" type="search" placeholder="Search products" autocomplete="off">
+      <label class="sr" for="sort">Sort by</label>
+      <select class="select" id="sort">
+        <option value="new">Newest</option>
+        <option value="popular">Popularity</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+      </select>
+      <label class="check-inline"><input type="checkbox" id="inStock"> In stock only</label>
+    </div>
+  </div>
+</div>
+<section class="wrap" style="padding-bottom:clamp(70px,9vw,130px)">
+  <p class="result-count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/pages/shop.js"></script>
+</body>
+</html>

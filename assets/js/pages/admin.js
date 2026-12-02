@@ -1,0 +1,168 @@
+(function () {
+  const { $, $$, esc, sb, money, auth, toast } = SWO;
+  const P = $('#adPanel');
+  const TABS = [['products', 'Products'], ['orders', 'Orders'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['consult', 'Consultation'], ['settings', 'Site settings'], ['subscribers', 'Newsletter']];
+  const ORDER_ST = ['pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
+  const LABEL = { pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
+  const pill = s => `<span class="pill ${esc(s)}">${esc(LABEL[s] || s)}</span>`;
+  const num = v => v === '' || v === null || v === undefined ? null : Number(v);
+  const errOut = e => { toast(e.message || 'Something went wrong.', { type: 'error' }); };
+  let cats = [];
+  const invalidate = () => { try { sessionStorage.removeItem('swo_products'); } catch {} };
+
+  function nav(cur) { $('#adNav').innerHTML = TABS.map(([k, l]) => `<button data-t="${k}" aria-current="${k === cur}">${l}</button>`).join('') + '<a class="link" href="/" style="margin:18px 14px 0">View store</a>'; $$('#adNav button').forEach(b => b.onclick = () => { location.hash = b.dataset.t; }); }
+  async function route() { const [t, id] = (location.hash.slice(1) || 'products').split('/'); nav(t); P.innerHTML = '<div class="skel" style="height:300px"></div>'; try { await (V[t] || V.products)(id); } catch (e) { P.innerHTML = `<div class="empty"><h3>Couldn’t load this section</h3><p class="muted">${esc(e.message)}</p></div>`; } }
+
+  const V = {
+    async products() {
+      const { data, error } = await sb.from('products').select('id,slug,name,status,sale_type,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,category:categories(name)').order('created_at', { ascending: false });
+      if (error) throw error;
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Products</h2><button class="btn sm" id="newP">+ New product</button></div>
+        <div class="admin-card" style="overflow-x:auto"><table class="table"><thead><tr><th>Product</th><th>Category</th><th>₦ price</th><th>£ price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+        ${data.map(p => `<tr><td><strong>${esc(p.name)}</strong>${p.is_placeholder ? ' <span class="pill">Placeholder</span>' : ''}${p.is_featured ? ' <span class="pill">Featured</span>' : ''}${p.is_bestseller ? ' <span class="pill">Bestseller</span>' : ''}</td><td>${esc(p.category ? p.category.name : '')}</td>
+          <td>${p.sale_type === 'amazon' ? 'Amazon' : (p.price_ngn ?? '—')}</td><td>${p.sale_type === 'amazon' ? 'Amazon' : (p.price_gbp ?? '—')}</td><td>${p.sale_type === 'amazon' ? '—' : `<span style="color:${p.stock <= 3 ? 'var(--bad)' : 'inherit'}">${p.stock}</span>`}</td><td>${p.status === 'active' ? '<span class="pill paid">Live</span>' : '<span class="pill">Draft</span>'}</td>
+          <td style="text-align:right"><a class="link" href="#product/${p.id}">Edit</a></td></tr>`).join('')}</tbody></table></div>`;
+      $('#newP').onclick = () => { location.hash = 'product/new'; };
+    },
+    async product(id) {
+      const isNew = id === 'new';
+      let p = { name: '', slug: '', subtitle: '', short_description: '', description: '', details: [], sale_type: 'direct', amazon_url: '', price_ngn: '', price_gbp: '', stock: 0, is_featured: false, is_bestseller: false, is_placeholder: false, popularity: 0, status: 'draft', category_id: cats[0] && cats[0].id, images: [] };
+      if (!isNew) { const { data, error } = await sb.from('products').select('*,images:product_images(id,url,alt,sort)').eq('id', id).single(); if (error) throw error; p = data; p.images.sort((a, b) => a.sort - b.sort); }
+      const f = (k, l, t = 'text', extra = '') => `<div class="field"><label for="f_${k}">${l}</label><input class="input" id="f_${k}" type="${t}" value="${esc(p[k] ?? '')}" ${extra}></div>`;
+      P.innerHTML = `<a class="link" href="#products">← Products</a><h2 style="margin:18px 0 20px">${isNew ? 'New product' : esc(p.name)}</h2>
+        <form id="pf" class="admin-card form-grid" novalidate>
+          ${f('name', 'Name', 'text', 'required maxlength="160"')}${f('slug', 'URL name (e.g. silk-hair-oil)', 'text', 'maxlength="80" pattern="[a-z0-9-]+"')}
+          <div class="field"><label for="f_category_id">Category</label><select class="select" id="f_category_id">${cats.map(c => `<option value="${c.id}" ${c.id === p.category_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+          <div class="field"><label for="f_sale_type">How it’s sold</label><select class="select" id="f_sale_type"><option value="direct" ${p.sale_type === 'direct' ? 'selected' : ''}>Sold here (cart & checkout)</option><option value="amazon" ${p.sale_type === 'amazon' ? 'selected' : ''}>Sold on Amazon (link out)</option></select></div>
+          <div class="field full" data-amz><label for="f_amazon_url">Amazon product link</label><input class="input" id="f_amazon_url" type="url" value="${esc(p.amazon_url || '')}" placeholder="https://www.amazon.com/..."></div>
+          <div data-direct style="display:contents">${f('price_ngn', 'Price in naira (₦)', 'number', 'min="0" step="1"')}${f('price_gbp', 'Price in pounds (£)', 'number', 'min="0" step="0.01"')}${f('stock', 'Stock quantity', 'number', 'min="0" step="1"')}</div>
+          ${f('popularity', 'Popularity (higher shows first)', 'number', 'step="1"')}
+          <div class="field full"><label for="f_subtitle">Subtitle</label><input class="input" id="f_subtitle" value="${esc(p.subtitle || '')}" maxlength="200"></div>
+          <div class="field full"><label for="f_short_description">Short description (cards & quick view)</label><textarea class="textarea" id="f_short_description" style="min-height:80px" maxlength="400">${esc(p.short_description || '')}</textarea></div>
+          <div class="field full"><label for="f_description">Full description</label><textarea class="textarea" id="f_description" style="min-height:180px">${esc(p.description || '')}</textarea></div>
+          <div class="field full"><label for="f_details">Details (one per line, as Label: Value)</label><textarea class="textarea" id="f_details" style="min-height:100px">${esc((p.details || []).map(d => `${d.label}: ${d.value}`).join('\n'))}</textarea></div>
+          <div class="full" style="display:flex;gap:24px;flex-wrap:wrap">
+            <label class="check"><input type="checkbox" id="f_is_featured" ${p.is_featured ? 'checked' : ''}> Featured on homepage</label>
+            <label class="check"><input type="checkbox" id="f_is_bestseller" ${p.is_bestseller ? 'checked' : ''}> Bestseller</label>
+            <label class="check"><input type="checkbox" id="f_is_placeholder" ${p.is_placeholder ? 'checked' : ''}> Mark as placeholder</label>
+            <label class="check"><input type="checkbox" id="f_status" ${p.status === 'active' ? 'checked' : ''}> Live on the store</label>
+          </div>
+          <div class="full" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" type="submit">Save product</button>${isNew ? '' : '<button class="btn ghost" type="button" id="delP">Delete</button>'}${!isNew && p.status === 'active' ? `<a class="link" href="/product?p=${esc(p.slug)}" target="_blank" style="align-self:center">View on store ↗</a>` : ''}</div>
+        </form>
+        ${isNew ? '<p class="muted">Save the product first, then add photos.</p>' : `<div class="admin-card"><h3 style="margin-bottom:14px">Photos</h3><div class="img-strip" id="imgs">${p.images.map(i => `<figure><img src="${esc(i.url)}" alt=""><button type="button" data-delimg="${i.id}" aria-label="Remove photo">×</button></figure>`).join('') || '<p class="muted">No photos yet. Generated artwork is shown until you add some.</p>'}</div>
+          <label class="btn sm ghost" style="margin-top:16px;cursor:pointer">Upload photos<input type="file" id="up" accept="image/*" multiple hidden></label><p class="tiny" style="margin-top:8px">Portrait photos (4:5) look best. The first photo is the main image.</p></div>`}`;
+      const toggle = () => { const amz = $('#f_sale_type').value === 'amazon'; $$('[data-amz]').forEach(x => x.hidden = !amz); $$('[data-direct] .field').forEach(x => x.hidden = amz); };
+      $('#f_sale_type').onchange = toggle; toggle();
+      $('#f_name').oninput = () => { if (isNew && !$('#f_slug').dataset.touched) $('#f_slug').value = $('#f_name').value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+      $('#f_slug').oninput = e => { e.target.dataset.touched = 1; };
+      $('#pf').onsubmit = async e => {
+        e.preventDefault();
+        const g = k => $('#f_' + k).value.trim();
+        const row = { name: g('name'), slug: g('slug'), category_id: g('category_id'), sale_type: g('sale_type'), amazon_url: g('amazon_url') || null, subtitle: g('subtitle') || null, short_description: g('short_description') || null, description: g('description') || null,
+          details: g('details').split('\n').map(l => l.split(':')).filter(x => x.length > 1 && x[0].trim()).map(([a, ...b]) => ({ label: a.trim(), value: b.join(':').trim() })),
+          price_ngn: num(g('price_ngn')), price_gbp: num(g('price_gbp')), stock: Math.max(0, parseInt(g('stock') || '0', 10)), popularity: parseInt(g('popularity') || '0', 10),
+          is_featured: $('#f_is_featured').checked, is_bestseller: $('#f_is_bestseller').checked, is_placeholder: $('#f_is_placeholder').checked, status: $('#f_status').checked ? 'active' : 'draft' };
+        if (!row.name || !/^[a-z0-9-]+$/.test(row.slug)) return toast('Add a name and a URL name using lowercase letters, numbers and dashes.', { type: 'error' });
+        if (row.sale_type === 'direct' && row.status === 'active' && row.price_ngn === null && row.price_gbp === null) return toast('Add at least one price before making it live.', { type: 'error' });
+        const q = isNew ? sb.from('products').insert(row).select('id').single() : sb.from('products').update(row).eq('id', id).select('id').single();
+        const { data, error } = await q; if (error) return errOut(error);
+        invalidate(); toast('Product saved.'); if (isNew) location.hash = 'product/' + data.id; else V.product(id);
+      };
+      const del = $('#delP'); if (del) del.onclick = async () => { if (!confirm('Delete this product? Past orders keep their details.')) return; const { error } = await sb.from('products').delete().eq('id', id); if (error) return errOut(error); invalidate(); toast('Product deleted.'); location.hash = 'products'; };
+      const up = $('#up');
+      if (up) up.onchange = async () => {
+        const files = [...up.files]; let sort = p.images.length;
+        for (const file of files) {
+          if (file.size > 6 * 1024 * 1024) { toast(`${file.name} is over 6 MB.`, { type: 'error' }); continue; }
+          const path = `${id}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+          const { error } = await sb.storage.from('product-images').upload(path, file, { cacheControl: '31536000', upsert: false });
+          if (error) { errOut(error); continue; }
+          const url = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+          await sb.from('product_images').insert({ product_id: id, url, alt: p.name, sort: sort++ });
+        }
+        invalidate(); toast('Photos uploaded.'); V.product(id);
+      };
+      $$('[data-delimg]').forEach(b => b.onclick = async () => { const { error } = await sb.from('product_images').delete().eq('id', b.dataset.delimg); if (error) return errOut(error); invalidate(); V.product(id); });
+    },
+    async orders(filter) {
+      let q = sb.from('orders').select('id,order_number,created_at,full_name,email,status,total,currency').order('created_at', { ascending: false }).limit(200);
+      if (filter) q = q.eq('status', filter);
+      const { data, error } = await q; if (error) throw error;
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Orders</h2><select class="select" id="of" style="width:auto"><option value="">All statuses</option>${ORDER_ST.map(s => `<option value="${s}" ${s === filter ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select></div>
+        <div class="admin-card" style="overflow-x:auto">${data.length ? `<table class="table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>${data.map(o => `<tr><td><strong>${esc(o.order_number)}</strong></td><td>${new Date(o.created_at).toLocaleDateString()}</td><td>${esc(o.full_name)}<div class="tiny">${esc(o.email)}</div></td><td>${pill(o.status)}</td><td>${money(o.total, o.currency)}</td><td style="text-align:right"><a class="link" href="#order/${o.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No orders yet.</p>'}</div>`;
+      $('#of').onchange = e => { location.hash = 'orders' + (e.target.value ? '/' + e.target.value : ''); };
+    },
+    async order(id) {
+      const { data: o, error } = await sb.from('orders').select('*,items:order_items(name,quantity,unit_price),events:order_events(status,note,created_at)').eq('id', id).single(); if (error) throw error;
+      const a = o.shipping_address || {};
+      P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><h2>${esc(o.order_number)}</h2>${pill(o.status)}</div>
+        <div class="form-grid" style="align-items:start">
+          <div class="admin-card"><h3>Customer</h3><p style="margin-top:10px">${esc(o.full_name)}<br>${esc(o.email)}<br>${esc(o.phone || '')}</p><h3 style="margin-top:18px">Deliver to</h3><p class="muted" style="margin-top:10px">${esc([a.line1, a.line2, a.city, a.state, a.postcode, a.country].filter(Boolean).join(', '))}</p><p class="tiny" style="margin-top:8px">${esc(o.shipping_method_name || '')}</p></div>
+          <div class="admin-card"><h3>Update status</h3><select class="select" id="os" style="margin:12px 0">${ORDER_ST.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select><button class="btn sm" id="osSave">Save status</button><p class="tiny" style="margin-top:10px">Customers see each change in their order tracking.</p>
+            <h3 style="margin-top:22px">History</h3><ul style="list-style:none;margin-top:10px;display:grid;gap:6px">${(o.events || []).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).map(e => `<li class="tiny">${new Date(e.created_at).toLocaleString()} — ${esc(LABEL[e.status] || e.status)}</li>`).join('')}</ul></div>
+        </div>
+        <div class="admin-card"><h3>Items</h3>${o.items.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} × ${i.quantity}</span><span>${money(i.unit_price * i.quantity, o.currency)}</span></div>`).join('')}
+          <div class="row" style="padding-top:12px"><span>Delivery</span><span>${money(o.shipping_total, o.currency)}</span></div><div class="row" style="padding-top:6px;font-weight:600"><span>Total (${esc(o.payment_provider || '')})</span><span>${money(o.total, o.currency)}</span></div></div>`;
+      $('#osSave').onclick = async () => { const { error } = await sb.from('orders').update({ status: $('#os').value }).eq('id', id); if (error) return errOut(error); toast('Status updated.'); V.order(id); };
+    },
+    async bookings() {
+      const { data, error } = await sb.from('bookings').select('id,reference,name,email,phone,notes,slot_start,status,service:consultation_services(name)').order('slot_start', { ascending: true }); if (error) throw error;
+      P.innerHTML = `<h2 style="margin-bottom:20px">Bookings</h2><div class="admin-card" style="overflow-x:auto">${data.length ? `<table class="table"><thead><tr><th>When</th><th>Client</th><th>Service</th><th>Notes</th><th>Status</th></tr></thead><tbody>${data.map(b => `<tr><td><strong>${new Date(b.slot_start).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</strong><div class="tiny">${esc(b.reference)}</div></td><td>${esc(b.name)}<div class="tiny">${esc(b.email)} ${esc(b.phone || '')}</div></td><td>${esc(b.service ? b.service.name : '')}</td><td class="tiny" style="max-width:260px">${esc(b.notes || '')}</td><td><select class="select" data-bk="${b.id}" style="width:auto">${['requested', 'confirmed', 'completed', 'cancelled'].map(s => `<option value="${s}" ${s === b.status ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No bookings yet.</p>'}</div>`;
+      $$('[data-bk]').forEach(s => s.onchange = async () => { const { error } = await sb.from('bookings').update({ status: s.value }).eq('id', s.dataset.bk); error ? errOut(error) : toast('Booking updated.'); });
+    },
+    async reviews() {
+      const { data, error } = await sb.from('reviews').select('id,name,rating,body,approved,created_at,product:products(name)').order('approved').order('created_at', { ascending: false }); if (error) throw error;
+      P.innerHTML = `<h2 style="margin-bottom:20px">Reviews</h2>${data.length ? data.map(r => `<div class="admin-card"><div class="row"><div><strong>${esc(r.name)}</strong> on ${esc(r.product ? r.product.name : '')} <span class="stars">${'★'.repeat(r.rating)}</span></div>${r.approved ? '<span class="pill paid">Approved</span>' : '<span class="pill requested">Waiting</span>'}</div><p style="margin:12px 0">${esc(r.body)}</p><div class="admin-row-actions">${r.approved ? `<button class="btn sm ghost" data-hide="${r.id}">Hide</button>` : `<button class="btn sm" data-ok="${r.id}">Approve</button>`}<button class="btn sm ghost" data-del="${r.id}">Delete</button></div></div>`).join('') : '<div class="admin-card"><p class="muted">No reviews yet.</p></div>'}`;
+      $$('[data-ok]').forEach(b => b.onclick = async () => { await sb.from('reviews').update({ approved: true }).eq('id', b.dataset.ok); V.reviews(); });
+      $$('[data-hide]').forEach(b => b.onclick = async () => { await sb.from('reviews').update({ approved: false }).eq('id', b.dataset.hide); V.reviews(); });
+      $$('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Delete this review?')) { await sb.from('reviews').delete().eq('id', b.dataset.del); V.reviews(); } });
+    },
+    async delivery() {
+      const { data, error } = await sb.from('shipping_methods').select('*').order('currency').order('sort'); if (error) throw error;
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Delivery rates</h2><button class="btn sm" id="addS">+ Add rate</button></div><div class="admin-card" style="overflow-x:auto"><table class="table"><thead><tr><th>Name</th><th>Description</th><th>Currency</th><th>Price</th><th>On</th><th></th></tr></thead><tbody>${data.map(s => `<tr data-s="${s.id}"><td><input class="input" data-k="name" value="${esc(s.name)}"></td><td><input class="input" data-k="description" value="${esc(s.description || '')}"></td><td>${s.currency}</td><td><input class="input" data-k="price" type="number" step="0.01" min="0" value="${s.price}" style="width:110px"></td><td><input type="checkbox" data-k="active" ${s.active ? 'checked' : ''}></td><td><button class="btn sm" data-save>Save</button></td></tr>`).join('')}</tbody></table></div>`;
+      $$('[data-s]').forEach(tr => tr.querySelector('[data-save]').onclick = async () => { const g = k => tr.querySelector(`[data-k=${k}]`); const { error } = await sb.from('shipping_methods').update({ name: g('name').value.trim(), description: g('description').value.trim(), price: Number(g('price').value || 0), active: g('active').checked }).eq('id', tr.dataset.s); error ? errOut(error) : toast('Delivery rate saved.'); });
+      $('#addS').onclick = async () => { const cur = prompt('Currency for the new rate: NGN or GBP', 'NGN'); if (!['NGN', 'GBP'].includes((cur || '').toUpperCase())) return; await sb.from('shipping_methods').insert({ name: 'New delivery option', currency: cur.toUpperCase(), price: 0, active: false, sort: 9 }); V.delivery(); };
+    },
+    async consult() {
+      const [{ data: sv }, { data: av }] = await Promise.all([sb.from('consultation_services').select('*').order('sort'), sb.from('availability').select('*').order('weekday').order('start_time')]);
+      const D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Consultation</h2><button class="btn sm" id="addSv">+ Add service</button></div>
+        ${sv.map(s => `<form class="admin-card form-grid" data-sv="${s.id}"><div class="field"><label>Name</label><input class="input" data-k="name" value="${esc(s.name)}"></div><div class="field"><label>Length (minutes)</label><input class="input" data-k="duration_minutes" type="number" min="15" step="15" value="${s.duration_minutes}"></div><div class="field full"><label>Description</label><textarea class="textarea" data-k="description" style="min-height:80px">${esc(s.description || '')}</textarea></div><div class="field"><label>Price ₦ (blank = coming soon)</label><input class="input" data-k="price_ngn" type="number" min="0" value="${s.price_ngn ?? ''}"></div><div class="field"><label>Price £ (blank = coming soon)</label><input class="input" data-k="price_gbp" type="number" min="0" step="0.01" value="${s.price_gbp ?? ''}"></div><div class="full" style="display:flex;gap:20px;flex-wrap:wrap;align-items:center"><label class="check"><input type="checkbox" data-k="active" ${s.active ? 'checked' : ''}> Bookable</label><label class="check"><input type="checkbox" data-k="is_placeholder" ${s.is_placeholder ? 'checked' : ''}> Placeholder</label><button class="btn sm" type="submit">Save service</button></div></form>`).join('')}
+        <div class="admin-card"><h3>Weekly availability</h3><p class="tiny" style="margin:6px 0 14px">Times are in UK time (Europe/London). Customers see them in their own time zone.</p>
+          <table class="table"><tbody>${av.map(a => `<tr><td>${D[a.weekday]}</td><td>${a.start_time.slice(0, 5)} – ${a.end_time.slice(0, 5)}</td><td style="text-align:right"><button class="link" data-delav="${a.id}">Remove</button></td></tr>`).join('')}</tbody></table>
+          <form id="avf" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:end"><select class="select" id="avd" style="width:auto">${D.map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select><input class="input" id="avs" type="time" value="10:00" style="width:auto"><input class="input" id="ave" type="time" value="16:00" style="width:auto"><button class="btn sm" type="submit">Add hours</button></form></div>`;
+      $$('[data-sv]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const g = k => f.querySelector(`[data-k=${k}]`); const { error } = await sb.from('consultation_services').update({ name: g('name').value.trim(), description: g('description').value.trim(), duration_minutes: parseInt(g('duration_minutes').value, 10) || 60, price_ngn: num(g('price_ngn').value), price_gbp: num(g('price_gbp').value), active: g('active').checked, is_placeholder: g('is_placeholder').checked }).eq('id', f.dataset.sv); error ? errOut(error) : toast('Service saved.'); });
+      $('#addSv').onclick = async () => { await sb.from('consultation_services').insert({ name: 'New service', duration_minutes: 60, active: false, sort: 9 }); V.consult(); };
+      $$('[data-delav]').forEach(b => b.onclick = async () => { await sb.from('availability').delete().eq('id', b.dataset.delav); V.consult(); });
+      $('#avf').onsubmit = async e => { e.preventDefault(); if ($('#avs').value >= $('#ave').value) return toast('End time must be after start time.', { type: 'error' }); const { error } = await sb.from('availability').insert({ weekday: +$('#avd').value, start_time: $('#avs').value, end_time: $('#ave').value }); error ? errOut(error) : V.consult(); };
+    },
+    async settings() {
+      const { data } = await sb.from('settings').select('key,value'); const s = Object.fromEntries((data || []).map(r => [r.key, r.value])); const c = s.contact || {};
+      P.innerHTML = `<h2 style="margin-bottom:20px">Site settings</h2><form id="sf" class="admin-card form-grid">
+        <div class="field full"><label for="s_ann">Announcement bar (leave blank to hide)</label><input class="input" id="s_ann" value="${esc(s.announcement || '')}" maxlength="160"></div>
+        <div class="field"><label for="s_email">Contact email</label><input class="input" id="s_email" type="email" value="${esc(c.email || '')}"></div>
+        <div class="field"><label for="s_wa">WhatsApp number (with country code)</label><input class="input" id="s_wa" value="${esc(c.whatsapp || '')}" placeholder="+234…"></div>
+        <div class="field"><label for="s_ig">Instagram link</label><input class="input" id="s_ig" type="url" value="${esc(c.instagram || '')}"></div>
+        <div class="field"><label for="s_fb">Facebook link</label><input class="input" id="s_fb" type="url" value="${esc(c.facebook || '')}"></div>
+        <div class="full"><button class="btn" type="submit">Save settings</button></div></form>
+        <div class="admin-card"><h3>Categories</h3>${cats.map(k => `<form class="form-grid" data-cat="${k.id}" style="margin-top:14px"><div class="field"><label>Name</label><input class="input" data-k="name" value="${esc(k.name)}"></div><div class="field"><label>Short description</label><input class="input" data-k="blurb" value="${esc(k.blurb || '')}"></div><div><button class="btn sm ghost" type="submit">Save</button></div></form>`).join('')}</div>`;
+      $('#sf').onsubmit = async e => { e.preventDefault();
+        const rows = [{ key: 'announcement', value: $('#s_ann').value.trim() }, { key: 'contact', value: { email: $('#s_email').value.trim(), whatsapp: $('#s_wa').value.trim(), instagram: $('#s_ig').value.trim(), facebook: $('#s_fb').value.trim() } }];
+        const { error } = await sb.from('settings').upsert(rows); error ? errOut(error) : toast('Settings saved.'); };
+      $$('[data-cat]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('categories').update({ name: f.querySelector('[data-k=name]').value.trim(), blurb: f.querySelector('[data-k=blurb]').value.trim() }).eq('id', f.dataset.cat); if (error) return errOut(error); invalidate(); toast('Category saved.'); });
+    },
+    async subscribers() {
+      const { data, error } = await sb.from('newsletter_subscribers').select('email,created_at').order('created_at', { ascending: false }); if (error) throw error;
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Newsletter</h2>${data.length ? '<button class="btn sm ghost" id="csv">Download CSV</button>' : ''}</div><div class="admin-card">${data.length ? `<table class="table"><tbody>${data.map(s => `<tr><td>${esc(s.email)}</td><td class="tiny">${new Date(s.created_at).toLocaleDateString()}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No subscribers yet.</p>'}</div>`;
+      const b = $('#csv'); if (b) b.onclick = () => { const blob = new Blob(['email,subscribed\n' + data.map(s => `${s.email},${s.created_at}`).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'subscribers.csv'; a.click(); };
+    }
+  };
+
+  auth.ready().then(async s => {
+    if (!s) { location.replace('/login?next=/admin'); return; }
+    const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle();
+    if (!prof || !prof.is_admin) { P.innerHTML = '<div class="empty"><h3>No access</h3><p class="muted">This area is for store administrators only.</p><a class="btn sm" href="/">Back to the store</a></div>'; return; }
+    const { data: c } = await sb.from('categories').select('*').order('sort'); cats = c || [];
+    $('#adNav').hidden = false; addEventListener('hashchange', route); route();
+  });
+})();

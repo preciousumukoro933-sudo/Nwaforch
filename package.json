@@ -1,0 +1,6 @@
+{
+  "name": "shopwithonyx",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

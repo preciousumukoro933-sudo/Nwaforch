@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product | ShopwithOnyx</title>
+<meta name="description" content="ShopwithOnyx: books and hair essentials, collected with intention.">
+<meta property="og:title" content="Product | ShopwithOnyx">
+<meta property="og:description" content="Books and hair essentials, collected with intention.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F0E0D'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23C4A479'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/store.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="product">
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb" style="margin:28px 0 0"><a href="/">Home</a><span>/</span><a href="/shop" id="crumbCat">Shop</a><span>/</span><span id="crumbName">…</span></nav>
+  <div id="pdp" class="pdp">
+    <div class="gallery"><div class="thumbs"></div><div class="stage skel"></div></div>
+    <div class="pdp-info"><div class="skel skel-line w40"></div><div class="skel" style="height:70px"></div><div class="skel skel-line w60"></div><div class="skel" style="height:52px;margin-top:20px"></div></div>
+  </div>
+</div>
+<section class="section ivory" id="reviewsSec" hidden>
+  <div class="wrap" style="max-width:900px">
+    <div class="sec-head"><div><p class="eyebrow">Reviews</p><h2>Customer reviews</h2></div><div class="rev-sum" id="revSum"></div></div>
+    <div class="rev-list" id="revList"></div>
+    <div id="revFormWrap" style="margin-top:40px"></div>
+  </div>
+</section>
+<section class="section" id="relatedSec" hidden>
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">You may also like</p><h2>Related pieces</h2></div></div>
+    <div class="grid" id="related"></div>
+  </div>
+</section>
+<div class="mobile-buy" id="mobileBuy"></div>
+</main>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/pages/product.js"></script>
+</body>
+</html>
