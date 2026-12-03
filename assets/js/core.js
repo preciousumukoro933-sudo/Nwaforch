@@ -24,7 +24,7 @@
   /* ---------- photography (Pexels, free for commercial use) ---------- */
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
-    { key: 'store', n: '01', name: 'Onyx Store', href: '/shop', img: PX(7428104), alt: 'Hair and beauty products', blurb: 'Hair care, beauty and lifestyle essentials, chosen with care.' },
+    { key: 'store', n: '01', name: 'Onyx Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Braids, wigs, hair care and beauty essentials, chosen with care.' },
     { key: 'school', n: '02', name: 'Onyx Business School', href: '/learn', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Business consultations, website training, digital skills, entrepreneurship and financial education.' },
     { key: 'publishing', n: '03', name: 'Onyx Publishing', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole, Banking with God, The Gentle Writer and future publications.' },
     { key: 'services', n: '04', name: 'Onyx Services', href: '/services', img: PX(8424580), alt: 'Two women in a meeting', blurb: 'One-to-one consultations, mentoring and professional digital services.' }
@@ -73,6 +73,7 @@
   const isNew = p => Date.now() - new Date(p.created_at).getTime() < 1000 * 60 * 60 * 24 * 30;
   const availability = (p, vid) => {
     if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? { cls: 'ext', text: 'Coming soon' } : { cls: 'ext', text: p.amazon_url ? 'Available on Amazon' : 'Amazon link coming soon' };
+    if (priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null) return { cls: '', text: 'Available to order' };
     const s = stockOf(p, vid);
     if (s <= 0) return { cls: 'out', text: 'Out of stock' };
     if (s <= CFG.lowStock) return { cls: 'low', text: `Only ${s} left` };
@@ -103,7 +104,7 @@
   function priceHTML(p, vid) {
     if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon</span>' : '<span class="muted">Available on Amazon</span>';
     const v = priceOf(p, currency, vid);
-    if (v === null) return '<span class="muted">Price coming soon</span>';
+    if (v === null) return '<span class="muted">Price on request</span>';
     return `<span>${hasVariants(p) && !vid ? 'From ' : ''}${money(v)}</span>`;
   }
 
@@ -130,14 +131,14 @@
       if (p.release_status === 'coming_soon') return '<button class="btn sm" disabled>Coming soon</button>';
       return p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`;
     }
+    if (priceOf(p) === null) return `<a class="btn sm" href="/contact?about=${esc(p.slug)}">Enquire</a>`;
     if (stockOf(p) <= 0) return '<button class="btn sm" disabled>Sold out</button>';
-    if (priceOf(p) === null) return '<button class="btn sm" disabled>Unavailable</button>';
     if (hasVariants(p)) return `<a class="btn sm" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return `<button class="btn sm" data-add="${p.id}">Add to cart</button>`;
   }
   function cardHTML(p) {
     const st = availability(p);
-    const badges = [p.release_status === 'coming_soon' ? '<span class="badge gold">Coming soon</span>' : '', p.sale_type === 'direct' && stockOf(p) <= 0 ? '<span class="badge">Sold out</span>' : '', p.is_bestseller ? '<span class="badge soft">Bestseller</span>' : (isNew(p) && p.sale_type === 'direct' ? '<span class="badge soft">New</span>' : '')].join('');
+    const badges = [p.release_status === 'coming_soon' ? '<span class="badge gold">Coming soon</span>' : '', p.sale_type === 'direct' && priceOf(p) !== null && stockOf(p) <= 0 ? '<span class="badge">Sold out</span>' : '', p.is_bestseller ? '<span class="badge soft">Bestseller</span>' : (isNew(p) && p.sale_type === 'direct' ? '<span class="badge soft">New</span>' : '')].join('');
     return `<article class="card" data-id="${p.id}">
       <div class="mwrap"><a class="media" href="/product?p=${esc(p.slug)}" aria-label="${esc(p.name)}">${art(p)}${art(p, true)}</a>
         <div class="badges">${badges}</div>
@@ -279,7 +280,7 @@
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
       <div class="drawer-head"><span class="brand"><b style="font-size:17px">Shop With Onyx</b><small>${CFG.tagline}</small></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
-        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair care</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
+        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair & wigs</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
         <a href="/books">Books <span class="arrow">→</span></a><a href="/learn">Learn <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
         <a href="/about">About <span class="arrow">→</span></a><a href="/contact">Contact <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
         <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div></nav>
@@ -336,7 +337,7 @@
   /* ---------- quick view ---------- */
   function buyBlock(p) {
     if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return '<button class="btn" disabled>Coming soon</button>'; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
-    if (priceOf(p) === null) return `<button class="btn" disabled>Not available in ${currency === 'NGN' ? 'naira' : 'pounds'}</button>`;
+    if (priceOf(p) === null) return `<a class="btn" href="/contact?about=${esc(p.slug)}">Enquire about this item</a>`;
     if (hasVariants(p)) return `<a class="btn" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return stockOf(p) > 0 ? `<button class="btn" data-add="${p.id}">Add to cart</button>` : '<button class="btn" disabled>Sold out</button>';
   }

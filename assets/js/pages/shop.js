@@ -2,7 +2,7 @@
   const { $, $$, esc, cardHTML, skeletonCards, indexProducts, priceOf, initReveal, on } = SWO;
   const qs = new URLSearchParams(location.search);
   const state = { cat: qs.get('c') || '', q: qs.get('q') || '', sort: qs.get('sort') || 'new', stock: qs.get('stock') === '1' };
-  const COPY = { '': ['Shop all', 'Hair care essentials and books, brought together in one place.', 'Shop'], books: ['Books', 'Writing on faith, finance and personal growth. Sold through Amazon.', 'Books'], hair: ['Hair care', 'Nourishing oils, creams and tools, chosen with care.', 'Hair care'] };
+  const COPY = { '': ['Shop all', 'Hair care essentials and books, brought together in one place.', 'Shop'], books: ['Books', 'Writing on faith, finance and personal growth. Sold through Amazon.', 'Books'], hair: ['Hair & wigs', 'Braids, wigs, bundles and hair care, chosen with care.', 'Hair & wigs'] };
   let all = [];
   $('#q').value = state.q; $('#sort').value = state.sort; $('#inStock').checked = state.stock;
   $('#grid').innerHTML = skeletonCards(8);

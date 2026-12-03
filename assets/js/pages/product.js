@@ -46,13 +46,13 @@
         ${hasVariants(p) ? `<div><span class="lbl">${esc(p.option_name || 'Option')}</span><div class="swatches" id="swatches" role="radiogroup" aria-label="${esc(p.option_name || 'Option')}" style="margin-top:10px">${p.variants.map(v => `<button type="button" role="radio" data-v="${v.id}" aria-pressed="${v.id === vid}" aria-checked="${v.id === vid}" ${v.stock <= 0 ? 'disabled' : ''}>${esc(v.label)}</button>`).join('')}</div></div>` : ''}
         ${isAmz ? `<div class="amazon-note">${p.release_status === 'coming_soon' ? 'This book is coming soon. Join the newsletter to hear when it’s released.' : 'This book is sold and delivered by Amazon. You’ll complete your purchase on Amazon’s website.'}</div>` : ''}
         <div class="pdp-buy">
-          ${isAmz ? buyBlock(p) : `<div class="qty" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addBtn">Add to cart</button>`}
+          ${isAmz || priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null ? buyBlock(p) : `<div class="qty" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addBtn">Add to cart</button>`}
           <button class="btn ghost heart-btn" data-wish="${p.id}" aria-pressed="${wish.has(p.id)}">${wish.has(p.id) ? 'Saved to wishlist' : 'Add to wishlist'}</button>
         </div>
         <div class="acc">
           <details open><summary>Description</summary><div class="acc-body">${esc(p.description || p.short_description || '')}</div></details>
           ${details.length ? `<details><summary>Details</summary><div class="acc-body"><dl class="spec">${details.map(d => `<dt>${esc(d.label)}</dt><dd>${esc(d.value)}</dd>`).join('')}</dl></div></details>` : ''}
-          <details><summary>${isAmz ? 'Buying on Amazon' : 'Delivery & returns'}</summary><div class="acc-body">${isAmz ? 'Pricing, delivery and returns for this book are handled by Amazon.' : 'Delivery options and charges are shown at checkout before you pay. For questions about returns, please contact us.'}</div></details>
+          <details><summary>${isAmz ? 'Buying on Amazon' : 'Delivery & returns'}</summary><div class="acc-body">${isAmz ? 'Pricing, delivery and returns for this book are handled by Amazon.' : priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null ? 'This item is made or sourced to order. Send us an enquiry and we’ll confirm price, length and delivery.' : 'Delivery options and charges are shown at checkout before you pay. For questions about returns, please contact us.'}</div></details>
         </div>
       </div>`;
     const stage = $('#stage');
@@ -69,7 +69,7 @@
       $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid);
     }
     const mb = $('#mobileBuy');
-    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
+    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null ? `<a class="btn sm" href="/contact?about=${esc(p.slug)}">Enquire</a>` : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
     const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid); };
     const io = new IntersectionObserver(([e]) => mb.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe($('.pdp-buy'));

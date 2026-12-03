@@ -5,6 +5,8 @@
     const rows = [c.email && `<a href="mailto:${esc(c.email)}"><b>Email</b><span>${esc(c.email)}</span></a>`, wa && `<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${esc(c.whatsapp)}</span></a>`, c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener"><b>Instagram</b><span>Follow us</span></a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener"><b>Facebook</b><span>Follow us</span></a>`].filter(Boolean);
     $('#ways').innerHTML = rows.join('') || '<div><b>Message us</b><span>Use the form and we’ll reply by email.</span></div>';
   });
+  const about = new URLSearchParams(location.search).get('about');
+  if (about) SWO.indexProducts().then(l => { const p = l.find(x => x.slug === about); if (!p) return; $('#cTopic').value = p.category.slug === 'books' ? 'Books' : 'Hair & beauty products'; if (!$('#cMsg').value) $('#cMsg').value = `Hello, I’d like to ask about ${p.name}: price, availability and delivery.`; });
   auth.ready().then(s => { if (s) { $('#cEmail').value = s.user.email || ''; $('#cName').value = (s.user.user_metadata && s.user.user_metadata.full_name) || ''; } });
   $('#cForm').onsubmit = async e => {
     e.preventDefault(); const out = $('#cOut');
