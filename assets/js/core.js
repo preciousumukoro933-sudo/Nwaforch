@@ -501,7 +501,7 @@
       try {
         const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, page: location.pathname, visitor: (() => { try { return localStorage.getItem('swo_vid'); } catch { return null; } })() }) });
         const j = await r.json().catch(() => ({}));
-        reply = r.ok ? j.reply : (j.error || 'Sorry, something went wrong.') + (r.status >= 500 ? ' You can also reach us on /contact.' : '');
+        reply = r.ok ? j.reply : (j.error || 'Sorry, something went wrong.') + (r.status >= 500 && !/\/contact/.test(j.error || '') ? ' You can also reach us on /contact.' : '');
       } catch { reply = 'I can’t connect right now. Please check your internet, or reach us on /contact.'; }
       msgs.push({ role: 'assistant', content: reply || 'Sorry, something went wrong.' }); save(); busy = false; paint();
     }

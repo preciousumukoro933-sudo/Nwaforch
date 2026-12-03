@@ -1,11 +1,12 @@
 // AI assistant for Shop With Onyx, powered by Groq (free tier, Llama models).
-// Vercel env vars: GROQ_API_KEY (required), GROQ_MODEL (optional, default llama-3.3-70b-versatile).
+// Vercel env vars: GROQ_API_KEY (required), GROQ_MODEL (optional, default openai/gpt-oss-120b).
+// Note: Groq shut down the Llama 3.x models on 16 Aug 2026; gpt-oss models are the recommended replacements.
 // It answers only from live website data (products, books, services, delivery) and site policies.
 import { send, readJson, env } from './_lib.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
-const MODELS = [env('GROQ_MODEL') || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const MODELS = [...new Set([env('GROQ_MODEL') || 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'])];
 
 const rest = (path, init = {}) => fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
 
@@ -99,14 +100,15 @@ export default async function handler(req, res) {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, temperature: 0.3, max_tokens: 400, messages: [{ role: 'system', content: system }, ...msgs] })
+        body: JSON.stringify({ model, temperature: 0.3, max_completion_tokens: 900, reasoning_effort: 'low', include_reasoning: false, messages: [{ role: 'system', content: system }, ...msgs] })
       });
-      if (r.status === 429 || r.status === 404 || r.status >= 500) continue;
-      const j = await r.json();
-      if (!r.ok) return send(res, 502, { error: 'The assistant is unavailable right now.' });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 || r.status === 403) { console.error('Groq auth error', r.status, j.error && j.error.message); return send(res, 502, { error: 'The assistant key isn’t working. Please check GROQ_API_KEY in Vercel.' }); }
+      if (!r.ok) { console.error('Groq error', model, r.status, j.error && j.error.message); continue; }
       const reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '').trim();
-      return send(res, 200, { reply: reply || 'Sorry, I didn’t catch that. Could you ask again?' });
-    } catch { /* try next model */ }
+      if (!reply) { console.error('Groq empty reply', model); continue; }
+      return send(res, 200, { reply });
+    } catch (e) { console.error('Groq request failed', model, e && e.message); }
   }
   return send(res, 503, { error: 'The assistant is busy right now. Please try again shortly, or contact us on /contact.' });
 }

@@ -43,7 +43,7 @@ Home · Shop · Product · Cart · Checkout (sign-in required) · Books (/books)
 1. Go to https://console.groq.com and sign in (free, no card).
 2. API Keys → Create API Key → copy it.
 3. Vercel → Project → Settings → Environment Variables → add `GROQ_API_KEY` = your key (all environments). Redeploy.
-4. Optional: `GROQ_MODEL` (default `llama-3.3-70b-versatile`; falls back to `llama-3.1-8b-instant` when busy).
+4. Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`; falls back to `openai/gpt-oss-20b`). Groq retired the Llama 3.x models on 16 Aug 2026..
 The assistant answers from live products, books, services and delivery rates, plus the rules in `api/chat.js`.
 
 ## Visitor tracking
