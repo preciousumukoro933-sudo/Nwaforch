@@ -100,7 +100,7 @@ export default async function handler(req, res) {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, temperature: 0.3, max_completion_tokens: 900, reasoning_effort: 'low', include_reasoning: false, messages: [{ role: 'system', content: system }, ...msgs] })
+        body: JSON.stringify({ model, temperature: 0.3, max_completion_tokens: 900, reasoning_effort: 'low', messages: [{ role: 'system', content: system }, ...msgs] })
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 || r.status === 403) { console.error('Groq auth error', r.status, j.error && j.error.message); return send(res, 502, { error: 'The assistant key isn’t working. Please check GROQ_API_KEY in Vercel.' }); }
