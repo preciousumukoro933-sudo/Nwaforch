@@ -1,7 +1,20 @@
 (function () {
   const { $, $$, esc, sb, money, auth, toast } = SWO;
   const P = $('#adPanel');
-  const TABS = [['products', 'Products'], ['orders', 'Orders'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['consult', 'Consultation'], ['messages', 'Messages'], ['settings', 'Site settings'], ['subscribers', 'Newsletter']];
+  const IC = {
+    overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+    products: '<path d="M6 7h12l1 13H5zM9 7V5a3 3 0 0 1 6 0v2"/>',
+    orders: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>',
+    bookings: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    messages: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    reviews: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    consult: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    delivery: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',
+    subscribers: '<path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+  };
+  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['bookings', 'Bookings'], ['messages', 'Messages'], ['products', 'Products'], ['consult', 'Classes & consultations'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
+  let badges = {}, liveTimer = null;
   const ORDER_ST = ['pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
   const LABEL = { pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
   const pill = s => `<span class="pill ${esc(s)}">${esc(LABEL[s] || s)}</span>`;
@@ -10,10 +23,75 @@
   let cats = [];
   const invalidate = () => { try { sessionStorage.removeItem('swo_products'); sessionStorage.removeItem('swo_products2'); } catch {} };
 
-  function nav(cur) { $('#adNav').innerHTML = TABS.map(([k, l]) => `<button data-t="${k}" aria-current="${k === cur}">${l}</button>`).join('') + '<a class="link" href="/" style="margin:18px 14px 0">View store</a>'; $$('#adNav button').forEach(b => b.onclick = () => { location.hash = b.dataset.t; }); }
-  async function route() { const [t, id] = (location.hash.slice(1) || 'products').split('/'); nav(t); P.innerHTML = '<div class="skel" style="height:300px"></div>'; try { await (V[t] || V.products)(id); } catch (e) { P.innerHTML = `<div class="empty"><h3>Couldn’t load this section</h3><p class="muted">${esc(e.message)}</p></div>`; } }
+  function nav(cur) {
+    $('#adNav').innerHTML = `<div class="ad-brand"><img src="/assets/img/brand/mark.svg" alt="" width="34" height="34"><div><b>Onyx Admin</b><small>Shop With Onyx</small></div></div>
+      <div class="ad-links">${TABS.map(([k, l]) => `<button data-t="${k}" aria-current="${k === cur}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg><span>${l}</span>${badges[k] ? `<em>${badges[k]}</em>` : ''}</button>`).join('')}</div>
+      <a class="ad-store" href="/" target="_blank" rel="noopener">View website ↗</a>`;
+    $$('#adNav button').forEach(b => b.onclick = () => { location.hash = b.dataset.t; });
+  }
+  async function route() { clearInterval(liveTimer); const [t, id] = (location.hash.slice(1) || 'overview').split('/'); nav(t); scrollTo(0, 0); P.innerHTML = '<div class="skel" style="height:300px"></div>'; try { await (V[t] || V.overview)(id); } catch (e) { P.innerHTML = `<div class="empty"><h3>Couldn’t load this section</h3><p class="muted">${esc(e.message)}</p></div>`; } }
+
+  const PAGE = { '/': 'Home', '/shop': 'Shop', '/books': 'Books', '/learn': 'Business School', '/services': 'Services', '/consultation': 'Book a consultation', '/about': 'About us', '/contact': 'Contact us', '/cart': 'Cart', '/checkout': 'Checkout', '/account': 'My account', '/login': 'Sign in', '/wishlist': 'Wishlist', '/track': 'Track order', '/terms': 'Terms', '/privacy': 'Privacy' };
+  const pageName = p => { if (!p) return '—'; if (p.startsWith('/product')) { const s = new URLSearchParams(p.split('?')[1] || '').get('p'); return s ? s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Product'; } return PAGE[p] || p; };
+  const ago = t => { const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const n = v => Number(v || 0).toLocaleString('en-GB');
+  const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+  function chart(days) {
+    const W = 900, H = 230, pad = 24, max = Math.max(4, ...days.map(d => d.visitors)), bw = (W - pad * 2) / days.length;
+    const bars = days.map((d, i) => { const h = (d.visitors / max) * (H - 50); const x = pad + i * bw + bw * .18, y = H - 26 - h;
+      return `<g><rect x="${x}" y="${y}" width="${bw * .64}" height="${Math.max(h, 2)}" rx="5" fill="url(#gb)"><title>${new Date(d.day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}: ${d.visitors} visitors, ${d.views} page views, ${d.signups} new accounts</title></rect>
+        ${d.signups ? `<circle cx="${x + bw * .32}" cy="${y - 10}" r="5" fill="#FFB627"><title>${d.signups} new accounts</title></circle>` : ''}
+        ${i % 2 === days.length % 2 ? '' : `<text x="${x + bw * .32}" y="${H - 8}" text-anchor="middle">${new Date(d.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</text>`}</g>`; }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="ad-chart" role="img" aria-label="Visitors over the last ${days.length} days"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8355E"/><stop offset="1" stop-color="#C8175D"/></linearGradient></defs>
+      <line x1="${pad}" x2="${W - pad}" y1="${H - 26}" y2="${H - 26}" stroke="#F2E1E7"/>${bars}</svg>`;
+  }
+  async function loadBadges() {
+    const { data } = await sb.rpc('admin_stats', { p_days: 7 });
+    if (data) { badges = { orders: data.orders_open, bookings: data.bookings_open, messages: data.messages_open }; }
+    return data;
+  }
 
   const V = {
+    async overview() {
+      const draw = async first => {
+        const { data: s, error } = await sb.rpc('admin_stats', { p_days: 14 });
+        if (error) throw error;
+        badges = { orders: s.orders_open, bookings: s.bookings_open, messages: s.messages_open };
+        if (location.hash.slice(1) && location.hash.slice(1) !== 'overview') return;
+        nav('overview');
+        const guestsNow = s.active_now - s.active_members_now;
+        const dev = s.devices || {}, devTot = Object.values(dev).reduce((a, b) => a + b, 0) || 1;
+        const todo = [['orders', 'New orders', s.orders_open, 'to process'], ['bookings', 'Booking requests', s.bookings_open, 'to confirm'], ['messages', 'Unread messages', s.messages_open, 'to reply']];
+        P.innerHTML = `
+        <div class="ad-top"><div><p class="eyebrow">${greet()} 👋</p><h1>Overview</h1></div><span class="ad-updated"><i></i>Live · updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>
+
+        <section class="ad-live">
+          <div class="ad-live-main"><span class="pulse"></span><div><b>${n(s.active_now)}</b><p>${s.active_now === 1 ? 'person is' : 'people are'} on the website right now</p></div></div>
+          <div class="ad-live-split"><div><b>${n(s.active_members_now)}</b><span>Signed-in members</span></div><div><b>${n(guestsNow)}</b><span>Guests (no account)</span></div></div>
+          <ul class="ad-live-list">${s.active_list.length ? s.active_list.map(v => `<li><span class="av ${v.member ? 'm' : ''}">${v.member ? esc((v.name || '?')[0].toUpperCase()) : '👤'}</span><div><b>${v.member ? esc(v.name || 'Member') : 'Guest'}</b><small>Viewing ${esc(pageName(v.path))} · ${esc(v.device || '')}</small></div><time>${ago(v.last_seen)}</time></li>`).join('') : '<li class="muted">No one is browsing right now. This updates automatically.</li>'}</ul>
+        </section>
+
+        <div class="ad-stats">
+          <div class="ad-stat"><span>Visitors today</span><b>${n(s.today_visitors)}</b><small>${n(s.today_views)} page views</small></div>
+          <div class="ad-stat"><span>Visitors this week</span><b>${n(s.week_visitors)}</b><small>Unique people, last 7 days</small></div>
+          <div class="ad-stat c2"><span>Members</span><b>${n(s.members_total)}</b><small>People with an account · +${n(s.members_new_7d)} this week</small></div>
+          <div class="ad-stat c3"><span>Guests</span><b>${n(s.guests_total)}</b><small>Visited without an account</small></div>
+          <div class="ad-stat c4"><span>AI chats</span><b>${n(s.chats_7d)}</b><small>Questions this week</small></div>
+        </div>
+
+        <div class="ad-todo">${todo.map(([k, l, v, sub]) => `<a href="#${k}" class="${v ? 'hot' : ''}"><b>${n(v)}</b><span>${l}</span><small>${v ? sub : 'All done ✓'}</small></a>`).join('')}</div>
+
+        <div class="ad-grid">
+          <section class="ad-card wide"><header><h3>Visitors, last 14 days</h3><span class="legend"><i class="b"></i>Visitors <i class="y"></i>New accounts</span></header>${chart(s.daily)}</section>
+          <section class="ad-card"><header><h3>Most viewed pages</h3><small>Last 7 days</small></header>${s.top_pages.length ? `<ol class="ad-rank">${s.top_pages.map(p => `<li><span>${esc(pageName(p.path))}</span><b>${n(p.views)}</b></li>`).join('')}</ol>` : '<p class="muted">No visits yet.</p>'}</section>
+          <section class="ad-card"><header><h3>Devices</h3><small>Last 30 days</small></header>${['mobile', 'desktop', 'tablet'].map(k => `<div class="ad-bar"><span>${k[0].toUpperCase() + k.slice(1)}</span><i><em style="width:${Math.round((dev[k] || 0) / devTot * 100)}%"></em></i><b>${Math.round((dev[k] || 0) / devTot * 100)}%</b></div>`).join('')}</section>
+          <section class="ad-card"><header><h3>New members</h3><small>${n(s.members_new_today)} today</small></header>${s.recent_members.length ? `<ul class="ad-people">${s.recent_members.map(m => `<li><span class="av m">${esc((m.name || '?')[0].toUpperCase())}</span><div><b>${esc(m.name || 'Member')}</b><small>${esc(m.email || '')}</small></div><time>${ago(m.created_at)}</time></li>`).join('')}</ul>` : '<p class="muted">No accounts yet.</p>'}</section>
+          <section class="ad-card"><header><h3>What people ask the AI</h3><small>Latest questions</small></header>${s.recent_questions.length ? `<ul class="ad-qs">${s.recent_questions.map(q => `<li><p>“${esc(q.q)}”</p><time>${ago(q.at)}</time></li>`).join('')}</ul>` : '<p class="muted">No questions yet. They’ll show here so you can see what customers want to know.</p>'}</section>
+        </div>`;
+      };
+      await draw(true);
+      liveTimer = setInterval(() => { if (document.visibilityState === 'visible') draw(false).catch(() => {}); }, 15000);
+    },
     async products() {
       const { data, error } = await sb.from('products').select('id,slug,name,status,sale_type,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,category:categories(name)').order('created_at', { ascending: false });
       if (error) throw error;
@@ -179,6 +257,6 @@
     const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle();
     if (!prof || !prof.is_admin) { P.innerHTML = '<div class="empty"><h3>No access</h3><p class="muted">This area is for store administrators only.</p><a class="btn sm" href="/">Back to the store</a></div>'; return; }
     const { data: c } = await sb.from('categories').select('*').order('sort'); cats = c || [];
-    $('#adNav').hidden = false; addEventListener('hashchange', route); route();
+    $('#adNav').hidden = false; document.body.classList.add('is-admin'); await loadBadges().catch(() => {}); addEventListener('hashchange', route); route();
   });
 })();

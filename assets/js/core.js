@@ -293,7 +293,15 @@
       </div></div>`;
   }
   function chromeHTML() {
-    return `<a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
+    return `${path.startsWith('/admin') ? '' : `<button class="chat-fab" id="chatFab" aria-label="Chat with Onyx Assistant" aria-expanded="false"><img src="/assets/img/brand/mark.svg" alt="" width="28" height="28"><span>Ask us</span></button>
+    <section class="chat" id="chatBox" role="dialog" aria-label="Onyx Assistant" hidden>
+      <header class="chat-head"><img src="/assets/img/brand/mark.svg" alt="" width="34" height="34"><div><b>Onyx Assistant</b><small><i></i> Here to help</small></div><button class="icon-btn" id="chatClose" aria-label="Close chat">${ICON.close}</button></header>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="chat-chips" id="chatChips"></div>
+      <form class="chat-form" id="chatForm" autocomplete="off"><input id="chatIn" placeholder="Type your question…" maxlength="500" aria-label="Your message"><button aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form>
+      <p class="chat-foot">AI assistant · it can make mistakes · <a href="/contact">Talk to a person</a></p>
+    </section>`}
+    <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
     <div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
@@ -429,7 +437,7 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA();
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking();
   }
 
   /* ---------- installable web app ---------- */
@@ -447,6 +455,63 @@
       else if (ios) toast('On iPhone: tap the Share button, then “Add to Home Screen”.');
     };
     window.addEventListener('appinstalled', () => { btn.hidden = true; toast('Shop With Onyx is now on your phone.'); });
+  }
+
+  /* ---------- visitor analytics (anonymous id, counts only) ---------- */
+  function initTracking() {
+    if (path.startsWith('/admin')) return;
+    let vid; try { vid = localStorage.getItem('swo_vid'); if (!vid) { vid = crypto.randomUUID(); localStorage.setItem('swo_vid', vid); } } catch { return; }
+    let fresh = false; try { fresh = !sessionStorage.getItem('swo_sess'); sessionStorage.setItem('swo_sess', '1'); } catch {}
+    const w = innerWidth, device = w < 760 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
+    let ref = ''; try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.host; } catch {}
+    const page = location.pathname + (location.pathname === '/product' ? location.search : '');
+    auth.ready().then(() => sb.rpc('track_view', { p_visitor: vid, p_path: page, p_referrer: ref, p_device: device, p_new_session: fresh })).catch(() => {});
+    setInterval(() => { if (document.visibilityState === 'visible') sb.rpc('heartbeat', { p_visitor: vid, p_path: page }).then(() => {}, () => {}); }, 60000);
+    let linked = !!auth.user();
+    on('auth', se => { if (se && !linked) { linked = true; sb.rpc('track_view', { p_visitor: vid, p_path: page, p_referrer: '', p_device: device, p_new_session: false }).then(() => {}, () => {}); } });
+  }
+
+  /* ---------- AI chat assistant ---------- */
+  function initChat() {
+    const fab = $('#chatFab'), box = $('#chatBox'); if (!fab) return;
+    const log = $('#chatLog'), form = $('#chatForm'), inp = $('#chatIn'), chips = $('#chatChips');
+    let msgs = []; try { msgs = JSON.parse(sessionStorage.getItem('swo_chat') || '[]'); } catch {}
+    const save = () => { try { sessionStorage.setItem('swo_chat', JSON.stringify(msgs.slice(-20))); } catch {} };
+    const fmtMsg = t => {
+      let h = esc(t);
+      h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      h = h.replace(/(https?:\/\/[^\s<)]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)}${u.length > 48 ? '…' : ''}</a>`);
+      h = h.replace(/(^|[\s(])(\/(?:[a-z][\w-]*)(?:\?[\w=&;.-]+)?)(?=[\s).,!?:]|$)/gm, (m, pre, p) => { const u = p.replace(/&amp;/g, '&').replace(/[.,]$/, ''); const m2 = u.match(/^\/product\?p=([\w-]+)/); const label = m2 ? m2[1].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : u; return `${pre}<a href="${u}">${label}</a>`; });
+      h = h.split('\n').map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : l).join('\n')
+        .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m.replace(/\n/g, '')}</ul>`).replace(/\n/g, '<br>');
+      return h;
+    };
+    const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, classes, consultations or your order.';
+    function paint() {
+      log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}">${fmtMsg(m.content)}</div>`).join('');
+      chips.innerHTML = msgs.length ? '' : ['What books do you have?', 'How do I order a wig?', 'Book a consultation', 'Delivery & returns'].map(q => `<button type="button">${q}</button>`).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+    let busy = false;
+    async function ask(q) {
+      if (busy || !q.trim()) return; busy = true;
+      msgs.push({ role: 'user', content: q.trim().slice(0, 500) }); save(); paint();
+      log.insertAdjacentHTML('beforeend', '<div class="msg bot typing"><i></i><i></i><i></i></div>'); log.scrollTop = log.scrollHeight;
+      let reply;
+      try {
+        const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, page: location.pathname, visitor: (() => { try { return localStorage.getItem('swo_vid'); } catch { return null; } })() }) });
+        const j = await r.json().catch(() => ({}));
+        reply = r.ok ? j.reply : (j.error || 'Sorry, something went wrong.') + (r.status >= 500 ? ' You can also reach us on /contact.' : '');
+      } catch { reply = 'I can’t connect right now. Please check your internet, or reach us on /contact.'; }
+      msgs.push({ role: 'assistant', content: reply || 'Sorry, something went wrong.' }); save(); busy = false; paint();
+    }
+    const open = o => { box.hidden = !o; fab.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('chat-open', o); if (o) { paint(); if (matchMedia('(pointer:fine)').matches) inp.focus(); } };
+    fab.onclick = () => open(box.hidden);
+    $('#chatClose').onclick = () => open(false);
+    chips.onclick = e => { const b = e.target.closest('button'); if (b) ask(b.textContent); };
+    form.onsubmit = e => { e.preventDefault(); const q = inp.value; inp.value = ''; ask(q); };
+    log.addEventListener('click', e => { if (e.target.closest('a[href^="/"]')) open(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) open(false); });
   }
 
   window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };

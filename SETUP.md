@@ -37,3 +37,17 @@ To add another admin: `insert into admin_emails(email) values ('someone@example.
 
 ## 6. Pages
 Home · Shop · Product · Cart · Checkout (sign-in required) · Books (/books) · Learn (/learn) · Services (/services) · Consultation booking · About · Contact · Track order (/track) · Wishlist · Account · Admin
+
+
+## AI assistant (Groq, free tier)
+1. Go to https://console.groq.com and sign in (free, no card).
+2. API Keys → Create API Key → copy it.
+3. Vercel → Project → Settings → Environment Variables → add `GROQ_API_KEY` = your key (all environments). Redeploy.
+4. Optional: `GROQ_MODEL` (default `llama-3.3-70b-versatile`; falls back to `llama-3.1-8b-instant` when busy).
+The assistant answers from live products, books, services and delivery rates, plus the rules in `api/chat.js`.
+
+## Visitor tracking
+Every page view is counted with an anonymous browser ID (functions `track_view` and `heartbeat`). Admin → Overview shows people online now (members vs guests), visitors today and this week, members, guests, top pages, devices, new members and recent AI questions. It refreshes every 15 seconds.
+
+## Ordering without card payments
+`CFG.onlinePayments` in `assets/js/core.js` is `false`, so the cart sends orders on WhatsApp (number from Admin → Site settings). Set it to `true` once Paystack/Stripe keys are added.
