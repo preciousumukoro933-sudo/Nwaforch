@@ -4,25 +4,25 @@
   const st = { ship: null, addr: 'new' };
   const qs = new URLSearchParams(location.search);
 
-  function lines() { return cart.items().map(i => ({ ...i, p: products.find(p => p.id === i.id) })).filter(l => l.p); }
+  function lines() { return cart.items().map(i => { const p = products.find(p => p.id === i.id); return { ...i, p, v: p && i.vid ? p.variants.find(x => x.id === i.vid) : null }; }).filter(l => l.p && (!l.vid || l.v)); }
   function totals() {
-    let sub = 0, bad = []; lines().forEach(({ p, qty }) => { const v = priceOf(p); if (v === null || qty > p.stock) bad.push(p.name); else sub += v * qty; });
+    let sub = 0, bad = []; lines().forEach(({ p, v, vid, qty }) => { const pr = priceOf(p, SWO.currency, vid); if (pr === null || qty > SWO.stockOf(p, vid)) bad.push(p.name + (v ? ` (${v.label})` : '')); else sub += pr * qty; });
     const s = shipping.find(x => x.id === st.ship); const ship = s ? Number(s.price) : 0; return { sub, ship, total: sub + ship, bad };
   }
   function field(id, label, opt = {}) { return `<div class="field${opt.full ? ' full' : ''}"><label for="${id}">${label}${opt.optional ? ' (optional)' : ''}</label><input class="input" id="${id}" ${opt.type ? `type="${opt.type}"` : ''} ${opt.ac ? `autocomplete="${opt.ac}"` : ''} value="${esc(opt.value || '')}" maxlength="${opt.max || 160}"></div>`; }
 
   function render() {
     const root = $('#coRoot'); const ls = lines();
-    if (!ls.length) { root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Your bag is empty</h3><p class="muted">Add something to your bag before checking out.</p><a class="btn" href="/shop">Shop the collection</a></div>'; return; }
+    if (!ls.length) { root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Your cart is empty</h3><p class="muted">Add something to your cart before checking out.</p><a class="btn" href="/shop">Shop the collection</a></div>'; return; }
     const cur = SWO.currency, opts = shipping.filter(s => s.currency === cur);
     if (!opts.find(s => s.id === st.ship)) st.ship = opts[0] ? opts[0].id : null;
     const def = addresses.find(a => a.is_default) || addresses[0];
     if (st.addr === 'new' && def && !st.touched) st.addr = def.id;
     root.innerHTML = `<form id="coForm" class="co-steps" novalidate>
-      ${qs.get('cancelled') ? '<div class="notice">Payment was cancelled. Your bag is still here whenever you’re ready.</div>' : ''}
-      ${user ? '' : `<div class="notice">Have an account? <a href="/login?next=/checkout" style="text-decoration:underline">Sign in</a> for faster checkout and order tracking, or continue as a guest below.</div>`}
+      ${qs.get('cancelled') ? '<div class="notice">Payment was cancelled. Your cart is still here whenever you’re ready.</div>' : ''}
+      <div class="notice">Signed in as <strong>${esc(user.email)}</strong>. Your order will appear in <a href="/account#orders" style="text-decoration:underline">My account</a> with live tracking.</div>
       <div class="co-step"><h2><span>01</span>Contact</h2><div class="form-grid">
-        ${field('cName', 'Full name', { ac: 'name', value: (profile && profile.full_name) || '', max: 120 })}
+        ${field('cName', 'Full name', { ac: 'name', value: (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || '', max: 120 })}
         ${field('cEmail', 'Email', { type: 'email', ac: 'email', value: user ? user.email : '', max: 200 })}
         ${field('cPhone', 'Phone', { type: 'tel', ac: 'tel', value: (profile && profile.phone) || '', max: 40, full: true })}
       </div></div>
@@ -53,8 +53,8 @@
   }
   function paintSummary() {
     const t = totals();
-    $('#coItems').innerHTML = lines().map(({ p, qty }) => `<div class="co-item"><div class="thumb">${art(p)}<span class="q">${qty}</span></div><div>${esc(p.name)}</div><strong>${priceOf(p) === null ? '—' : money(priceOf(p) * qty)}</strong></div>`).join('');
-    $('#coTotals').innerHTML = `<div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="row"><span>Delivery</span><span>${st.ship ? money(t.ship) : '—'}</span></div><div class="row total"><span>Total</span><span>${money(t.total)}</span></div>${t.bad.length ? `<div class="notice err">Please update your bag: ${esc(t.bad.join(', '))} ${t.bad.length > 1 ? 'aren’t' : 'isn’t'} available as selected. <a href="/cart" style="text-decoration:underline">Edit bag</a></div>` : ''}`;
+    $('#coItems').innerHTML = lines().map(({ p, v, vid, qty }) => { const pr = priceOf(p, SWO.currency, vid); return `<div class="co-item"><div class="thumb">${art(p)}<span class="q">${qty}</span></div><div>${esc(p.name)}${v ? `<div class="tiny">${esc(v.label)}</div>` : ''}</div><strong>${pr === null ? '—' : money(pr * qty)}</strong></div>`; }).join('');
+    $('#coTotals').innerHTML = `<div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="row"><span>Delivery</span><span>${st.ship ? money(t.ship) : '—'}</span></div><div class="row total"><span>Total</span><span>${money(t.total)}</span></div>${t.bad.length ? `<div class="notice err">Please update your cart: ${esc(t.bad.join(', '))} ${t.bad.length > 1 ? 'aren’t' : 'isn’t'} available as selected. <a href="/cart" style="text-decoration:underline">Edit cart</a></div>` : ''}`;
     $('#payBtn').disabled = !!t.bad.length || !st.ship;
   }
   async function submit(e) {
@@ -72,7 +72,7 @@
     try {
       const { data } = await sb.auth.getSession();
       const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(data.session ? { Authorization: 'Bearer ' + data.session.access_token } : {}) },
-        body: JSON.stringify({ currency: SWO.currency, items: cart.items(), email, full_name: name, phone, address, shipping_method_id: st.ship, save_address: st.addr === 'new' && !!($('#saveAddr') && $('#saveAddr').checked) }) });
+        body: JSON.stringify({ currency: SWO.currency, items: cart.items().map(i => ({ id: i.id, vid: i.vid || null, qty: i.qty })), email, full_name: name, phone, address, shipping_method_id: st.ship, save_address: st.addr === 'new' && !!($('#saveAddr') && $('#saveAddr').checked) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.url) throw new Error(j.error || 'We couldn’t start your payment. Please try again.');
       SWO.store.set('swo_pending_order', { n: j.order_number, t: Date.now() });
@@ -84,7 +84,8 @@
   Promise.all([indexProducts(), sb.from('shipping_methods').select('id,name,description,currency,price,sort').eq('active', true).order('sort'), auth.ready()])
     .then(async ([l, s, sess]) => {
       products = l; shipping = s.data || [];
-      if (sess) { user = sess.user;
+      if (!sess) { location.replace('/login?next=/checkout&reason=checkout'); return; }
+      { user = sess.user;
         const [p, a] = await Promise.all([sb.from('profiles').select('full_name,phone').eq('id', user.id).maybeSingle(), sb.from('addresses').select('*').order('is_default', { ascending: false })]);
         profile = p.data; addresses = a.data || []; }
       render(); on('currency', render); on('cart', render);

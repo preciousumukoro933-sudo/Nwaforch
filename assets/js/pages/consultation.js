@@ -8,13 +8,16 @@
   const fmtTime = d => d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  function price(s) { const v = SWO.currency === 'NGN' ? s.price_ngn : s.price_gbp; return v === null || v === undefined ? 'Pricing coming soon' : money(v); }
+  function price(s) { const v = SWO.currency === 'NGN' ? s.price_ngn : s.price_gbp; return v === null || v === undefined ? 'Price on request' : money(v); }
+  const pre = new URLSearchParams(location.search).get('s'); if (pre) st.svc = pre;
+  const DIV = { school: 'Onyx Business School', services: 'Onyx Services' };
   function renderServices() {
     $('#svcList').innerHTML = st.services.length ? st.services.map((s, i) => `<label class="svc"><input type="radio" name="svc" value="${s.id}" ${st.svc === s.id || (!st.svc && i === 0) ? 'checked' : ''}>
-      <div><h3>${esc(s.name)} ${s.is_placeholder ? '<span class="badge" style="background:var(--champagne-soft);vertical-align:middle">Placeholder</span>' : ''}</h3><p class="muted">${esc(s.description || '')}</p></div>
+      <div><span class="eyebrow">${esc(DIV[s.division] || '')}</span><h3 style="margin-top:4px">${esc(s.name)}</h3><p class="muted">${esc(s.description || '')}</p></div>
       <div style="text-align:right"><strong>${price(s)}</strong><div class="tiny">${s.duration_minutes} minutes</div></div></label>`).join('')
       : '<div class="empty"><h3>Bookings open soon</h3><p class="muted">Consultation services will be listed here shortly.</p></div>';
-    if (!st.svc && st.services[0]) st.svc = st.services[0].id;
+    if ((!st.svc || !st.services.find(x => x.id === st.svc)) && st.services[0]) st.svc = st.services[0].id;
+    $$('input[name=svc]').forEach(r => { r.checked = r.value === st.svc; });
     $$('input[name=svc]').forEach(r => r.onchange = () => { st.svc = r.value; st.slot = null; if (st.date) loadSlots(); summary(); });
   }
   function renderCal() {
@@ -68,7 +71,7 @@
   };
 
   Promise.all([
-    sb.from('consultation_services').select('id,name,description,duration_minutes,price_ngn,price_gbp,is_placeholder').eq('active', true).order('sort'),
+    sb.from('consultation_services').select('id,name,description,duration_minutes,price_ngn,price_gbp,division').eq('active', true).order('sort'),
     sb.from('availability').select('weekday'),
     auth.ready()
   ]).then(([s, a]) => {

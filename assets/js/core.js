@@ -1,10 +1,11 @@
-/* ShopwithOnyx — shared storefront engine (no build step needed). */
+/* Shop With Onyx — shared storefront engine (no build step needed). */
 (function () {
   'use strict';
   const CFG = {
     supabaseUrl: 'https://ajuvjnlvlefvkeygrhjr.supabase.co',
     supabaseKey: 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ',
-    brand: 'ShopwithOnyx',
+    brand: 'Shop With Onyx',
+    tagline: 'Your destination for more',
     lowStock: 3
   };
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -20,30 +21,46 @@
   const emit = (n, d) => bus.dispatchEvent(new CustomEvent(n, { detail: d }));
   const on = (n, f) => bus.addEventListener(n, e => f(e.detail));
 
+  /* ---------- photography (Pexels, free for commercial use) ---------- */
+  const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+  const DIVISIONS = [
+    { key: 'store', n: '01', name: 'Onyx Store', href: '/shop', img: PX(7428104), alt: 'Hair and beauty products', blurb: 'Hair care, beauty and lifestyle essentials, chosen with care.' },
+    { key: 'school', n: '02', name: 'Onyx Business School', href: '/learn', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Business consultations, website training, digital skills, entrepreneurship and financial education.' },
+    { key: 'publishing', n: '03', name: 'Onyx Publishing', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole, Banking with God, The Gentle Writer and future publications.' },
+    { key: 'services', n: '04', name: 'Onyx Services', href: '/services', img: PX(8424580), alt: 'Two women in a meeting', blurb: 'One-to-one consultations, mentoring and professional digital services.' }
+  ];
+
   /* ---------- currency ---------- */
-  function guessCurrency() {
-    try { return /^Africa\/Lagos|^Africa\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'NGN' : 'GBP'; } catch { return 'GBP'; }
-  }
+  function guessCurrency() { try { return /^Africa\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'NGN' : 'GBP'; } catch { return 'GBP'; } }
   let currency = store.get('swo_currency', null) || guessCurrency();
-  function setCurrency(c) { currency = c === 'NGN' ? 'NGN' : 'GBP'; store.set('swo_currency', currency); emit('currency', currency); }
+  function setCurrency(c) { currency = c === 'NGN' ? 'NGN' : 'GBP'; store.set('swo_currency', currency); $$('.cur-sel').forEach(s => s.value = currency); emit('currency', currency); }
   function money(n, cur = currency) {
     if (n === null || n === undefined || n === '') return '';
     return new Intl.NumberFormat(cur === 'NGN' ? 'en-NG' : 'en-GB', { style: 'currency', currency: cur, maximumFractionDigits: cur === 'NGN' ? 0 : 2 }).format(Number(n));
   }
-  const priceOf = (p, cur = currency) => { const v = cur === 'NGN' ? p.price_ngn : p.price_gbp; return v === null || v === undefined ? null : Number(v); };
+  const pick = (o, cur = currency) => { if (!o) return null; const v = cur === 'NGN' ? o.price_ngn : o.price_gbp; return v === null || v === undefined ? null : Number(v); };
+  const hasVariants = p => !!(p.variants && p.variants.length);
+  function priceOf(p, cur = currency, vid) {
+    if (hasVariants(p)) {
+      if (vid) return pick(p.variants.find(v => v.id === vid), cur);
+      const ps = p.variants.map(v => pick(v, cur)).filter(v => v !== null); return ps.length ? Math.min(...ps) : null;
+    }
+    return pick(p, cur);
+  }
+  const stockOf = (p, vid) => hasVariants(p) ? (vid ? ((p.variants.find(v => v.id === vid) || {}).stock || 0) : p.variants.reduce((a, v) => a + v.stock, 0)) : p.stock;
 
   /* ---------- catalogue ---------- */
   let productsPromise = null;
-  const SELECT = 'id,slug,name,subtitle,short_description,description,details,sale_type,amazon_url,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,popularity,created_at,category:categories(slug,name),images:product_images(url,alt,sort)';
+  const SELECT = 'id,slug,name,subtitle,short_description,description,details,sale_type,amazon_url,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,popularity,created_at,option_name,release_status,category:categories(slug,name),images:product_images(url,alt,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)';
   function loadProducts(force) {
     if (productsPromise && !force) return productsPromise;
-    const cached = !force && (() => { try { const c = JSON.parse(sessionStorage.getItem('swo_products') || 'null'); return c && Date.now() - c.t < 120000 ? c.d : null; } catch { return null; } })();
+    const cached = !force && (() => { try { const c = JSON.parse(sessionStorage.getItem('swo_products2') || 'null'); return c && Date.now() - c.t < 120000 ? c.d : null; } catch { return null; } })();
     if (cached) return (productsPromise = Promise.resolve(cached));
     productsPromise = sb.from('products').select(SELECT).eq('status', 'active').order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error;
-        const list = (data || []).map(p => ({ ...p, images: (p.images || []).sort((a, b) => a.sort - b.sort), category: p.category || { slug: '', name: '' } }));
-        try { sessionStorage.setItem('swo_products', JSON.stringify({ t: Date.now(), d: list })); } catch {}
+        const list = (data || []).map(p => ({ ...p, images: (p.images || []).sort((a, b) => a.sort - b.sort), variants: (p.variants || []).sort((a, b) => a.sort - b.sort), category: p.category || { slug: '', name: '' } }));
+        try { sessionStorage.setItem('swo_products2', JSON.stringify({ t: Date.now(), d: list })); } catch {}
         return list;
       }).catch(e => { productsPromise = null; throw e; });
     return productsPromise;
@@ -53,85 +70,89 @@
     if (!settingsPromise) settingsPromise = sb.from('settings').select('key,value').then(({ data }) => Object.fromEntries((data || []).map(r => [r.key, r.value]))).catch(() => ({}));
     return settingsPromise;
   }
-  const availability = p => {
-    if (p.sale_type === 'amazon') return { cls: 'ext', text: p.amazon_url ? 'Available on Amazon' : 'Amazon link coming soon' };
-    if (p.stock <= 0) return { cls: 'out', text: 'Out of stock' };
-    if (p.stock <= CFG.lowStock) return { cls: 'low', text: `Only ${p.stock} left` };
+  const isNew = p => Date.now() - new Date(p.created_at).getTime() < 1000 * 60 * 60 * 24 * 30;
+  const availability = (p, vid) => {
+    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? { cls: 'ext', text: 'Coming soon' } : { cls: 'ext', text: p.amazon_url ? 'Available on Amazon' : 'Amazon link coming soon' };
+    const s = stockOf(p, vid);
+    if (s <= 0) return { cls: 'out', text: 'Out of stock' };
+    if (s <= CFG.lowStock) return { cls: 'low', text: `Only ${s} left` };
     return { cls: '', text: 'In stock' };
   };
 
-  /* ---------- generated artwork (until real photos are uploaded) ---------- */
+  /* ---------- artwork: real photo first, designed cover/illustration as fallback ---------- */
   const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const HAIR_TONES = [['#5A1E23', '#C4A479'], ['#2B2622', '#D8C2A0'], ['#8E6A55', '#F4EEE5'], ['#3E2A2C', '#E2CFB4'], ['#B49A7E', '#3B2B22'], ['#1E1B18', '#C4A479']];
-  const BOOK_TONES = { 'banking-with-god': ['#123A35', '#D9C29A'], 'becoming-whole': ['#EDE3D3', '#5A1E23'] };
+  const BOOK_TONES = { 'banking-with-god': ['#123A35', '#D9C29A'], 'becoming-whole': ['#EDE3D3', '#5A1E23'], 'the-gentle-writer': ['#1C1B1A', '#D2B47C'] };
   function wrapTitle(t, max) { const w = String(t).split(' '); const lines = []; let cur = ''; for (const x of w) { if ((cur + ' ' + x).trim().length > max) { lines.push(cur.trim()); cur = x; } else cur += ' ' + x; } if (cur.trim()) lines.push(cur.trim()); return lines; }
   function bookSVG(p, alt) {
     const [bg, fg] = BOOK_TONES[p.slug] || (hash(p.slug) % 2 ? ['#1E1B18', '#C4A479'] : ['#5A1E23', '#EADFCD']);
-    const lines = wrapTitle(p.name.toUpperCase(), 10);
-    const field = alt ? '#E9E0D3' : '#F0E9DE';
-    const tx = lines.map((l, i) => `<text x="200" y="${205 + i * 46}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="40" font-weight="600" fill="${fg}" letter-spacing="1">${esc(l)}</text>`).join('');
-    const sub = p.subtitle && p.slug === 'becoming-whole' ? wrapTitle(p.subtitle, 22).map((l, i) => `<text x="200" y="${212 + lines.length * 46 + i * 20}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="16" fill="${fg}" opacity=".85">${esc(l)}</text>`).join('') : '';
-    const rot = alt ? 'rotate(-4 200 250)' : '';
-    return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)} cover"><rect width="400" height="500" fill="${field}"/><ellipse cx="200" cy="452" rx="120" ry="12" fill="#000" opacity=".12"/><g transform="${rot}"><rect x="85" y="58" width="230" height="380" fill="${bg}"/><rect x="85" y="58" width="9" height="380" fill="#000" opacity=".18"/><rect x="104" y="76" width="192" height="344" fill="none" stroke="${fg}" stroke-opacity=".55"/><line x1="170" y1="150" x2="230" y2="150" stroke="${fg}" stroke-opacity=".7"/>${tx}${sub}<text x="200" y="395" text-anchor="middle" font-family="Manrope,sans-serif" font-size="11" font-weight="600" letter-spacing="2.5" fill="${fg}">CHARITY NWAFOR</text></g></svg>`;
+    const lines = wrapTitle(p.name.toUpperCase(), 9);
+    const tx = lines.map((l, i) => `<text x="200" y="${205 + i * 44}" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="36" font-weight="600" letter-spacing="2" fill="${fg}">${esc(l)}</text>`).join('');
+    const sub = p.subtitle ? wrapTitle(p.subtitle, 24).slice(0, 3).map((l, i) => `<text x="200" y="${214 + lines.length * 44 + i * 19}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="16" fill="${fg}" opacity=".85">${esc(l)}</text>`).join('') : '';
+    return `<svg viewBox="0 0 400 448" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)} cover"><rect width="400" height="448" fill="${alt ? '#E9E1D5' : '#F2ECE3'}"/><ellipse cx="200" cy="420" rx="116" ry="10" fill="#000" opacity=".12"/><g transform="${alt ? 'rotate(-4 200 224)' : ''}"><rect x="90" y="40" width="220" height="370" fill="${bg}"/><rect x="90" y="40" width="9" height="370" fill="#000" opacity=".18"/><rect x="108" y="58" width="184" height="334" fill="none" stroke="${fg}" stroke-opacity=".5"/><line x1="172" y1="140" x2="228" y2="140" stroke="${fg}" stroke-opacity=".7"/>${tx}${sub}<text x="200" y="372" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="3" fill="${fg}">CHARITY NWAFOR</text></g></svg>`;
   }
-  function hairSVG(p, alt) {
-    const h = hash(p.slug); const [bg, fg] = HAIR_TONES[h % HAIR_TONES.length];
-    let waves = '';
-    for (let i = 0; i < 9; i++) {
-      const y = 40 + i * 52 + (alt ? 20 : 0), a = 30 + (h >> i) % 40;
-      waves += `<path d="M-20 ${y} C 90 ${y - a}, 170 ${y + a}, 260 ${y} S 400 ${y - a}, 440 ${y}" fill="none" stroke="${fg}" stroke-opacity="${.12 + i * .03}" stroke-width="1.2"/>`;
-    }
-    const jar = h % 2
-      ? `<rect x="150" y="190" width="100" height="170" rx="6" fill="${fg}" opacity=".92"/><rect x="164" y="160" width="72" height="34" rx="3" fill="${bg}" stroke="${fg}" stroke-opacity=".6"/><line x1="170" y1="300" x2="230" y2="300" stroke="${bg}" stroke-opacity=".5"/>`
-      : `<rect x="168" y="150" width="64" height="215" rx="22" fill="${fg}" opacity=".92"/><rect x="186" y="120" width="28" height="34" rx="3" fill="${bg}" stroke="${fg}" stroke-opacity=".6"/><line x1="182" y1="300" x2="218" y2="300" stroke="${bg}" stroke-opacity=".5"/>`;
-    return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)}"><rect width="400" height="500" fill="${bg}"/>${waves}<ellipse cx="200" cy="372" rx="78" ry="9" fill="#000" opacity=".2"/><g transform="${alt ? 'translate(200 260) scale(1.25) translate(-200 -260)' : ''}">${jar}</g></svg>`;
-  }
+  function plainSVG(p) { return `<svg viewBox="0 0 400 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)}"><rect width="400" height="448" fill="#F2ECE3"/><text x="200" y="232" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="3" fill="#A8844C">${esc(String(p.name).toUpperCase().slice(0, 24))}</text></svg>`; }
   function art(p, alt = false) {
+    const isBook = p.category && p.category.slug === 'books';
     const img = p.images && p.images[alt ? 1 : 0];
-    if (img) return `<div class="art${alt ? ' alt' : ''}"><img src="${esc(img.url)}" alt="${esc(img.alt || p.name)}" loading="lazy"></div>`;
-    if (alt && p.images && p.images[0]) return '';
-    const svg = p.category && p.category.slug === 'books' ? bookSVG(p, alt) : hairSVG(p, alt);
-    return `<div class="art${alt ? ' alt' : ''}">${svg}</div>`;
+    if (alt && !img && !isBook) return '';
+    const fallback = isBook ? bookSVG(p, alt) : plainSVG(p);
+    return `<div class="art${alt ? ' alt' : ''}">${fallback}${img ? `<img src="${esc(img.url)}" alt="${esc(img.alt || p.name)}" loading="lazy" decoding="async" onerror="this.remove()" style="position:absolute;inset:0">` : ''}</div>`;
   }
-  const phLabel = p => (!p.images || !p.images.length) ? `<span class="ph-label">${p.category && p.category.slug === 'books' ? 'Cover coming soon' : 'Photo coming soon'}</span>` : '';
+  const photo = (src, alt, cls = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`;
 
-  /* ---------- price block ---------- */
-  function priceHTML(p) {
-    if (p.sale_type === 'amazon') return '<span class="muted">Sold on Amazon</span>';
-    const v = priceOf(p);
-    return v === null ? '<span class="muted">Price coming soon</span>' : `<span>${money(v)}</span>`;
+  function priceHTML(p, vid) {
+    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon</span>' : '<span class="muted">Available on Amazon</span>';
+    const v = priceOf(p, currency, vid);
+    if (v === null) return '<span class="muted">Price coming soon</span>';
+    return `<span>${hasVariants(p) && !vid ? 'From ' : ''}${money(v)}</span>`;
   }
 
-  /* ---------- product cards ---------- */
+  /* ---------- icons ---------- */
   const ICON = {
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
     bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12.5H6L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
     user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5l5 5"/></svg>',
-    menu: '<svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>'
+    menu: '<svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>',
+    grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    chev: '<svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 1l4 4 4-4"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.4-3c-.3-.4.3-.4.8-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.2-.2-.3-.5-.4z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM21.9 7.1a5.8 5.8 0 0 0-1.6-4.1A5.8 5.8 0 0 0 16.2 1.4C14.6 1.3 9.4 1.3 7.8 1.4A5.8 5.8 0 0 0 3.7 3 5.8 5.8 0 0 0 2.1 7.1c-.1 1.6-.1 6.8 0 8.4A5.8 5.8 0 0 0 3.7 19.6a5.8 5.8 0 0 0 4.1 1.6c1.6.1 6.8.1 8.4 0a5.8 5.8 0 0 0 4.1-1.6 5.8 5.8 0 0 0 1.6-4.1c.1-1.6.1-6.8 0-8.4z"/></svg>',
+    fb: '<svg viewBox="0 0 24 24"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.2-1.5 1.5-1.5h1.6V4.3a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg>'
   };
+
+  /* ---------- product cards ---------- */
+  function primaryAction(p) {
+    if (p.sale_type === 'amazon') {
+      if (p.release_status === 'coming_soon') return '<button class="btn sm" disabled>Coming soon</button>';
+      return p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`;
+    }
+    if (stockOf(p) <= 0) return '<button class="btn sm" disabled>Sold out</button>';
+    if (priceOf(p) === null) return '<button class="btn sm" disabled>Unavailable</button>';
+    if (hasVariants(p)) return `<a class="btn sm" href="/product?p=${esc(p.slug)}">Select options</a>`;
+    return `<button class="btn sm" data-add="${p.id}">Add to cart</button>`;
+  }
   function cardHTML(p) {
     const st = availability(p);
-    const badges = [p.is_bestseller ? '<span class="badge">Bestseller</span>' : '', p.is_placeholder ? '<span class="badge" style="background:var(--champagne-soft)">Placeholder</span>' : ''].join('');
-    const primary = p.sale_type === 'amazon'
-      ? (p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`)
-      : (p.stock > 0 && priceOf(p) !== null ? `<button class="btn sm" data-add="${p.id}">Add to bag</button>` : `<button class="btn sm" disabled>${p.stock > 0 ? 'Unavailable' : 'Sold out'}</button>`);
+    const badges = [p.release_status === 'coming_soon' ? '<span class="badge gold">Coming soon</span>' : '', p.sale_type === 'direct' && stockOf(p) <= 0 ? '<span class="badge">Sold out</span>' : '', p.is_bestseller ? '<span class="badge soft">Bestseller</span>' : (isNew(p) && p.sale_type === 'direct' ? '<span class="badge soft">New</span>' : '')].join('');
     return `<article class="card" data-id="${p.id}">
       <div class="mwrap"><a class="media" href="/product?p=${esc(p.slug)}" aria-label="${esc(p.name)}">${art(p)}${art(p, true)}</a>
-      <div class="badges">${badges}</div>
-      <button class="heart${wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="${wish.has(p.id)}">${ICON.heart}</button>
-      <div class="quick">${primary}<button class="btn sm light" data-quick="${p.id}">Quick view</button></div></div>
-      <div class="meta"><span class="cat">${esc(p.category.name)}</span><h3><a href="/product?p=${esc(p.slug)}">${esc(p.name)}</a></h3><div class="price">${priceHTML(p)}</div><span class="stock ${st.cls}">${esc(st.text)}</span></div>
+        <div class="badges">${badges}</div>
+        <button class="heart${wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save ${esc(p.name)}" aria-pressed="${wish.has(p.id)}">${ICON.heart}</button>
+        <div class="quick">${primaryAction(p)}<button class="btn sm" data-quick="${p.id}" aria-label="Quick view ${esc(p.name)}">${ICON.eye}</button></div></div>
+      <div class="meta"><span class="cat">${esc(p.category.name)}</span><h3><a href="/product?p=${esc(p.slug)}">${esc(p.name)}</a></h3><div class="price">${priceHTML(p)}</div>${hasVariants(p) ? `<span class="opts">${p.variants.length} ${esc((p.option_name || 'option').toLowerCase())}s</span>` : ''}<span class="sr">${esc(st.text)}</span></div>
     </article>`;
   }
-  const skeletonCards = n => Array.from({ length: n }, () => '<div class="skel-card"><div class="media skel"></div><div class="skel skel-line w40"></div><div class="skel skel-line w60"></div><div class="skel skel-line w40"></div></div>').join('');
+  const skeletonCards = n => Array.from({ length: n }, () => '<div class="skel-card"><div class="media skel"></div><div class="skel skel-line w40"></div><div class="skel skel-line"></div></div>').join('');
   let productIndex = new Map();
   async function indexProducts() { const l = await loadProducts(); productIndex = new Map(l.map(p => [p.id, p])); return l; }
   function bindCards(root = document) {
-    root.addEventListener('click', async e => {
+    root.addEventListener('click', e => {
       const add = e.target.closest('[data-add]'), w = e.target.closest('[data-wish]'), q = e.target.closest('[data-quick]');
-      if (add) { e.preventDefault(); cart.add(add.dataset.add, 1, add.closest('.card,.qv,.pdp') || add); }
+      if (add) { e.preventDefault(); cart.add(add.dataset.add, +(add.dataset.qty || 1), add.closest('.card,.qv,.pdp') || add, add.dataset.vid || null); }
       if (w) { e.preventDefault(); wish.toggle(w.dataset.wish, w); }
       if (q) { e.preventDefault(); const p = productIndex.get(q.dataset.quick); if (p) quickView(p); }
     });
@@ -146,33 +167,44 @@
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 360); }, opt.ms || 3200);
   }
 
-  /* ---------- cart (stored on this device) ---------- */
+  /* ---------- cart (on this device; items are product + optional size) ---------- */
+  const keyOf = i => i.id + ':' + (i.vid || '');
   const cart = {
     items() { return store.get('swo_cart', []).filter(i => i && i.id && i.qty > 0); },
     save(items) { store.set('swo_cart', items); emit('cart', items); },
     count() { return this.items().reduce((a, i) => a + i.qty, 0); },
-    async add(id, qty = 1, fromEl) {
+    async add(id, qty = 1, fromEl, vid = null) {
       const p = productIndex.get(id) || (await indexProducts()).find(x => x.id === id);
       if (!p) return;
       if (p.sale_type === 'amazon') { if (p.amazon_url) window.open(p.amazon_url, '_blank', 'noopener'); return; }
-      const items = this.items(); const it = items.find(i => i.id === id); const want = (it ? it.qty : 0) + qty;
-      if (want > p.stock) { toast(p.stock ? `Only ${p.stock} available.` : 'This item is sold out.', { type: 'error' }); return; }
-      if (it) it.qty = want; else items.push({ id, qty });
+      if (hasVariants(p) && !vid) { location.href = '/product?p=' + encodeURIComponent(p.slug); return; }
+      const items = this.items(); const it = items.find(i => keyOf(i) === keyOf({ id, vid })); const want = (it ? it.qty : 0) + qty;
+      const max = stockOf(p, vid);
+      if (want > max) { toast(max ? `Only ${max} available.` : 'This item is sold out.', { type: 'error' }); return; }
+      if (it) it.qty = want; else items.push({ id, vid, qty });
       this.save(items); flyToBag(fromEl, p);
-      toast(`${p.name} added to your bag.`, { action: { label: 'View bag', href: '/cart' } });
+      const v = vid && p.variants.find(x => x.id === vid);
+      toast(`${p.name}${v ? ' (' + v.label + ')' : ''} added to your cart.`, { action: { label: 'View cart', href: '/cart' } });
     },
-    set(id, qty) { const items = this.items().map(i => i.id === id ? { ...i, qty: Math.max(0, qty) } : i).filter(i => i.qty > 0); this.save(items); },
-    remove(id) { this.save(this.items().filter(i => i.id !== id)); },
-    clear() { this.save([]); }
+    set(key, qty) { this.save(this.items().map(i => keyOf(i) === key ? { ...i, qty: Math.max(0, qty) } : i).filter(i => i.qty > 0)); },
+    remove(key) { this.save(this.items().filter(i => keyOf(i) !== key)); },
+    clear() { this.save([]); },
+    keyOf
   };
   function flyToBag(fromEl, p) {
-    const target = $('#bagBtn'); if (!target || reduced || !fromEl || !fromEl.getBoundingClientRect) return;
-    const a = (fromEl.querySelector && fromEl.querySelector('.media')) || fromEl; const r = a.getBoundingClientRect(), t = target.getBoundingClientRect();
-    const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = art(p).replace('class="art"', 'class="art" style="position:absolute;inset:0"');
-    f.style.left = r.left + r.width / 2 - 28 + 'px'; f.style.top = r.top + r.height / 2 - 35 + 'px'; document.body.appendChild(f);
-    requestAnimationFrame(() => { f.style.transform = `translate(${t.left + t.width / 2 - (r.left + r.width / 2)}px,${t.top + t.height / 2 - (r.top + r.height / 2)}px) scale(.25)`; f.style.opacity = '.4'; });
+    const target = innerWidth <= 760 ? $('#bnBag') : $('#bagBtn'); if (!target || reduced || !fromEl || !fromEl.getBoundingClientRect) return;
+    const a = (fromEl.querySelector && fromEl.querySelector('.media,.stage')) || fromEl; const r = a.getBoundingClientRect(), t = target.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = art(p);
+    f.style.left = r.left + r.width / 2 - 30 + 'px'; f.style.top = r.top + r.height / 2 - 30 + 'px'; document.body.appendChild(f);
+    requestAnimationFrame(() => { f.style.transform = `translate(${t.left + t.width / 2 - (r.left + r.width / 2)}px,${t.top + t.height / 2 - (r.top + r.height / 2)}px) scale(.3)`; f.style.opacity = '.4'; });
     setTimeout(() => f.remove(), 780);
   }
+
+  /* ---------- recently viewed ---------- */
+  const recent = {
+    add(id) { const l = store.get('swo_recent', []).filter(x => x !== id); l.unshift(id); store.set('swo_recent', l.slice(0, 12)); },
+    ids() { return store.get('swo_recent', []); }
+  };
 
   /* ---------- auth ---------- */
   let session = null;
@@ -184,7 +216,7 @@
     const was = session && session.user && session.user.id; session = s;
     if (s && s.user && s.user.id !== was) await wish.syncOnLogin();
     if (!s) wish.ids = new Set(store.get('swo_wish', []));
-    emit('auth', s); paintCounts(); paintAccount();
+    emit('auth', s); paintCounts();
   });
 
   /* ---------- wishlist (device for guests, account for signed-in) ---------- */
@@ -198,86 +230,95 @@
       const { data } = await sb.from('wishlist_items').select('product_id');
       this.ids = new Set((data || []).map(r => r.product_id)); emit('wish', this.ids);
     },
-    async toggle(id, btn) {
+    async toggle(id) {
       const u = auth.user(); const had = this.ids.has(id);
       had ? this.ids.delete(id) : this.ids.add(id);
-      $$(`[data-wish="${id}"]`).forEach(b => { b.classList.toggle('on', !had); b.setAttribute('aria-pressed', String(!had)); if (b.classList.contains('heart-btn')) b.textContent = had ? 'Save for later' : 'Saved'; if (!had) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } });
+      $$(`[data-wish="${id}"]`).forEach(b => { b.classList.toggle('on', !had); b.setAttribute('aria-pressed', String(!had)); if (b.classList.contains('heart-btn')) b.textContent = had ? 'Add to wishlist' : 'Saved to wishlist'; if (!had) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } });
       if (u) {
         const { error } = had ? await sb.from('wishlist_items').delete().eq('user_id', u.id).eq('product_id', id) : await sb.from('wishlist_items').insert({ user_id: u.id, product_id: id });
-        if (error && !/duplicate/i.test(error.message)) { had ? this.ids.add(id) : this.ids.delete(id); toast('Could not update your saved items. Please try again.', { type: 'error' }); return; }
+        if (error && !/duplicate/i.test(error.message)) { had ? this.ids.add(id) : this.ids.delete(id); toast('Could not update your wishlist. Please try again.', { type: 'error' }); return; }
       } else store.set('swo_wish', [...this.ids]);
       emit('wish', this.ids);
-      toast(had ? 'Removed from saved items.' : 'Saved for later.', had ? {} : { action: { label: u ? 'View saved' : 'Sign in to keep', href: u ? '/wishlist' : '/login?next=/wishlist' } });
+      toast(had ? 'Removed from your wishlist.' : 'Saved to your wishlist.', had ? {} : { action: { label: u ? 'View' : 'Sign in to keep', href: u ? '/wishlist' : '/login?next=/wishlist' } });
     }
   };
 
   /* ---------- header / footer ---------- */
+  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const cur = test => test ? ' aria-current="page"' : '';
+  function utilHTML() {
+    return `<div class="wrap util-in"><a href="#" id="waLink" target="_blank" rel="noopener" hidden>${ICON.wa}<span class="wa-label">Live chat</span></a><span class="ann" id="announce"></span>
+      <label class="sr" for="curSel">Currency</label><select class="cur-sel" id="curSel"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select></div>`;
+  }
   function headerHTML() {
-    const path = location.pathname.replace(/\.html$/, '');
-    const qs = new URLSearchParams(location.search); const c = qs.get('c');
-    const cur = (href, test) => test ? ' aria-current="page"' : '';
     return `<div class="wrap head-in">
+      <a class="brand" href="/" aria-label="${CFG.brand} home"><b>Shop With Onyx</b><small>${CFG.tagline}</small></a>
       <nav class="primary-nav" aria-label="Main">
-        <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">Shop</button>
-          <div class="mega" role="region" aria-label="Shop menu"><div class="wrap mega-in">
-            <div><h4>Collections</h4><ul><li><a href="/shop">All products</a></li><li><a href="/shop?c=books">Books</a></li><li><a href="/shop?c=hair">Hair</a></li></ul></div>
-            <div><h4>Discover</h4><ul><li><a href="/shop?sort=popular">Bestsellers</a></li><li><a href="/shop?sort=new">New in</a></li><li><a href="/consultation">Consultation</a></li></ul></div>
-            <a class="mega-tile" href="/shop?c=books"><div class="art" id="megaArtA"></div><span>The Book Collection</span></a>
-            <a class="mega-tile" href="/shop?c=hair"><div class="art" id="megaArtB"></div><span>The Hair Collection</span></a>
+        <a href="/"${cur(path === '/')}>Home</a>
+        <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">Explore ${ICON.chev}</button>
+          <div class="mega" role="region" aria-label="Explore Shop With Onyx"><div class="wrap mega-in">
+            ${DIVISIONS.map(d => `<a class="mega-tile" href="${d.href}"><div class="ph">${photo(d.img.replace('w=1200', 'w=600'), d.alt)}</div><b>${d.n}. ${d.name}</b><span>${d.blurb}</span></a>`).join('')}
           </div></div></div>
-        <a href="/shop?c=books"${cur('', path === '/shop' && c === 'books')}>Books</a>
-        <a href="/shop?c=hair"${cur('', path === '/shop' && c === 'hair')}>Hair</a>
-        <a href="/consultation"${cur('', path === '/consultation')}>Consultation</a>
+        <a href="/shop"${cur(path === '/shop')}>Shop</a>
+        <a href="/books"${cur(path === '/books')}>Books</a>
+        <a href="/learn"${cur(path === '/learn')}>Learn</a>
+        <a href="/services"${cur(path === '/services' || path === '/consultation')}>Services</a>
+        <a href="/about"${cur(path === '/about')}>About</a>
+        <a href="/contact"${cur(path === '/contact')}>Contact</a>
       </nav>
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">${ICON.menu}</button>
-      <a class="brand" href="/" aria-label="${CFG.brand} home">Shopwith<i>Onyx</i></a>
       <div class="head-tools">
-        <label class="sr" for="curSel">Currency</label>
-        <select class="cur" id="curSel"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select>
         <button class="icon-btn" id="searchBtn" aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-sm" id="acctBtn" href="/account" aria-label="Account">${ICON.user}</a>
-        <a class="icon-btn hide-sm" href="/wishlist" aria-label="Saved items">${ICON.heart}<span class="count" id="wishCount"></span></a>
-        <a class="icon-btn" id="bagBtn" href="/cart" aria-label="Shopping bag">${ICON.bag}<span class="count" id="bagCount"></span></a>
+        <a class="icon-btn hide-sm" href="/wishlist" aria-label="Wishlist">${ICON.heart}<span class="count" id="wishCount"></span></a>
+        <a class="icon-btn" id="bagBtn" href="/cart" aria-label="Cart">${ICON.bag}<span class="count" id="bagCount"></span></a>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">${ICON.menu}</button>
       </div></div>`;
   }
   function chromeHTML() {
     return `<div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
-      <div class="drawer-head"><span class="brand" style="font-size:24px">Shopwith<i>Onyx</i></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
-      <nav class="drawer-body mnav"><a href="/shop">Shop all <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=books">Books</a><a href="/shop?c=hair">Hair</a><a href="/shop?sort=popular">Bestsellers</a></div>
-        <a href="/consultation">Consultation <span class="arrow">→</span></a><a href="/wishlist">Saved items <span class="arrow">→</span></a><a href="/account" id="mAcct">Account <span class="arrow">→</span></a></nav>
+      <div class="drawer-head"><span class="brand"><b style="font-size:17px">Shop With Onyx</b><small>${CFG.tagline}</small></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
+      <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
+        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair care</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
+        <a href="/books">Books <span class="arrow">→</span></a><a href="/learn">Learn <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
+        <a href="/about">About <span class="arrow">→</span></a><a href="/contact">Contact <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
+        <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div></nav>
     </aside>
-    <aside class="drawer right" id="bagDrawer" aria-label="Shopping bag" aria-hidden="true">
-      <div class="drawer-head"><h3>Your bag</h3><button class="icon-btn" data-close aria-label="Close bag">${ICON.close}</button></div>
-      <div class="drawer-body" id="miniBody"></div>
-      <div class="drawer-foot" id="miniFoot"></div>
+    <aside class="drawer right" id="bagDrawer" aria-label="Cart" aria-hidden="true">
+      <div class="drawer-head"><h3>Your cart</h3><button class="icon-btn" data-close aria-label="Close cart">${ICON.close}</button></div>
+      <div class="drawer-body" id="miniBody"></div><div class="drawer-foot" id="miniFoot"></div>
     </aside>
     <div class="search-ov" id="searchOv" role="dialog" aria-label="Search" aria-hidden="true">
       <button class="icon-btn close" data-close aria-label="Close search">${ICON.close}</button>
-      <form action="/shop" role="search"><input name="q" id="searchInput" placeholder="Search the collection" autocomplete="off"><button class="icon-btn" aria-label="Search">${ICON.search}</button></form>
-      <p class="search-hint">Try “Banking with God” or “hair”.</p><div class="search-results" id="searchResults"></div>
+      <form action="/shop" role="search"><input name="q" id="searchInput" placeholder="Search products & books" autocomplete="off"><button class="icon-btn" aria-label="Search">${ICON.search}</button></form>
+      <p class="search-hint">Try “hair oil”, “brush” or “Banking with God”.</p><div class="search-results" id="searchResults"></div>
     </div>
-    <div class="modal" id="qvModal" role="dialog" aria-modal="true" aria-label="Quick view"><div class="modal-box"><button class="icon-btn modal-close" data-close aria-label="Close">${ICON.close}</button><div id="qvBody"></div></div></div>`;
+    <div class="modal" id="qvModal" role="dialog" aria-modal="true" aria-label="Quick view"><div class="modal-box"><button class="icon-btn modal-close" data-close aria-label="Close">${ICON.close}</button><div id="qvBody"></div></div></div>
+    <nav class="bottom-nav" aria-label="Quick links">
+      <a href="/"${cur(path === '/')}>${ICON.home}Home</a><a href="/shop"${cur(path === '/shop')}>${ICON.grid}Shop</a>
+      <a href="/wishlist"${cur(path === '/wishlist')}>${ICON.heart}Wishlist<span class="count" id="bnWish"></span></a>
+      <a href="/account"${cur(path === '/account')}>${ICON.user}Account</a><a href="/cart" id="bnBag"${cur(path === '/cart')}>${ICON.bag}Cart<span class="count" id="bnBagCount"></span></a>
+    </nav>`;
   }
   function footerHTML(s) {
     const c = (s && s.contact) || {};
-    const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, c.whatsapp && `<li><a href="https://wa.me/${esc(String(c.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a></li>`, c.instagram && `<li><a href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a></li>`, c.facebook && `<li><a href="${esc(c.facebook)}" target="_blank" rel="noopener">Facebook</a></li>`].filter(Boolean).join('') || '<li class="muted">Contact details coming soon</li>';
+    const wa = c.whatsapp ? `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}` : '';
+    const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
+    const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div><div class="foot-brand">Shopwith<i>Onyx</i></div><p style="margin-top:18px;max-width:34ch">Books and hair essentials, collected with intention.</p></div>
-      <div><h4>Shop</h4><ul><li><a href="/shop">All products</a></li><li><a href="/shop?c=books">Books</a></li><li><a href="/shop?c=hair">Hair</a></li><li><a href="/consultation">Consultation</a></li></ul></div>
-      <div><h4>Account</h4><ul><li><a href="/account">My account</a></li><li><a href="/account#orders">Orders &amp; tracking</a></li><li><a href="/wishlist">Saved items</a></li><li><a href="/cart">Shopping bag</a></li></ul></div>
-      <div><h4>Contact</h4><ul>${contact}</ul></div>
+      <div class="foot-brand"><b>Shop With Onyx</b><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">One home for beauty and hair care, books, learning and professional services.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div><h4>Explore</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
+      <div><h4>Client services</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
+      <div><h4>Get in touch</h4><ul>${contact}</ul></div>
     </div>
-    <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span>Secure payments by Paystack (₦) and Stripe (£)</span></div>
-    <div class="foot-word" aria-hidden="true">ShopwithOnyx</div></div>`;
+    <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="pay-icons"><span>Paystack ₦</span><span>Stripe £</span><span>Amazon</span></span></div></div>`;
   }
 
   function paintCounts() {
-    const b = $('#bagCount'), w = $('#wishCount');
-    if (b) { const n = cart.count(); if (b.dataset.n !== String(n)) { b.textContent = n || ''; b.dataset.n = n; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
-    if (w) { const n = wish.ids.size; w.textContent = n || ''; w.dataset.n = n; }
+    const n = cart.count(), w = wish.ids.size;
+    [$('#bagCount'), $('#bnBagCount')].forEach(b => { if (!b) return; if (b.dataset.n !== String(n)) { b.textContent = n || ''; b.dataset.n = n; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } });
+    [$('#wishCount'), $('#bnWish')].forEach(x => { if (x) { x.textContent = w || ''; x.dataset.n = w; } });
   }
-  function paintAccount() { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', auth.user() ? 'My account' : 'Sign in'); }
 
   function openLayer(el) { $$('.drawer.on,.search-ov.on,.modal.on').forEach(x => x !== el && closeLayer(x)); el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); if (el.classList.contains('drawer')) $('#backdrop').classList.add('on'); document.body.style.overflow = 'hidden'; }
   function closeLayer(el) { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); if (!$$('.drawer.on').length) $('#backdrop').classList.remove('on'); if (!$$('.drawer.on,.search-ov.on,.modal.on').length) document.body.style.overflow = ''; }
@@ -285,66 +326,73 @@
   async function renderMiniCart() {
     const body = $('#miniBody'), foot = $('#miniFoot'); if (!body) return;
     const items = cart.items();
-    if (!items.length) { body.innerHTML = '<div class="empty" style="margin-top:24px"><h3>Your bag is empty</h3><p class="muted">Explore the collection and add something you love.</p><a class="btn sm" href="/shop">Shop now</a></div>'; foot.innerHTML = ''; return; }
+    if (!items.length) { body.innerHTML = '<div class="empty" style="margin-top:24px"><h3>Your cart is empty</h3><p class="muted">Explore the collection and add something you love.</p><a class="btn sm" href="/shop">Shop now</a></div>'; foot.innerHTML = ''; return; }
     const list = await indexProducts(); let sub = 0;
-    body.innerHTML = items.map(i => { const p = list.find(x => x.id === i.id); if (!p) return ''; const pr = priceOf(p) || 0; sub += pr * i.qty;
-      return `<div class="mini-item"><a class="thumb" href="/product?p=${esc(p.slug)}">${art(p)}</a><div><h4>${esc(p.name)}</h4><p class="tiny">Qty ${i.qty}</p></div><strong>${money(pr * i.qty)}</strong></div>`; }).join('');
-    foot.innerHTML = `<div class="row"><span>Subtotal</span><strong>${money(sub)}</strong></div><p class="tiny">Delivery is calculated at checkout.</p><a class="btn block" href="/checkout">Checkout</a><a class="btn ghost block" href="/cart">View bag</a>`;
+    body.innerHTML = items.map(i => { const p = list.find(x => x.id === i.id); if (!p) return ''; const pr = priceOf(p, currency, i.vid) || 0; sub += pr * i.qty; const v = i.vid && p.variants.find(x => x.id === i.vid);
+      return `<div class="mini-item"><a class="thumb" href="/product?p=${esc(p.slug)}">${art(p)}</a><div><h4>${esc(p.name)}</h4><p class="tiny">${v ? esc(v.label) + ' · ' : ''}Qty ${i.qty}</p></div><strong>${money(pr * i.qty)}</strong></div>`; }).join('');
+    foot.innerHTML = `<div class="row"><span>Subtotal</span><strong>${money(sub)}</strong></div><p class="tiny">Delivery is calculated at checkout.</p><a class="btn block" href="/checkout">Checkout</a><a class="btn ghost block" href="/cart">View cart</a>`;
   }
 
   /* ---------- quick view ---------- */
   function buyBlock(p) {
-    if (p.sale_type === 'amazon') return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>';
+    if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return '<button class="btn" disabled>Coming soon</button>'; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
     if (priceOf(p) === null) return `<button class="btn" disabled>Not available in ${currency === 'NGN' ? 'naira' : 'pounds'}</button>`;
-    return p.stock > 0 ? `<button class="btn" data-add="${p.id}">Add to bag</button>` : '<button class="btn" disabled>Sold out</button>';
+    if (hasVariants(p)) return `<a class="btn" href="/product?p=${esc(p.slug)}">Select options</a>`;
+    return stockOf(p) > 0 ? `<button class="btn" data-add="${p.id}">Add to cart</button>` : '<button class="btn" disabled>Sold out</button>';
   }
   function quickView(p) {
     const st = availability(p);
-    $('#qvBody').innerHTML = `<div class="qv"><div class="media">${art(p)}${phLabel(p)}</div><div class="info">
-      <span class="eyebrow">${esc(p.category.name)}</span><h2 style="font-size:44px">${esc(p.name)}</h2>${p.subtitle ? `<p class="it" style="font-family:var(--serif);font-size:20px">${esc(p.subtitle)}</p>` : ''}
-      <div style="font-size:18px">${priceHTML(p)}</div><span class="stock ${st.cls}">${esc(st.text)}</span>
+    $('#qvBody').innerHTML = `<div class="qv"><div class="media">${art(p)}</div><div class="info">
+      <span class="eyebrow">${esc(p.category.name)}</span><h2>${esc(p.name)}</h2>${p.subtitle ? `<p class="it" style="font-size:20px">${esc(p.subtitle)}</p>` : ''}
+      <div style="font-size:19px;font-weight:600">${priceHTML(p)}</div><span class="stock ${st.cls}">${esc(st.text)}</span>
       <p class="muted">${esc(p.short_description || '')}</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${buyBlock(p)}<button class="btn ghost heart-btn" data-wish="${p.id}">${wish.has(p.id) ? 'Saved' : 'Save for later'}</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${buyBlock(p)}<button class="btn ghost heart-btn" data-wish="${p.id}">${wish.has(p.id) ? 'Saved to wishlist' : 'Add to wishlist'}</button></div>
       <a class="link" href="/product?p=${esc(p.slug)}" style="margin-top:auto;align-self:flex-start">Full details <span class="arrow">→</span></a></div></div>`;
     openLayer($('#qvModal'));
   }
 
   /* ---------- motion ---------- */
   function initReveal(root = document) {
-    const els = $$('[data-reveal],.img-reveal,.split', root).filter(e => !e.classList.contains('in'));
+    const els = $$('[data-reveal],.img-reveal', root).filter(e => !e.classList.contains('in'));
     if (reduced || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-    // clip-path hides an element from IntersectionObserver, so clipped reveals are watched through their parent
     const map = new Map();
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { (map.get(e.target) || []).forEach(x => x.classList.add('in')); map.delete(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .01 });
-    els.forEach(e => {
-      if (e.dataset.delay) e.style.transitionDelay = e.dataset.delay + 'ms';
-      const t = e.classList.contains('img-reveal') ? e.parentElement : e;
-      if (!map.has(t)) map.set(t, []); map.get(t).push(e); io.observe(t);
-    });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { (map.get(e.target) || []).forEach(x => x.classList.add('in')); map.delete(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .01 });
+    els.forEach(e => { if (e.dataset.delay) e.style.transitionDelay = e.dataset.delay + 'ms'; const t = e.classList.contains('img-reveal') ? e.parentElement : e; if (!map.has(t)) map.set(t, []); map.get(t).push(e); io.observe(t); });
   }
   function initParallax() {
     const els = $$('[data-parallax]'); if (reduced || !els.length) return;
     let ticking = false;
-    const run = () => { const vh = innerHeight; els.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; const sp = parseFloat(el.dataset.parallax) || .1; el.style.transform = `translate3d(0,${((r.top + r.height / 2) - vh / 2) * -sp}px,0)`; }); ticking = false; };
+    const run = () => { const vh = innerHeight; els.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; el.style.transform = `translate3d(0,${((r.top + r.height / 2) - vh / 2) * -(parseFloat(el.dataset.parallax) || .1)}px,0) scale(1.12)`; }); ticking = false; };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true }); run();
+  }
+  // horizontal rails with arrow buttons
+  function initRails(root = document) {
+    $$('[data-rail]', root).forEach(wrap => {
+      const track = wrap.querySelector('.rail'); if (!track || wrap.dataset.bound) return; wrap.dataset.bound = 1;
+      const step = () => Math.max(260, track.clientWidth * .8);
+      wrap.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => track.scrollBy({ left: step() * +b.dataset.dir, behavior: reduced ? 'auto' : 'smooth' }));
+    });
   }
 
   /* ---------- boot ---------- */
   function boot() {
-    const ann = document.createElement('div'); ann.className = 'announce'; ann.id = 'announce'; ann.hidden = true;
+    const util = document.createElement('div'); util.className = 'util'; util.innerHTML = utilHTML();
     const head = document.createElement('header'); head.className = 'site-head'; head.innerHTML = headerHTML();
-    document.body.prepend(head); document.body.prepend(ann);
+    document.body.prepend(head); document.body.prepend(util);
     document.body.insertAdjacentHTML('beforeend', chromeHTML());
     const foot = document.createElement('footer'); foot.className = 'site-foot'; foot.innerHTML = footerHTML(null); document.body.appendChild(foot);
-    settings().then(s => { if (s.announcement) { ann.textContent = s.announcement; ann.hidden = false; } foot.innerHTML = footerHTML(s); });
-
-    const curSel = $('#curSel'); curSel.value = currency; curSel.onchange = () => setCurrency(curSel.value);
+    settings().then(s => {
+      if (s.announcement) $('#announce').textContent = s.announcement;
+      const c = s.contact || {}; if (c.whatsapp) { const a = $('#waLink'); a.href = `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}`; a.hidden = false; }
+      foot.innerHTML = footerHTML(s); emit('settings', s);
+    });
+    $$('.cur-sel').forEach(sel => { sel.value = currency; sel.onchange = () => setCurrency(sel.value); });
     const mega = $('.has-mega'); const mb = mega.querySelector('button');
     mb.onclick = () => { const o = mega.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
     mega.addEventListener('mouseleave', () => { mega.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); });
     $('#menuBtn').onclick = () => openLayer($('#navDrawer'));
     $('#searchBtn').onclick = () => { openLayer($('#searchOv')); setTimeout(() => $('#searchInput').focus(), 60); };
-    $('#bagBtn').addEventListener('click', e => { if (location.pathname.replace(/\.html$/, '') === '/cart') return; e.preventDefault(); renderMiniCart(); openLayer($('#bagDrawer')); });
+    $('#bagBtn').addEventListener('click', e => { if (path === '/cart' || path === '/checkout') return; e.preventDefault(); renderMiniCart(); openLayer($('#bagDrawer')); });
     $('#backdrop').onclick = () => $$('.drawer.on').forEach(closeLayer);
     document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) closeLayer(c.closest('.drawer,.search-ov,.modal')); if (e.target.classList && e.target.classList.contains('modal')) closeLayer(e.target); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.drawer.on,.search-ov.on,.modal.on').forEach(closeLayer); });
@@ -352,24 +400,19 @@
     si.addEventListener('input', async () => {
       const q = si.value.trim().toLowerCase(); const out = $('#searchResults'); if (q.length < 2) { out.innerHTML = ''; return; }
       const l = await indexProducts().catch(() => []);
-      out.innerHTML = l.filter(p => (p.name + ' ' + (p.subtitle || '') + ' ' + p.category.name).toLowerCase().includes(q)).slice(0, 6).map(p => `<a href="/product?p=${esc(p.slug)}"><span>${esc(p.name)}</span><span class="tiny">${esc(p.category.name)}</span></a>`).join('') || '<p class="muted">No matches yet.</p>';
+      out.innerHTML = l.filter(p => (p.name + ' ' + (p.subtitle || '') + ' ' + p.category.name).toLowerCase().includes(q)).slice(0, 6).map(p => `<a href="/product?p=${esc(p.slug)}"><span class="ph">${art(p)}</span><span style="font:600 14px var(--display);letter-spacing:.04em;text-transform:uppercase">${esc(p.name)}</span><span class="tiny">${priceHTML(p)}</span></a>`).join('') || '<p class="muted">No matches yet.</p>';
     });
-    const sh = head; const onScroll = () => sh.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-    indexProducts().then(l => {
-      const b = l.find(p => p.category.slug === 'books'), h = l.find(p => p.category.slug === 'hair');
-      if (b) $('#megaArtA').outerHTML = art(b); if (h) $('#megaArtB').outerHTML = art(h);
-    }).catch(() => {});
+    const onScroll = () => head.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', onScroll, { passive: true }); onScroll();
     on('cart', () => { paintCounts(); if ($('#bagDrawer').classList.contains('on')) renderMiniCart(); });
     on('wish', paintCounts);
     on('currency', () => { if ($('#bagDrawer').classList.contains('on')) renderMiniCart(); });
-    addEventListener('storage', e => { if (e.key === 'swo_cart') { emit('cart', cart.items()); } });
-    paintCounts(); paintAccount();
-    bindCards(document.body);
-    auth.ready().then(() => { paintAccount(); });
-    initReveal(); initParallax();
+    addEventListener('storage', e => { if (e.key === 'swo_cart') emit('cart', cart.items()); });
+    paintCounts(); bindCards(document.body);
+    auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
+    indexProducts().catch(() => {});
+    initReveal(); initParallax(); initRails();
   }
 
-  window.SWO = { CFG, sb, $, $$, esc, store, money, priceOf, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, phLabel, priceHTML, cardHTML, skeletonCards, buyBlock, cart, wish, auth, toast, quickView, initReveal, on, emit, ICON, openLayer, closeLayer, reduced };
+  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -73,7 +73,7 @@
     async saved() {
       const all = await indexProducts(); const list = all.filter(p => wish.has(p.id));
       panel.innerHTML = `<h2>Saved <em>items</em></h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${list.length ? list.map(cardHTML).join('') : '<div class="empty" style="grid-column:1/-1"><h3>Nothing saved yet</h3><p class="muted">Tap the heart on any product to save it here.</p><a class="btn sm" href="/shop">Explore</a></div>'}</div>`;
-      $$('#panel .card').forEach(c => { const p = all.find(x => x.id === c.dataset.id); if (p.sale_type === 'direct' && p.stock > 0) { const b = document.createElement('button'); b.className = 'link'; b.style.marginTop = '8px'; b.textContent = 'Move to bag'; b.onclick = async () => { await SWO.cart.add(p.id, 1, c); await wish.toggle(p.id); VIEWS.saved(); }; c.querySelector('.meta').appendChild(b); } });
+      $$('#panel .card').forEach(c => { const p = all.find(x => x.id === c.dataset.id); if (p.sale_type === 'direct' && SWO.stockOf(p) > 0 && !SWO.hasVariants(p)) { const b = document.createElement('button'); b.className = 'link'; b.style.marginTop = '8px'; b.textContent = 'Move to cart'; b.onclick = async () => { await SWO.cart.add(p.id, 1, c); await wish.toggle(p.id); VIEWS.saved(); }; c.querySelector('.meta').appendChild(b); } });
     },
     async addresses() {
       const { data } = await sb.from('addresses').select('*').order('is_default', { ascending: false }).order('created_at');

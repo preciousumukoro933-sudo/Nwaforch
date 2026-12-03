@@ -10,6 +10,7 @@
   indexProducts().then(l => { const p = l.find(x => x.category.slug === 'hair') || l[0]; if (p) $('#authArt').outerHTML = art(p); }).catch(() => {});
   const note = $('#authNote');
   if (note && qs.get('verified')) { note.hidden = false; note.textContent = 'Your email is verified. You can sign in now.'; }
+  if (note && qs.get('reason') === 'checkout') { note.hidden = false; note.textContent = 'Please sign in or create an account to complete your order. Your cart is saved.'; }
 
   if (mode === 'login') SWO.auth.ready().then(s => { if (s) location.replace(next); });
   if (mode === 'reset') {
@@ -44,7 +45,7 @@
         if (!pw || pw.length < 8) return err('Please choose a password of at least 8 characters.');
         const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/login?verified=1' + (next !== '/account' ? '&next=' + encodeURIComponent(next) : '') } });
         if (error) return err(/registered|exists/i.test(error.message) ? 'An account with this email already exists. Try signing in.' : error.message);
-        if (data.session) { toast('Welcome to ShopwithOnyx.'); location.replace(next); return; }
+        if (data.session) { toast('Welcome to Shop With Onyx.'); location.replace(next); return; }
         form.innerHTML = `<p class="eyebrow">Almost there</p><h1>Check your <em>inbox</em></h1><p class="muted">We’ve sent a verification link to <strong>${SWO.esc(email)}</strong>. Open it to activate your account, then sign in.</p><a class="btn block" href="/login">Go to sign in</a>`;
       }
       if (mode === 'forgot') {

@@ -1,4 +1,4 @@
-# ShopwithOnyx — setup notes
+# Shop With Onyx — setup notes
 
 Static storefront (plain HTML/CSS/JS, no build step) + Vercel serverless functions in `/api` + Supabase (project `ShopwithOnyx`, ref `ajuvjnlvlefvkeygrhjr`).
 
@@ -28,9 +28,12 @@ Redeploy after adding them. Until a payment key is added, checkout shows a clear
 To add another admin: `insert into admin_emails(email) values ('someone@example.com');` before they sign up, or
 `update profiles set is_admin = true where email = 'someone@example.com';` after.
 
-## 5. Placeholders to replace (all editable in /admin)
-- Hair products 1–6 (names, photos, prices, stock) — marked "Placeholder"
-- Delivery rates (₦3,000 / ₦6,000 / £4.99 / £9.99) — placeholder amounts
-- Consultation service, pricing and weekly hours (Mon–Fri 10:00–16:00 UK time)
-- Banking with God Amazon link, book cover photos
-- Contact details and announcement bar (Site settings)
+## 5. Before launch: replace sample content (all editable in /admin)
+- 8 sample hair products (marked "Sample" in admin): names, real product photos, prices, sizes and stock. Photos are free Pexels stock images until replaced.
+- Delivery rates (₦3,000 / ₦6,000 / £4.99 / £9.99) are sample amounts
+- Business School and Services sessions: descriptions, pricing (blank = "Price on request") and weekly hours (Mon–Fri 10:00–16:00 UK time)
+- Book covers (generated designs until real cover images are uploaded), Banking with God Amazon link, The Gentle Writer details
+- Contact details, WhatsApp number and announcement bar (Site settings)
+
+## 6. Pages
+Home · Shop · Product · Cart · Checkout (sign-in required) · Books (/books) · Learn (/learn) · Services (/services) · Consultation booking · About · Contact · Track order (/track) · Wishlist · Account · Admin

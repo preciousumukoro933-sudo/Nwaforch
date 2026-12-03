@@ -13,7 +13,9 @@ export default async function handler(req, res) {
     const secret = env(provider === 'paystack' ? 'PAYSTACK_SECRET_KEY' : 'STRIPE_SECRET_KEY');
     if (!secret) return send(res, 503, { error: `Online payment in ${currency === 'NGN' ? 'naira (Paystack)' : 'pounds (Stripe)'} isn’t switched on yet. Please try again soon.` });
 
-    const items = Array.isArray(b.items) ? b.items.filter(i => uuid(i.id) && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 50).slice(0, 50) : [];
+    const user = await userFromToken(req);
+    if (!user) return send(res, 401, { error: 'Please sign in to complete your order.' });
+    const items = Array.isArray(b.items) ? b.items.filter(i => uuid(i.id) && (!i.vid || uuid(i.vid)) && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 50).slice(0, 50) : [];
     if (!items.length) return send(res, 400, { error: 'Your bag is empty.' });
     const email = clean(b.email, 200), full_name = clean(b.full_name, 120), phone = clean(b.phone, 40);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !full_name) return send(res, 400, { error: 'Please enter your name and a valid email.' });
@@ -23,17 +25,21 @@ export default async function handler(req, res) {
     if (!uuid(b.shipping_method_id)) return send(res, 400, { error: 'Please choose a delivery option.' });
 
     const ids = [...new Set(items.map(i => i.id))];
-    const products = await db(`products?select=id,name,sale_type,status,stock,price_ngn,price_gbp,images:product_images(url,sort)&id=in.(${ids.join(',')})`);
+    const products = await db(`products?select=id,name,sale_type,status,stock,price_ngn,price_gbp,images:product_images(url,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock)&id=in.(${ids.join(',')})`);
     const lines = [];
     for (const i of items) {
       const p = products.find(x => x.id === i.id);
       if (!p || p.status !== 'active') return send(res, 409, { error: 'An item in your bag is no longer available.' });
       if (p.sale_type !== 'direct') return send(res, 409, { error: `${p.name} is sold on Amazon and can’t be bought here.` });
-      const price = currency === 'NGN' ? p.price_ngn : p.price_gbp;
-      if (price === null) return send(res, 409, { error: `${p.name} isn’t available in ${currency}.` });
-      if (i.qty > p.stock) return send(res, 409, { error: p.stock ? `Only ${p.stock} of ${p.name} left.` : `${p.name} has just sold out.` });
+      const variants = p.variants || [];
+      let v = null;
+      if (variants.length) { v = variants.find(x => x.id === i.vid); if (!v) return send(res, 409, { error: `Please choose an option for ${p.name}.` }); }
+      const src = v || p, label = v ? `${p.name} (${v.label})` : p.name;
+      const price = currency === 'NGN' ? src.price_ngn : src.price_gbp;
+      if (price === null) return send(res, 409, { error: `${label} isn’t available in ${currency}.` });
+      if (i.qty > src.stock) return send(res, 409, { error: src.stock ? `Only ${src.stock} of ${label} left.` : `${label} has just sold out.` });
       const img = (p.images || []).sort((x, y) => x.sort - y.sort)[0];
-      lines.push({ product_id: p.id, name: p.name, image_url: img ? img.url : null, unit_price: Number(price), quantity: i.qty });
+      lines.push({ product_id: p.id, variant_id: v ? v.id : null, variant_label: v ? v.label : null, name: label, image_url: img ? img.url : null, unit_price: Number(price), quantity: i.qty });
     }
     const [ship] = await db(`shipping_methods?select=id,name,price,currency,active&id=eq.${b.shipping_method_id}`);
     if (!ship || !ship.active || ship.currency !== currency) return send(res, 400, { error: 'Please choose a valid delivery option.' });
@@ -41,10 +47,8 @@ export default async function handler(req, res) {
     const subtotal = Math.round(lines.reduce((s, l) => s + l.unit_price * l.quantity, 0) * 100) / 100;
     const shipping_total = Number(ship.price);
     const total = Math.round((subtotal + shipping_total) * 100) / 100;
-    const user = await userFromToken(req);
-
     const [order] = await db('orders', { method: 'POST', prefer: 'return=representation', body: {
-      user_id: user ? user.id : null, email, full_name, phone, currency, subtotal, shipping_total, total,
+      user_id: user.id, email, full_name, phone, currency, subtotal, shipping_total, total,
       shipping_method_id: ship.id, shipping_method_name: ship.name, shipping_address: { full_name, phone, ...address }, payment_provider: provider
     } });
     await db('order_items', { method: 'POST', body: lines.map(l => ({ ...l, order_id: order.id })) });

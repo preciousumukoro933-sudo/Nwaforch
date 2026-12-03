@@ -2,7 +2,7 @@
   const { $, $$, esc, cardHTML, skeletonCards, indexProducts, priceOf, initReveal, on } = SWO;
   const qs = new URLSearchParams(location.search);
   const state = { cat: qs.get('c') || '', q: qs.get('q') || '', sort: qs.get('sort') || 'new', stock: qs.get('stock') === '1' };
-  const COPY = { '': ['The <em>collection</em>', 'Books and hair essentials, brought together in one place.', 'Shop'], books: ['The <em>books</em>', 'Writing on faith, finance and personal growth. Sold through Amazon.', 'Books'], hair: ['The <em>hair</em> collection', 'Hair care and essentials, chosen with care.', 'Hair'] };
+  const COPY = { '': ['Shop all', 'Hair care essentials and books, brought together in one place.', 'Shop'], books: ['Books', 'Writing on faith, finance and personal growth. Sold through Amazon.', 'Books'], hair: ['Hair care', 'Nourishing oils, creams and tools, chosen with care.', 'Hair care'] };
   let all = [];
   $('#q').value = state.q; $('#sort').value = state.sort; $('#inStock').checked = state.stock;
   $('#grid').innerHTML = skeletonCards(8);
@@ -19,7 +19,7 @@
     const q = state.q.toLowerCase();
     let list = all.filter(p => (!state.cat || p.category.slug === state.cat)
       && (!q || [p.name, p.subtitle, p.short_description, p.category.name].join(' ').toLowerCase().includes(q))
-      && (!state.stock || (p.sale_type === 'amazon' ? !!p.amazon_url : p.stock > 0)));
+      && (!state.stock || (p.sale_type === 'amazon' ? (!!p.amazon_url && p.release_status !== 'coming_soon') : SWO.stockOf(p) > 0)));
     const pv = p => { const v = priceOf(p); return v === null ? null : v; };
     const cmp = {
       new: (a, b) => new Date(b.created_at) - new Date(a.created_at),
@@ -40,6 +40,10 @@
   $('#sort').onchange = e => { state.sort = e.target.value; sync(); render(); };
   $('#inStock').onchange = e => { state.stock = e.target.checked; sync(); render(); };
   on('currency', () => all.length && render());
-  indexProducts().then(l => { all = l; render(); })
+  indexProducts().then(l => {
+    all = l; render();
+    const seen = SWO.recent.ids().map(id => l.find(x => x.id === id)).filter(Boolean).slice(0, 4);
+    if (seen.length) { $('#recentSec').hidden = false; $('#recentGrid').innerHTML = seen.map(cardHTML).join(''); }
+  })
     .catch(() => { $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>We couldn’t load the collection</h3><p class="muted">Please check your connection and refresh the page.</p></div>'; });
 })();

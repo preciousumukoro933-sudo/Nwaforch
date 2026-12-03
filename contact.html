@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact | Shop With Onyx</title>
+<meta name="description" content="Contact Shop With Onyx about orders, books, learning or services.">
+<meta property="og:title" content="Contact | Shop With Onyx">
+<meta property="og:description" content="Contact Shop With Onyx about orders, books, learning or services.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F0E0D'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23C4A479'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/store.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="contact">
+<main id="main">
+<section class="page-top"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Contact</span></nav><h1>Contact us</h1><p class="lede" style="margin-top:12px">Questions about an order, a book, learning or our services? We’re here to help.</p></div></section>
+<section class="section"><div class="wrap contact-grid">
+  <div><p class="eyebrow" style="margin-bottom:14px">Reach us</p><div class="contact-ways" id="ways"><div><b>Loading…</b></div></div>
+    <div style="margin-top:28px;display:grid;gap:12px;justify-items:start"><a class="link" href="/track">Track an order <span class="arrow">→</span></a><a class="link" href="/consultation">Book a consultation <span class="arrow">→</span></a></div></div>
+  <form id="cForm" class="form-grid" novalidate>
+    <div class="field"><label for="cName">Your name</label><input class="input" id="cName" autocomplete="name" maxlength="120" required></div>
+    <div class="field"><label for="cEmail">Email</label><input class="input" id="cEmail" type="email" autocomplete="email" maxlength="200" required></div>
+    <div class="field full"><label for="cTopic">Topic</label><select class="select" id="cTopic"><option>An order</option><option>Books</option><option>Hair & beauty products</option><option>Business School</option><option>Services & consultations</option><option>Something else</option></select></div>
+    <div class="field full"><label for="cMsg">Message</label><textarea class="textarea" id="cMsg" maxlength="3000" required></textarea></div>
+    <p class="form-msg full" id="cOut" role="status"></p><div class="full"><button class="btn" type="submit">Send message</button></div>
+  </form>
+</div></section>
+</main>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/pages/contact.js"></script>
+</body>
+</html>
