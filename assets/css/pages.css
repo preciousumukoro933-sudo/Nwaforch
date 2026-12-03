@@ -494,3 +494,24 @@ body[data-page="index"] .section{padding:clamp(56px,6.5vw,96px) 0}
 .pw-alt #pwForm{margin-top:14px}
 .link:disabled{opacity:.45;cursor:default}
 @media (max-width:760px){.otp-boxes input{height:52px;font-size:22px}}
+/* auth v3: brand panel + standard flows */
+.auth-brand{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(40px,5vw,72px);position:relative;overflow:hidden}
+.auth-brand::after{content:"";position:absolute;right:-120px;bottom:-120px;width:380px;height:380px;border:1px solid rgba(210,180,124,.25);border-radius:50%}
+.auth-brand::before{content:"";position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;border:1px solid rgba(210,180,124,.18);border-radius:50%}
+.ab-logo{font:700 22px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.ab-tag{color:var(--gold-light);font:600 11px var(--display);letter-spacing:.2em;text-transform:uppercase;margin-top:6px}
+.ab-head{font:600 clamp(30px,3vw,44px)/1.1 var(--display);text-transform:uppercase;margin-bottom:28px}
+.ab-list{list-style:none;padding:0;margin:0;border-top:1px solid rgba(255,255,255,.14)}
+.ab-list li{display:flex;gap:18px;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14);font:500 16px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.ab-list span{color:var(--gold-light);font-size:12px}
+.ab-perks{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 24px;color:rgba(255,255,255,.7);font-size:14px;position:relative;z-index:1}
+.ab-perks li::before{content:"✓";color:var(--gold-light);margin-right:8px}
+.step{display:grid;gap:16px}.step[hidden]{display:none}
+#inForm,#upForm,#fgForm,#rsForm{display:grid;gap:14px}
+#rsCode[hidden]{display:none}
+.lbl-row{display:flex;justify-content:space-between;align-items:baseline}
+.link.sm{font-size:12.5px;text-transform:none;letter-spacing:0;font-family:var(--body)}
+.pw-wrap{position:relative}.pw-wrap .input{padding-right:64px;width:100%}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;padding:8px}
+.field small{font-size:12px}
+@media (max-width:860px){.auth-brand{display:none}}

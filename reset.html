@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Set a New Password | Shop With Onyx</title>
+<title>Reset Password | Shop With Onyx</title>
 <meta name="description" content="ShopwithOnyx: books and hair essentials, collected with intention.">
-<meta property="og:title" content="Set a New Password | Shop With Onyx">
+<meta property="og:title" content="Reset Password | Shop With Onyx">
 <meta property="og:description" content="Books and hair essentials, collected with intention.">
 <meta name="theme-color" content="#FAF7F2">
 <meta name="robots" content="noindex">
@@ -17,18 +17,11 @@
 </head>
 <body data-page="reset">
 <main id="main">
-<div class="auth-wrap"><div class="auth-art" aria-hidden="true"><div class="art" id="authArt"></div><p class="quote">Collected with <em>intention.</em></p></div>
-<div class="auth-box"><form class="auth-form" id="authForm" data-mode="reset" novalidate>
-  <p class="eyebrow">Account help</p><h1>Set a new <em>password</em></h1>
-  <div class="notice" id="authNote" hidden></div>
-  <div class="field"><label for="password">New password</label><input class="input" id="password" type="password" autocomplete="new-password" minlength="8" required></div>
-  <div class="field"><label for="password2">Confirm new password</label><input class="input" id="password2" type="password" autocomplete="new-password" minlength="8" required></div>
-  <p class="form-msg" id="msg" role="alert"></p>
-  <button class="btn block" type="submit">Update password</button>
-</form></div></div>
+<section class="wrap" style="padding:80px 0;text-align:center"><a class="btn" href="/login?mode=forgot">Reset password</a></section>
+<script>location.replace('/login?mode=forgot'+(location.hash||''))</script>
 </main>
 <script src="/assets/vendor/supabase.js"></script>
 <script src="/assets/js/core.js"></script>
-<script src="/assets/js/pages/auth.js"></script>
+
 </body>
 </html>

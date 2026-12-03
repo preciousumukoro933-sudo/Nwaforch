@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sign In | Shop With Onyx</title>
+<title>Reset Password | Shop With Onyx</title>
 <meta name="description" content="ShopwithOnyx: books and hair essentials, collected with intention.">
-<meta property="og:title" content="Sign In | Shop With Onyx">
+<meta property="og:title" content="Reset Password | Shop With Onyx">
 <meta property="og:description" content="Books and hair essentials, collected with intention.">
 <meta name="theme-color" content="#FAF7F2">
 <meta name="robots" content="noindex">
@@ -17,8 +17,8 @@
 </head>
 <body data-page="forgot">
 <main id="main">
-<section class="wrap" style="padding:80px 0;text-align:center"><p class="muted">Redirecting to sign in…</p><a class="btn" href="/login">Continue</a></section>
-<script>location.replace('/login'+location.search)</script>
+<section class="wrap" style="padding:80px 0;text-align:center"><a class="btn" href="/login?mode=forgot">Reset password</a></section>
+<script>location.replace('/login?mode=forgot'+(location.hash||''))</script>
 </main>
 <script src="/assets/vendor/supabase.js"></script>
 <script src="/assets/js/core.js"></script>
