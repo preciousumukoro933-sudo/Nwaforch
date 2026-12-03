@@ -268,6 +268,7 @@
         <a href="/contact"${cur(path === '/contact')}>Contact</a>
       </nav>
       <div class="head-tools">
+        <label class="sr" for="curSel">Currency</label><select class="cur-sel head-cur" id="curSel" aria-label="Currency"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select>
         <button class="icon-btn" id="searchBtn" aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-sm" id="acctBtn" href="/account" aria-label="Account">${ICON.user}</a>
         <a class="icon-btn hide-sm" href="/wishlist" aria-label="Wishlist">${ICON.heart}<span class="count" id="wishCount"></span></a>
@@ -377,14 +378,11 @@
 
   /* ---------- boot ---------- */
   function boot() {
-    const util = document.createElement('div'); util.className = 'util'; util.innerHTML = utilHTML();
     const head = document.createElement('header'); head.className = 'site-head'; head.innerHTML = headerHTML();
-    document.body.prepend(head); document.body.prepend(util);
+    document.body.prepend(head);
     document.body.insertAdjacentHTML('beforeend', chromeHTML());
     const foot = document.createElement('footer'); foot.className = 'site-foot'; foot.innerHTML = footerHTML(null); document.body.appendChild(foot);
     settings().then(s => {
-      if (s.announcement) $('#announce').textContent = s.announcement;
-      const c = s.contact || {}; if (c.whatsapp) { const a = $('#waLink'); a.href = `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}`; a.hidden = false; }
       foot.innerHTML = footerHTML(s); emit('settings', s);
     });
     $$('.cur-sel').forEach(sel => { sel.value = currency; sel.onchange = () => setCurrency(sel.value); });

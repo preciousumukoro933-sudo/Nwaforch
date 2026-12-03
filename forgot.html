@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Reset Your Password | Shop With Onyx</title>
+<title>Sign In | Shop With Onyx</title>
 <meta name="description" content="ShopwithOnyx: books and hair essentials, collected with intention.">
-<meta property="og:title" content="Reset Your Password | Shop With Onyx">
+<meta property="og:title" content="Sign In | Shop With Onyx">
 <meta property="og:description" content="Books and hair essentials, collected with intention.">
 <meta name="theme-color" content="#FAF7F2">
 <meta name="robots" content="noindex">
@@ -17,18 +17,11 @@
 </head>
 <body data-page="forgot">
 <main id="main">
-<div class="auth-wrap"><div class="auth-art" aria-hidden="true"><div class="art" id="authArt"></div><p class="quote">Collected with <em>intention.</em></p></div>
-<div class="auth-box"><form class="auth-form" id="authForm" data-mode="forgot" novalidate>
-  <p class="eyebrow">Account help</p><h1>Forgot your <em>password?</em></h1>
-  <p class="muted">Enter your email and we’ll send you a link to set a new password.</p>
-  <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required></div>
-  <p class="form-msg" id="msg" role="alert"></p>
-  <button class="btn block" type="submit">Send reset link</button>
-  <p class="auth-alt"><a href="/login">Back to sign in</a></p>
-</form></div></div>
+<section class="wrap" style="padding:80px 0;text-align:center"><p class="muted">Redirecting to sign in…</p><a class="btn" href="/login">Continue</a></section>
+<script>location.replace('/login'+location.search)</script>
 </main>
 <script src="/assets/vendor/supabase.js"></script>
 <script src="/assets/js/core.js"></script>
-<script src="/assets/js/pages/auth.js"></script>
+
 </body>
 </html>

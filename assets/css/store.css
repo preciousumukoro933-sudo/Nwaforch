@@ -118,6 +118,8 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 .menu-btn{display:none}
 .bottom-nav{display:none}
 
+.head-cur{height:34px;border:1px solid var(--line);background:#fff;font:600 11.5px var(--display);letter-spacing:.06em;padding:0 6px;margin-right:6px;cursor:pointer}
+@media (max-width:760px){.head-cur{display:none}}
 /* drawers / overlays */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(10,10,10,.5);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;z-index:60}
 .drawer-backdrop.on{opacity:1;visibility:visible;transition-delay:0s}
