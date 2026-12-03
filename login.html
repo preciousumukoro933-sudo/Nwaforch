@@ -19,36 +19,49 @@
 <main id="main">
 <div class="auth-wrap"><div class="auth-art" aria-hidden="true"><div class="art" id="authArt"></div><p class="quote">Your destination for more.</p></div>
 <div class="auth-box"><div class="auth-form" id="authBox">
-  <p class="eyebrow">Welcome</p><h1>Sign in or create an account</h1>
-  <p class="muted">New here? Signing in for the first time creates your account automatically.</p>
+  <div class="auth-tabs" role="tablist">
+    <button role="tab" class="auth-tab" id="tabIn" aria-selected="true">Sign in</button>
+    <button role="tab" class="auth-tab" id="tabUp" aria-selected="false">Create account</button>
+  </div>
   <div class="notice" id="authNote" hidden></div>
 
-  <button class="btn ghost block g-btn" id="googleBtn" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</button>
-  <div class="or" id="orLine" hidden><span>or use your email</span></div>
-
-  <form id="codeForm" novalidate>
-    <div class="field"><label for="email">Email address</label><input class="input" id="email" type="email" autocomplete="email" required></div>
-    <p class="form-msg" id="msg" role="alert"></p>
-    <button class="btn block" type="submit">Email me a sign-in code</button>
-  </form>
-
-  <form id="verifyForm" novalidate hidden>
-    <p class="muted" id="sentTo"></p>
-    <div class="field"><label for="otp">6-digit code</label><input class="input otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></div>
-    <p class="form-msg" id="vmsg" role="alert"></p>
-    <button class="btn block" type="submit">Verify and sign in</button>
-    <p class="auth-alt">You can also just tap the sign-in link in the email. <button type="button" class="link" id="resend">Resend code</button> · <button type="button" class="link" id="changeEmail">Use a different email</button></p>
-  </form>
-
-  <details class="pw-alt"><summary>Sign in with a password instead</summary>
-    <form id="pwForm" novalidate style="display:grid;gap:14px;margin-top:14px">
-      <div class="field"><label for="pwEmail">Email</label><input class="input" id="pwEmail" type="email" autocomplete="username"></div>
-      <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password"></div>
-      <p class="form-msg" id="pmsg" role="alert"></p>
-      <button class="btn ghost block" type="submit">Sign in with password</button>
+  <section id="stepEmail">
+    <h1 id="ttl">Welcome back</h1>
+    <p class="muted" id="sub">Enter your email and we’ll send you a 6-digit code. No password needed.</p>
+    <button class="btn ghost block g-btn" id="googleBtn" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><span id="gTxt">Continue with Google</span></button>
+    <div class="or" id="orLine" hidden><span>or</span></div>
+    <form id="codeForm" novalidate>
+      <div class="field" id="nameField" hidden><label for="name">Full name</label><input class="input" id="name" autocomplete="name"></div>
+      <div class="field"><label for="email">Email address</label><input class="input" id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+      <p class="form-msg" id="msg" role="alert"></p>
+      <button class="btn block" type="submit" id="sendBtn">Send my code</button>
     </form>
-  </details>
-  <p class="auth-alt">You can browse without an account. You’ll need one to place an order.</p>
+    <p class="auth-switch" id="switchLine">New to Shop With Onyx? <button type="button" class="link" data-go="up">Create an account</button></p>
+    <details class="pw-alt" id="pwAlt"><summary>Use a password instead</summary>
+      <form id="pwForm" novalidate>
+        <div class="field"><label for="pwEmail">Email</label><input class="input" id="pwEmail" type="email" autocomplete="username"></div>
+        <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password"></div>
+        <p class="form-msg" id="pmsg" role="alert"></p>
+        <button class="btn ghost block" type="submit">Sign in</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="stepCode" hidden>
+    <button type="button" class="back-link" id="backBtn">← Back</button>
+    <h1>Check your email</h1>
+    <p class="muted" id="sentTo"></p>
+    <form id="verifyForm" novalidate>
+      <div class="otp-boxes" id="otpBoxes" aria-label="6-digit code">
+        <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+      </div>
+      <p class="form-msg" id="vmsg" role="alert"></p>
+      <button class="btn block" type="submit">Verify</button>
+    </form>
+    <p class="auth-switch">Didn’t get it? <button type="button" class="link" id="resend">Resend code</button> <span class="muted" id="timer"></span></p>
+  </section>
+
+  <p class="auth-foot">You can browse freely. An account is only needed to place an order.</p>
 </div></div></div>
 </main>
 <script src="/assets/vendor/supabase.js"></script>
