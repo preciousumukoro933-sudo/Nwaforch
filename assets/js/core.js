@@ -437,7 +437,7 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking();
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple);
   }
 
   /* ---------- installable web app ---------- */
@@ -512,6 +512,77 @@
     form.onsubmit = e => { e.preventDefault(); const q = inp.value; inp.value = ''; ask(q); };
     log.addEventListener('click', e => { if (e.target.closest('a[href^="/"]')) open(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) open(false); });
+  }
+
+  /* ---------- pond ripple: water surface over the hero, reacts to mouse / touch ---------- */
+  function initRipple(host) {
+    if (!host || reduced) return;
+    const cv = document.createElement('canvas'); cv.className = 'ripple-cv'; cv.setAttribute('aria-hidden', 'true');
+    const after = host.querySelector('.slides'); after ? after.after(cv) : host.prepend(cv);
+    const ctx = cv.getContext('2d', { alpha: false }); if (!ctx) return;
+    let W, H, cur, prev, img, running = false, visible = true, last = 0, energy = 0;
+    function size() {
+      const r = host.getBoundingClientRect();
+      W = Math.max(60, Math.round(Math.min(240, r.width / 5))); H = Math.max(40, Math.round(W * r.height / r.width));
+      cv.width = W; cv.height = H; cur = new Float32Array(W * H); prev = new Float32Array(W * H); img = ctx.createImageData(W, H);
+    }
+    function drop(px, py, rad, str) {
+      const cx = Math.round(px * W), cy = Math.round(py * H);
+      for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
+        const d = Math.sqrt(x * x + y * y); if (d > rad) continue;
+        const X = cx + x, Y = cy + y; if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue;
+        cur[Y * W + X] += str * (Math.cos(d / rad * Math.PI) + 1) / 2;
+      }
+      energy = 1; if (!running) loop();
+    }
+    function step() {
+      let e = 0;
+      for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
+        const v = ((cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) / 2 - prev[i]) * 0.965;
+        prev[i] = v; e += v < 0 ? -v : v;
+      }
+      const t = cur; cur = prev; prev = t;
+      const d = img.data;
+      for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+        const sx = (cur[i - 1] || 0) - (cur[i + 1] || 0), sy = (cur[i - W] || 0) - (cur[i + W] || 0);
+        let s = 128 + (sx + sy) * 0.55; s = s < 0 ? 0 : s > 255 ? 255 : s;
+        d[p] = s; d[p + 1] = s; d[p + 2] = s; d[p + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return e / (W * H);
+    }
+    function loop() {
+      running = true;
+      requestAnimationFrame(function f(t) {
+        if (!visible || document.hidden) { running = false; return; }
+        if (t - last > 2200 + Math.random() * 1800) { last = t; drop(.1 + Math.random() * .8, .15 + Math.random() * .7, 3, 140); }
+        energy = step();
+        requestAnimationFrame(f);
+      });
+    }
+    size(); addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 200); }, { passive: true });
+    let lx = -1, ly = -1;
+    const pos = e => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    host.addEventListener('pointermove', e => {
+      const [x, y] = pos(e); if (Math.abs(x - lx) * W + Math.abs(y - ly) * H < 2) return;
+      lx = x; ly = y; drop(x, y, 2, e.pointerType === 'mouse' ? 110 : 160);
+    }, { passive: true });
+    host.addEventListener('pointerdown', e => { const [x, y] = pos(e); drop(x, y, 4, 420); }, { passive: true });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running) loop(); }).observe(host);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !running) loop(); });
+    drop(.3, .55, 5, 380); setTimeout(() => drop(.62, .4, 4, 300), 600);
+  }
+
+  /* ---------- tap ripple on buttons ---------- */
+  function initTapRipple() {
+    if (reduced) return;
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.btn, .chip, .chat-chips button, .ad-links button'); if (!b || b.disabled) return;
+      const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, dot = document.createElement('span');
+      dot.className = 'tap-ripple'; dot.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+      b.style.overflow = 'hidden'; b.appendChild(dot); setTimeout(() => dot.remove(), 650);
+    }, { passive: true });
   }
 
   window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };

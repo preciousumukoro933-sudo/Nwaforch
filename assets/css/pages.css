@@ -898,3 +898,9 @@ select:not(.head-cur){border-radius:var(--r-sm)}
 .admin-nav[hidden]{display:none!important}
 .admin>*{min-width:0}
 @media (max-width:860px){.admin{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== pond ripple ===== */
+.ripple-cv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:overlay;opacity:.85;image-rendering:auto}
+.hero .slide-in,.hero .hero-ctrl{z-index:3}
+.tap-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:tapr .65s ease-out forwards;pointer-events:none;z-index:2}
+@keyframes tapr{to{transform:scale(1);opacity:0}}
