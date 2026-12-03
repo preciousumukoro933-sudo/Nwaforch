@@ -41,10 +41,16 @@
         <div class="row total"><span>Estimated total</span><span>${money(sub + shipAmt)}</span></div>
         ${missing.length ? `<div class="notice err">${esc(missing.join(', '))} ${missing.length > 1 ? 'aren’t' : 'isn’t'} available in ${cur() === 'NGN' ? 'naira' : 'pounds'}. Switch currency or remove ${missing.length > 1 ? 'them' : 'it'}.</div>` : ''}
         ${over.length ? `<div class="notice err">Please reduce the quantity of ${esc(over.join(', '))}.</div>` : ''}
-        <a class="btn block${blocked ? '" aria-disabled="true" style="opacity:.5;pointer-events:none' : ''}" href="/checkout">Checkout <span class="arrow">→</span></a>
+        ${SWO.CFG.onlinePayments ? `<a class="btn block${blocked ? '" aria-disabled="true" style="opacity:.5;pointer-events:none' : ''}" href="/checkout">Checkout <span class="arrow">→</span></a>` : `<button class="btn block" id="waOrder"${over.length ? ' disabled' : ''}>${SWO.waNum ? 'Send order on WhatsApp' : 'Send order request'}</button><p class="tiny" style="text-align:center">We’ll confirm your total, delivery and payment details with you directly.</p>`}
         <a class="link" href="/shop" style="justify-self:center">Continue shopping</a>
-        <div class="trust"><span>Secure payment</span><span>${cur() === 'NGN' ? 'Paystack' : 'Stripe'}</span><span>Prices in ${cur()}</span></div>
+        <div class="trust">${SWO.CFG.onlinePayments ? `<span>Secure payment</span><span>${cur() === 'NGN' ? 'Paystack' : 'Stripe'}</span>` : '<span>Order on WhatsApp</span>'}<span>Prices in ${cur()}</span></div>
       </aside>`;
+    const wo = $('#waOrder');
+    if (wo) wo.onclick = () => {
+      const text = SWO.orderText(lines.map(({ p, v, vid, qty }) => { const pr = priceOf(p, SWO.currency, vid); return `• ${qty} × ${p.name}${v ? ` (${v.label})` : ''}${pr === null ? '' : ` — ${money(pr * qty)}`}`; }).concat(sub ? [`Subtotal: ${money(sub)}`] : []));
+      if (SWO.waNum) window.open(SWO.waLink(text), '_blank', 'noopener');
+      else { sessionStorage.setItem('swo_order_text', text); location.href = '/contact?order=1'; }
+    };
     $$('.line').forEach(line => {
       const id = line.dataset.id, key = line.dataset.key, vid = line.dataset.vid || null, p = products.find(x => x.id === id), inp = line.querySelector('input');
       const setQ = v => { v = Math.max(1, Math.min(SWO.stockOf(p, vid) || 1, v | 0 || 1)); cart.set(key, v); };

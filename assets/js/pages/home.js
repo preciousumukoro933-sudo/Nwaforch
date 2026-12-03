@@ -23,16 +23,15 @@
     <span class="dr-go" aria-hidden="true">→</span></a>`).join('');
 
   $('#newTrack').innerHTML = skeletonCards(6);
-  $('#hairGrid').innerHTML = skeletonCards(4);
+  
 
   function render(list) {
     const books = list.filter(p => p.category.slug === 'books');
     const hair = list.filter(p => p.category.slug === 'hair');
-    const newest = [...list].filter(p => p.release_status !== 'coming_soon').sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 10);
+    const newest = [...list].filter(p => p.category.slug !== 'books' && p.release_status !== 'coming_soon').sort((a, b) => (b.is_placeholder === false) - (a.is_placeholder === false) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 14);
     const loop = [...newest, ...newest];
     $('#newTrack').innerHTML = loop.map((p, i) => cardHTML(p).replace('<article class="card"', `<article class="card"${i >= newest.length ? ' aria-hidden="true"' : ''}`)).join('');
     $('#newTrack').style.setProperty('--dur', Math.max(30, newest.length * 6) + 's');
-    $('#hairGrid').innerHTML = [...hair].sort((a, b) => (b.is_featured - a.is_featured) || (b.popularity - a.popularity)).slice(0, 4).map(cardHTML).join('');
     const sortedBooks = books.sort((a, b) => (a.release_status === 'coming_soon') - (b.release_status === 'coming_soon') || b.popularity - a.popularity);
     const bookCard = (p, hidden) => `<article class="book"${hidden ? ' aria-hidden="true"' : ''}>
         <a class="book-cover" href="/product?p=${esc(p.slug)}"${hidden ? ' tabindex="-1"' : ''}>${art(p)}</a>
@@ -48,15 +47,7 @@
     initReveal();
   }
   indexProducts().then(l => { render(l); on('currency', () => render(l)); })
-    .catch(() => { $('#newTrack').innerHTML = '<div class="empty" style="width:90vw"><h3>We couldn’t load the collection</h3><p class="muted">Please check your connection and refresh.</p></div>'; $('#hairGrid').innerHTML = ''; });
-
-  sb.from('reviews').select('name,rating,body,created_at,product:products(name,slug)').eq('approved', true).order('created_at', { ascending: false }).limit(6)
-    .then(({ data }) => {
-      const r = data || []; if (!r.length) return;
-      $('#reviewsSec').hidden = false;
-      $('#reviews').innerHTML = r.map((x, i) => `<figure class="rev" data-reveal data-delay="${i * 80}"><div class="stars" aria-label="${x.rating} out of 5">${'★'.repeat(x.rating)}<span style="opacity:.25">${'★'.repeat(5 - x.rating)}</span></div><blockquote>“${esc(x.body)}”</blockquote><figcaption><b>${esc(x.name)}</b>${x.product ? `<a href="/product?p=${esc(x.product.slug)}">${esc(x.product.name)}</a>` : ''}</figcaption></figure>`).join('');
-      initReveal();
-    });
+    .catch(() => { $('#newTrack').innerHTML = '<div class="empty" style="width:90vw"><h3>We couldn’t load the collection</h3><p class="muted">Please check your connection and refresh.</p></div>'; });
 
   $('#nlForm').addEventListener('submit', async e => {
     e.preventDefault();

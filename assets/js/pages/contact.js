@@ -6,7 +6,9 @@
     $('#ways').innerHTML = rows.join('') || '<div><b>Message us</b><span>Use the form and we’ll reply by email.</span></div>';
   });
   const about = new URLSearchParams(location.search).get('about');
-  if (about) SWO.indexProducts().then(l => { const p = l.find(x => x.slug === about); if (!p) return; $('#cTopic').value = p.category.slug === 'books' ? 'Books' : 'Hair & beauty products'; if (!$('#cMsg').value) $('#cMsg').value = `Hello, I’d like to ask about ${p.name}: price, availability and delivery.`; });
+  const draft = new URLSearchParams(location.search).get('order') && sessionStorage.getItem('swo_order_text');
+  if (draft) { if ($('#cTopic')) $('#cTopic').value = 'Hair & beauty products'; $('#cMsg').value = draft; }
+  if (about) SWO.indexProducts().then(l => { const p = l.find(x => x.slug === about); if (!p) return; $('#cTopic').value = p.category.slug === 'books' ? 'Books' : 'Hair & beauty products'; if (!$('#cMsg').value) $('#cMsg').value = `Hello, I’d like to order ${p.name}. Please share the price, availability and delivery.`; });
   auth.ready().then(s => { if (s) { $('#cEmail').value = s.user.email || ''; $('#cName').value = (s.user.user_metadata && s.user.user_metadata.full_name) || ''; } });
   $('#cForm').onsubmit = async e => {
     e.preventDefault(); const out = $('#cOut');

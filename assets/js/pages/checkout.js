@@ -1,4 +1,5 @@
 (function () {
+  if (!SWO.CFG.onlinePayments) { location.replace("/cart"); return; }
   const { $, $$, esc, sb, money, priceOf, art, cart, auth, indexProducts, on, toast } = SWO;
   let products = [], shipping = [], addresses = [], user = null, profile = null;
   const st = { ship: null, addr: 'new' };

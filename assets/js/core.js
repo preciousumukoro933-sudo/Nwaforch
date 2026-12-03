@@ -6,7 +6,10 @@
     supabaseKey: 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ',
     brand: 'Shop With Onyx',
     tagline: 'Your destination for more',
-    lowStock: 3
+    lowStock: 3,
+    // Card payments (Paystack/Stripe) are switched off until the keys are added in Vercel.
+    // While off, priced items still go in the cart and the order is sent on WhatsApp.
+    onlinePayments: false
   };
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = (s, r = document) => r.querySelector(s);
@@ -131,11 +134,24 @@
       if (p.release_status === 'coming_soon') return '<button class="btn sm" disabled>Coming soon</button>';
       return p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`;
     }
-    if (priceOf(p) === null) return `<a class="btn sm" href="/contact?about=${esc(p.slug)}">Enquire</a>`;
+    if (priceOf(p) === null) return orderBtn(p, 'btn sm');
     if (stockOf(p) <= 0) return '<button class="btn sm" disabled>Sold out</button>';
     if (hasVariants(p)) return `<a class="btn sm" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return `<button class="btn sm" data-add="${p.id}">Add to cart</button>`;
   }
+  /* ---------- WhatsApp ordering ---------- */
+  let waNum = '';
+  const waLink = text => waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(text)}` : '';
+  function orderBtn(p, cls, label = 'Order now') {
+    return `<a class="${cls}" href="/contact?about=${esc(p.slug)}" data-order="${esc(p.slug)}" data-name="${esc(p.name)}">${label}</a>`;
+  }
+  function orderText(lines) { return `Hello Shop With Onyx, I'd like to order:\n${lines.join('\n')}\n\nThank you.`; }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-order]'); if (!a || !waNum) return;
+    e.preventDefault();
+    window.open(waLink(orderText([`• ${a.dataset.name}`, `${location.origin}/product?p=${a.dataset.order}`])), '_blank', 'noopener');
+  });
+
   function cardHTML(p) {
     const st = availability(p);
     const badges = [p.release_status === 'coming_soon' ? '<span class="badge gold">Coming soon</span>' : '', p.sale_type === 'direct' && priceOf(p) !== null && stockOf(p) <= 0 ? '<span class="badge">Sold out</span>' : '', p.is_bestseller ? '<span class="badge soft">Bestseller</span>' : (isNew(p) && p.sale_type === 'direct' ? '<span class="badge soft">New</span>' : '')].join('');
@@ -277,7 +293,8 @@
       </div></div>`;
   }
   function chromeHTML() {
-    return `<div class="drawer-backdrop" id="backdrop"></div>
+    return `<a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
+    <div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
@@ -314,7 +331,7 @@
       <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
     </div>
-    <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="pay-icons"><span>Paystack ₦</span><span>Stripe £</span><span>Amazon</span></span></div></div>`;
+    <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="foot-legal"><a href="/terms">Terms &amp; conditions</a><a href="/privacy">Privacy policy</a><a href="/terms#returns">Returns</a></span></div></div>`;
   }
 
   function paintCounts() {
@@ -333,13 +350,13 @@
     const list = await indexProducts(); let sub = 0;
     body.innerHTML = items.map(i => { const p = list.find(x => x.id === i.id); if (!p) return ''; const pr = priceOf(p, currency, i.vid) || 0; sub += pr * i.qty; const v = i.vid && p.variants.find(x => x.id === i.vid);
       return `<div class="mini-item"><a class="thumb" href="/product?p=${esc(p.slug)}">${art(p)}</a><div><h4>${esc(p.name)}</h4><p class="tiny">${v ? esc(v.label) + ' · ' : ''}Qty ${i.qty}</p></div><strong>${money(pr * i.qty)}</strong></div>`; }).join('');
-    foot.innerHTML = `<div class="row"><span>Subtotal</span><strong>${money(sub)}</strong></div><p class="tiny">Delivery is calculated at checkout.</p><a class="btn block" href="/checkout">Checkout</a><a class="btn ghost block" href="/cart">View cart</a>`;
+    foot.innerHTML = `<div class="row"><span>Subtotal</span><strong>${money(sub)}</strong></div>${CFG.onlinePayments ? '<p class="tiny">Delivery is calculated at checkout.</p><a class="btn block" href="/checkout">Checkout</a><a class="btn ghost block" href="/cart">View cart</a>' : '<p class="tiny">We’ll confirm delivery and payment with you.</p><a class="btn block" href="/cart">Review &amp; send order</a>'}`;
   }
 
   /* ---------- quick view ---------- */
   function buyBlock(p) {
     if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return '<button class="btn" disabled>Coming soon</button>'; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
-    if (priceOf(p) === null) return `<a class="btn" href="/contact?about=${esc(p.slug)}">Enquire about this item</a>`;
+    if (priceOf(p) === null) return orderBtn(p, 'btn', 'Order now on WhatsApp');
     if (hasVariants(p)) return `<a class="btn" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return stockOf(p) > 0 ? `<button class="btn" data-add="${p.id}">Add to cart</button>` : '<button class="btn" disabled>Sold out</button>';
   }
@@ -384,6 +401,8 @@
     document.body.insertAdjacentHTML('beforeend', chromeHTML());
     const foot = document.createElement('footer'); foot.className = 'site-foot'; foot.innerHTML = footerHTML(null); document.body.appendChild(foot);
     settings().then(s => {
+      waNum = String(((s && s.contact) || {}).whatsapp || '').replace(/\D/g, '');
+      if (waNum) { const f = $('#waFloat'); f.href = waLink('Hello Shop With Onyx, I have a question.'); f.hidden = false; document.body.classList.add('has-wa'); }
       foot.innerHTML = footerHTML(s); emit('settings', s);
     });
     $$('.cur-sel').forEach(sel => { sel.value = currency; sel.onchange = () => setCurrency(sel.value); });
@@ -430,6 +449,6 @@
     window.addEventListener('appinstalled', () => { btn.hidden = true; toast('Shop With Onyx is now on your phone.'); });
   }
 
-  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

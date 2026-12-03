@@ -69,7 +69,7 @@
       $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid);
     }
     const mb = $('#mobileBuy');
-    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null ? `<a class="btn sm" href="/contact?about=${esc(p.slug)}">Enquire</a>` : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
+    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null ? SWO.orderBtn(p, 'btn sm') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
     const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid); };
     const io = new IntersectionObserver(([e]) => mb.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe($('.pdp-buy'));
