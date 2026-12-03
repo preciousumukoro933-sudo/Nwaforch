@@ -33,12 +33,18 @@
     $('#newTrack').innerHTML = loop.map((p, i) => cardHTML(p).replace('<article class="card"', `<article class="card"${i >= newest.length ? ' aria-hidden="true"' : ''}`)).join('');
     $('#newTrack').style.setProperty('--dur', Math.max(30, newest.length * 6) + 's');
     $('#hairGrid').innerHTML = [...hair].sort((a, b) => (b.is_featured - a.is_featured) || (b.popularity - a.popularity)).slice(0, 4).map(cardHTML).join('');
-    $('#bookRow').innerHTML = books.sort((a, b) => (a.release_status === 'coming_soon') - (b.release_status === 'coming_soon') || b.popularity - a.popularity).map((p, i) => `
-      <article class="book" data-reveal data-delay="${i * 100}">
-        <a class="book-cover" href="/product?p=${esc(p.slug)}">${art(p)}</a>
-        <div class="book-info"><h3>${esc(p.name)}</h3><p class="it">${esc(p.subtitle || (p.release_status === 'coming_soon' ? 'Coming soon' : ''))}</p><p class="muted desc">${esc(p.short_description || '')}</p>
-          <div class="book-acts">${buyBlock(p).replace('class="btn"', 'class="btn light sm"').replace('class="btn" disabled', 'class="btn sm outline-light" disabled')}<a class="link" href="/product?p=${esc(p.slug)}" style="color:#fff">Details</a></div></div>
-      </article>`).join('');
+    const sortedBooks = books.sort((a, b) => (a.release_status === 'coming_soon') - (b.release_status === 'coming_soon') || b.popularity - a.popularity);
+    const bookCard = (p, hidden) => `<article class="book"${hidden ? ' aria-hidden="true"' : ''}>
+        <a class="book-cover" href="/product?p=${esc(p.slug)}"${hidden ? ' tabindex="-1"' : ''}>${art(p)}</a>
+        <div class="book-info"><h3>${esc(p.name)}</h3><p class="it">${esc(p.subtitle || (p.release_status === 'coming_soon' ? 'Coming soon' : ''))}</p>
+          <div class="book-acts">${buyBlock(p).replace('class="btn"', 'class="btn light sm"').replace('class="btn" disabled', 'class="btn sm" disabled')}<a class="link" href="/product?p=${esc(p.slug)}" style="color:#fff"${hidden ? ' tabindex="-1"' : ''}>Details</a></div></div>
+      </article>`;
+    if (sortedBooks.length) {
+      const reps = Math.max(1, Math.ceil(6 / sortedBooks.length));
+      const set = Array.from({ length: reps }, () => sortedBooks).flat();
+      $('#bookRow').innerHTML = set.map((p, i) => bookCard(p, i >= sortedBooks.length)).join('') + set.map(p => bookCard(p, true)).join('');
+      $('#bookRow').style.setProperty('--dur', Math.max(32, set.length * 7) + 's');
+    }
     initReveal();
   }
   indexProducts().then(l => { render(l); on('currency', () => render(l)); })
@@ -60,6 +66,6 @@
     const { error } = await sb.from('newsletter_subscribers').insert({ email: email.toLowerCase() });
     btn.classList.remove('is-busy');
     if (error && !/duplicate|unique/i.test(error.message)) { msg.className = 'form-msg err'; msg.textContent = 'Something went wrong. Please try again.'; return; }
-    msg.className = 'form-msg ok'; msg.textContent = 'Welcome to the Onyx circle.'; e.target.reset();
+    msg.className = 'form-msg ok'; msg.textContent = 'You’re in! We’ll be in touch.'; e.target.reset();
   });
 })();

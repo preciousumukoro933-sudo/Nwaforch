@@ -635,3 +635,56 @@ body[data-page="index"] .section{padding:clamp(56px,6.5vw,96px) 0}
 .dark .btn[disabled]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.75)}
 .book-cover{background:#FBEFF2}
 select:not(.head-cur){border-radius:var(--r-sm)}
+
+/* ===== v5: logo, menu, books strip, install ===== */
+.brand{display:flex!important;align-items:center;gap:10px;line-height:1}
+.brand-mark{width:40px;height:40px;flex:none;transition:transform .5s var(--ease)}
+.brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06)}
+.brand-txt{display:grid;line-height:.95}
+.brand-txt em{font:500 italic 17px var(--serif);color:var(--berry);letter-spacing:.01em;text-transform:none}
+.brand-txt b{font:700 25px var(--display)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--plum)!important}
+.brand.light .brand-txt b{color:#fff!important}
+.brand.light .brand-txt em{color:var(--gold-light)}
+.foot-brand .brand{margin-bottom:12px}
+.foot-brand>small{color:var(--sun);font:600 10.5px var(--display);letter-spacing:.2em;text-transform:uppercase}
+.drawer-head .brand-mark{width:34px;height:34px}
+.drawer-head .brand-txt b{font-size:20px!important}
+.drawer-head .brand-txt em{font-size:15px}
+.ab-mark{width:52px;height:52px;margin-bottom:14px;filter:drop-shadow(0 8px 18px rgba(200,23,93,.45))}
+.ab-logo em{font:500 italic 22px var(--serif);text-transform:none;letter-spacing:0;color:var(--gold-light);margin-right:4px}
+@media (max-width:760px){
+  .brand-mark{width:34px;height:34px}
+  .brand-txt em{font-size:14px}
+  .brand-txt b{font-size:20px!important}
+}
+
+/* mobile menu: partial panel, page still visible behind */
+.drawer.left{width:min(72vw,360px);border-radius:0 22px 22px 0;box-shadow:20px 0 60px -20px rgba(42,13,33,.45)}
+.drawer-backdrop{background:rgba(42,13,33,.45);backdrop-filter:blur(2px)}
+@media (min-width:761px){.drawer.left{width:min(420px,60vw)}}
+.mnav a{font-size:17px}
+.install-btn{margin-top:22px;width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);background:linear-gradient(120deg,var(--berry-soft),#FFF1D6);border:1px solid var(--line);text-align:left}
+.install-btn[hidden]{display:none}
+.install-btn img{border-radius:10px}
+.install-btn span{display:grid;gap:2px}
+.install-btn b{font:600 14px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--plum)}
+.install-btn small{font-size:12px;color:var(--muted)}
+
+/* featured books: bigger cards moving like new arrivals */
+.book-marquee{margin-top:6px}
+.book-marquee .marquee-track{gap:26px}
+.book-marquee .marquee-track>.book{width:clamp(260px,24vw,330px);background:rgba(255,255,255,.05);border:1px solid rgba(255,157,193,.22);border-radius:var(--r);padding:14px 14px 20px;gap:16px;height:auto}
+.book-marquee .book:hover{border-color:var(--gold-light)}
+.book-marquee .book-cover{aspect-ratio:1/1.12}
+.book-marquee .book-info{gap:6px}
+.book-marquee .book-info h3{font-size:20px;letter-spacing:.04em;color:#fff}
+.book-marquee .book-info .it{display:block;font-size:16px;color:var(--gold-light);min-height:2.6em}
+.book-marquee .book-acts{flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap}
+.book-marquee .book-acts .btn{min-height:42px;font-size:11px;padding:0 18px}
+@media (max-width:760px){
+  .book-marquee .marquee-track>.book{width:66vw}
+  .book-marquee .book-info h3{font-size:16px}
+  .book-marquee .book-info .it{font-size:14px;display:block}
+  .book-marquee .book-acts{flex-direction:row}
+  .book-marquee .book-acts .link{align-self:center}
+}

@@ -24,10 +24,10 @@
   /* ---------- photography (Pexels, free for commercial use) ---------- */
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
-    { key: 'store', n: '01', name: 'Onyx Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Braids, wigs, hair care and beauty essentials, chosen with care.' },
-    { key: 'school', n: '02', name: 'Onyx Business School', href: '/learn', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Business consultations, website training, digital skills, entrepreneurship and financial education.' },
-    { key: 'publishing', n: '03', name: 'Onyx Publishing', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole, Banking with God, The Gentle Writer and future publications.' },
-    { key: 'services', n: '04', name: 'Onyx Services', href: '/services', img: PX(8424580), alt: 'Two women in a meeting', blurb: 'One-to-one consultations, mentoring and professional digital services.' }
+    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole, Banking with God and The Gentle Writer. Our books, available on Amazon.' },
+    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Braids, wigs and hair care we’ve chosen with care for you.' },
+    { key: 'school', n: '03', name: 'Business School', href: '/learn', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'We help you build: consultations, website training, digital skills and financial education.' },
+    { key: 'services', n: '04', name: 'Services', href: '/services', img: PX(8424580), alt: 'Two women in a meeting', blurb: 'We offer one-to-one consultations, mentoring and professional digital services.' }
   ];
 
   /* ---------- currency ---------- */
@@ -253,19 +253,19 @@
   }
   function headerHTML() {
     return `<div class="wrap head-in">
-      <a class="brand" href="/" aria-label="${CFG.brand} home"><b>Shop With Onyx</b><small>${CFG.tagline}</small></a>
+      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></a>
       <nav class="primary-nav" aria-label="Main">
         <a href="/"${cur(path === '/')}>Home</a>
-        <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">Explore ${ICON.chev}</button>
-          <div class="mega" role="region" aria-label="Explore Shop With Onyx"><div class="wrap mega-in">
+        <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">What we do ${ICON.chev}</button>
+          <div class="mega" role="region" aria-label="What we do"><div class="wrap mega-in">
             ${DIVISIONS.map(d => `<a class="mega-tile" href="${d.href}"><div class="ph">${photo(d.img.replace('w=1200', 'w=600'), d.alt)}</div><b>${d.n}. ${d.name}</b><span>${d.blurb}</span></a>`).join('')}
           </div></div></div>
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
         <a href="/learn"${cur(path === '/learn')}>Learn</a>
         <a href="/services"${cur(path === '/services' || path === '/consultation')}>Services</a>
-        <a href="/about"${cur(path === '/about')}>About</a>
-        <a href="/contact"${cur(path === '/contact')}>Contact</a>
+        <a href="/about"${cur(path === '/about')}>About us</a>
+        <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>
       <div class="head-tools">
         <label class="sr" for="curSel">Currency</label><select class="cur-sel head-cur" id="curSel" aria-label="Currency"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select>
@@ -279,12 +279,13 @@
   function chromeHTML() {
     return `<div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
-      <div class="drawer-head"><span class="brand"><b style="font-size:17px">Shop With Onyx</b><small>${CFG.tagline}</small></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
+      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
         <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair & wigs</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
         <a href="/books">Books <span class="arrow">→</span></a><a href="/learn">Learn <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
-        <a href="/about">About <span class="arrow">→</span></a><a href="/contact">Contact <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
-        <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div></nav>
+        <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
+        <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
+        <button class="install-btn" id="installBtn" hidden><img src="/assets/img/brand/icon-192.png" alt="" width="40" height="40"><span><b>Get the app</b><small>Add Shop With Onyx to your phone</small></span></button></nav>
     </aside>
     <aside class="drawer right" id="bagDrawer" aria-label="Cart" aria-hidden="true">
       <div class="drawer-head"><h3>Your cart</h3><button class="icon-btn" data-close aria-label="Close cart">${ICON.close}</button></div>
@@ -308,10 +309,10 @@
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div class="foot-brand"><b>Shop With Onyx</b><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">One home for beauty and hair care, books, learning and professional services.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
-      <div><h4>Explore</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
-      <div><h4>Client services</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
-      <div><h4>Get in touch</h4><ul>${contact}</ul></div>
+      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, learning and professional services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
+      <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
+      <div><h4>Contact us</h4><ul>${contact}</ul></div>
     </div>
     <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="pay-icons"><span>Paystack ₦</span><span>Stripe £</span><span>Amazon</span></span></div></div>`;
   }
@@ -409,7 +410,24 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails();
+    initReveal(); initParallax(); initRails(); initPWA();
+  }
+
+  /* ---------- installable web app ---------- */
+  function initPWA() {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const btn = $('#installBtn'); if (!btn) return;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (standalone) return;
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios) btn.hidden = false;
+    btn.onclick = async () => {
+      if (deferred) { deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') btn.hidden = true; deferred = null; }
+      else if (ios) toast('On iPhone: tap the Share button, then “Add to Home Screen”.');
+    };
+    window.addEventListener('appinstalled', () => { btn.hidden = true; toast('Shop With Onyx is now on your phone.'); });
   }
 
   window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };

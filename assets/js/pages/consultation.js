@@ -10,7 +10,7 @@
 
   function price(s) { const v = SWO.currency === 'NGN' ? s.price_ngn : s.price_gbp; return v === null || v === undefined ? 'Price on request' : money(v); }
   const pre = new URLSearchParams(location.search).get('s'); if (pre) st.svc = pre;
-  const DIV = { school: 'Onyx Business School', services: 'Onyx Services' };
+  const DIV = { school: 'Business School', services: 'Services' };
   function renderServices() {
     $('#svcList').innerHTML = st.services.length ? st.services.map((s, i) => `<label class="svc"><input type="radio" name="svc" value="${s.id}" ${st.svc === s.id || (!st.svc && i === 0) ? 'checked' : ''}>
       <div><span class="eyebrow">${esc(DIV[s.division] || '')}</span><h3 style="margin-top:4px">${esc(s.name)}</h3><p class="muted">${esc(s.description || '')}</p></div>
