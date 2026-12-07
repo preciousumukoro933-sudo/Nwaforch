@@ -28,7 +28,7 @@
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
     { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.' },
-    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Braids, wigs and hair care we’ve chosen with care for you.' },
+    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, bags, shoes and jewellery, chosen with care for you.' },
     { key: 'services', n: '03', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'We build websites and design logos, flyers and brand graphics for your business.' }
   ];
 
@@ -44,8 +44,9 @@
   const hasVariants = p => !!(p.variants && p.variants.length);
   function priceOf(p, cur = currency, vid) {
     if (hasVariants(p)) {
-      if (vid) return pick(p.variants.find(v => v.id === vid), cur);
-      const ps = p.variants.map(v => pick(v, cur)).filter(v => v !== null); return ps.length ? Math.min(...ps) : null;
+      const own = pick(p, cur), vp = v => { const x = v ? pick(v, cur) : null; return x === null ? own : x; };
+      if (vid) return vp(p.variants.find(v => v.id === vid));
+      const ps = p.variants.map(vp).filter(v => v !== null); return ps.length ? Math.min(...ps) : null;
     }
     return pick(p, cur);
   }
@@ -56,13 +57,13 @@
   const SELECT = 'id,slug,name,subtitle,short_description,description,details,sale_type,amazon_url,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,popularity,created_at,option_name,release_status,category:categories(slug,name),images:product_images(url,alt,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)';
   function loadProducts(force) {
     if (productsPromise && !force) return productsPromise;
-    const cached = !force && (() => { try { const c = JSON.parse(sessionStorage.getItem('swo_products2') || 'null'); return c && Date.now() - c.t < 120000 ? c.d : null; } catch { return null; } })();
+    const cached = !force && (() => { try { const c = JSON.parse(sessionStorage.getItem('swo_products3') || 'null'); return c && Date.now() - c.t < 120000 ? c.d : null; } catch { return null; } })();
     if (cached) return (productsPromise = Promise.resolve(cached));
     productsPromise = sb.from('products').select(SELECT).eq('status', 'active').order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error;
         const list = (data || []).map(p => ({ ...p, images: (p.images || []).sort((a, b) => a.sort - b.sort), variants: (p.variants || []).sort((a, b) => a.sort - b.sort), category: p.category || { slug: '', name: '' } }));
-        try { sessionStorage.setItem('swo_products2', JSON.stringify({ t: Date.now(), d: list })); } catch {}
+        try { sessionStorage.setItem('swo_products3', JSON.stringify({ t: Date.now(), d: list })); } catch {}
         return list;
       }).catch(e => { productsPromise = null; throw e; });
     return productsPromise;
@@ -107,7 +108,8 @@
     if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon</span>' : '<span class="muted">Available on Amazon</span>';
     const v = priceOf(p, currency, vid);
     if (v === null) return '<span class="muted">Price on request</span>';
-    return `<span>${hasVariants(p) && !vid ? 'From ' : ''}${money(v)}</span>`;
+    const varies = hasVariants(p) && !vid && new Set(p.variants.map(x => priceOf(p, currency, x.id))).size > 1;
+    return `<span>${varies ? 'From ' : ''}${money(v)}</span>`;
   }
 
   /* ---------- icons ---------- */
@@ -304,7 +306,7 @@
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
-        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair & wigs</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
+        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div>
         <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
         <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
         <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
