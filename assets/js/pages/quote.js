@@ -25,7 +25,7 @@
       b.classList.add('is-busy'); b.disabled = true;
       const { data, error } = await sb.rpc('accept_quote', { p_token: t });
       if (error || !data) { b.classList.remove('is-busy'); b.disabled = false; $('#qMsg').className = 'form-msg err'; $('#qMsg').textContent = (error && error.message) || 'Something went wrong. Please try again.'; return; }
-      fetch('/api/quote-accepted', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) }).catch(() => {});
+      fetch('/api/notify?a=quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) }).catch(() => {});
       paint(data); scrollTo({ top: 0, behavior: 'smooth' });
     };
   }

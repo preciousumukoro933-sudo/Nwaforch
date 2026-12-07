@@ -61,7 +61,7 @@
     const { data, error } = await sb.rpc('book_consultation', { p_service: st.svc, p_slot: st.slot, p_name: name, p_email: email, p_phone: $('#bPhone').value.trim(), p_notes: $('#bNotes').value.trim() });
     $('#bBtn').classList.remove('is-busy');
     if (error) { m.className = 'form-msg err'; m.textContent = /no longer available/i.test(error.message) ? 'Sorry, that time was just taken. Please pick another.' : (error.message || 'We couldn’t send your request. Please try again.'); loadSlots(); return; }
-    fetch('/api/booking-notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: data }) }).catch(() => {});
+    fetch('/api/notify?a=booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: data }) }).catch(() => {});
     const s = st.services.find(x => x.id === st.svc);
     $('#bookRoot').innerHTML = `<div class="confirm-box" data-reveal>
       <p class="eyebrow">Request received</p><h2>Thank you, ${esc(name.split(' ')[0])}.</h2>

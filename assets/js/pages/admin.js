@@ -231,7 +231,7 @@
         let note = 'Order updated.';
         if ($('#oMail').checked) {
           const { data: { session } } = await sb.auth.getSession();
-          const r = await fetch('/api/order-update', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ order_id: id, message: msg, include_payment: $('#oPay').checked }) }).catch(() => null);
+          const r = await fetch('/api/admin-mail?a=order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ order_id: id, message: msg, include_payment: $('#oPay').checked }) }).catch(() => null);
           const j = r ? await r.json().catch(() => ({})) : {};
           note = r && r.ok && j.emailed ? 'Order updated and customer emailed.' : `Order updated, but the email wasn’t sent${j.error ? `: ${j.error}` : ' (check the email settings in Vercel)'}.`;
         }
@@ -320,7 +320,7 @@
         const { error } = await sb.from('project_requests').update({ quote_amount: amt, quote_currency: $('#pc').value, quote_timeline: $('#pt').value.trim() || null, quote_details: $('#pd').value.trim() || null, admin_notes: $('#pn').value.trim() || null, quote_token: token, quote_sent_at: new Date().toISOString(), quote_accepted_at: null, status: 'quoted', updated_at: new Date().toISOString() }).eq('id', id);
         if (error) { btn.classList.remove('is-busy'); return errOut(error); }
         const { data: { session } } = await sb.auth.getSession();
-        const r = await fetch('/api/send-quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ project_id: id }) }).catch(() => null);
+        const r = await fetch('/api/admin-mail?a=quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ project_id: id }) }).catch(() => null);
         const j = r ? await r.json().catch(() => ({})) : {};
         btn.classList.remove('is-busy');
         toast(r && r.ok && j.emailed ? 'Quote sent to the client.' : `Quote saved, but the email wasn’t sent${j.error ? `: ${j.error}` : ' (check the email settings in Vercel)'}. You can share the quote link instead.`);
