@@ -465,10 +465,15 @@
     const w = innerWidth, device = w < 760 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
     let ref = ''; try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.host; } catch {}
     const page = location.pathname + (location.pathname === '/product' ? location.search : '');
-    auth.ready().then(() => sb.rpc('track_view', { p_visitor: vid, p_path: page, p_referrer: ref, p_device: device, p_new_session: fresh })).catch(() => {});
+    if (navigator.webdriver) return;
+    const send = (fresh2) => auth.ready().then(async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      return fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) }, body: JSON.stringify({ visitor: vid, path: page, referrer: ref, device, fresh: fresh2 }) });
+    }).catch(() => {});
+    send(fresh);
     setInterval(() => { if (document.visibilityState === 'visible') sb.rpc('heartbeat', { p_visitor: vid, p_path: page }).then(() => {}, () => {}); }, 60000);
     let linked = !!auth.user();
-    on('auth', se => { if (se && !linked) { linked = true; sb.rpc('track_view', { p_visitor: vid, p_path: page, p_referrer: '', p_device: device, p_new_session: false }).then(() => {}, () => {}); } });
+    on('auth', se => { if (se && !linked) { linked = true; send(false); } });
   }
 
   /* ---------- AI chat assistant ---------- */

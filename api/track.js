@@ -1,16 +1,30 @@
-// POST /api/track — public order tracking by order number + the email used at checkout.
-import { send, readJson, db } from './_lib.js';
+// Visit tracking: reads the visitor's IP (hashed, never stored raw) and country from Vercel,
+// skips bots, then records the page view in Supabase.
+// Optional Vercel env var: TRACK_SALT (any long random text) to make IP hashes unique to this site.
+import crypto from 'node:crypto';
+import { send, readJson, env } from './_lib.js';
+
+const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
+const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
+const SALT = env('TRACK_SALT') || 'shopwithonyx-visits-v1';
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp|telegram|discord|vercel|python|curl|wget|axios|node-fetch|go-http|java\/|monitor|uptime|scan/i;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
-  try {
-    const { order_number, email } = await readJson(req);
-    const n = String(order_number || '').trim().toUpperCase(), e = String(email || '').trim().toLowerCase();
-    if (!/^SWO-\d{6}-[A-Z0-9]{5}$/.test(n) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return send(res, 400, { error: 'Please enter your order number (e.g. SWO-261203-AB12C) and email.' });
-    const [o] = await db(`orders?select=id,order_number,status,created_at,currency,total,email,shipping_method_name,items:order_items(name,quantity),events:order_events(status,created_at)&order_number=eq.${encodeURIComponent(n)}`);
-    // same answer for "no such order" and "wrong email" so order numbers can't be probed
-    if (!o || String(o.email).toLowerCase() !== e) return send(res, 404, { error: 'We couldn’t find an order with those details.' });
-    delete o.id; delete o.email;
-    return send(res, 200, { order: o });
-  } catch (err) { console.error('track error', err); return send(res, 500, { error: 'Tracking is unavailable right now. Please try again.' }); }
+  const ua = String(req.headers['user-agent'] || '');
+  if (!ua || BOT.test(ua)) return send(res, 204, {});
+  const b = await readJson(req);
+  if (!/^[0-9a-f-]{36}$/i.test(b.visitor || '')) return send(res, 400, { error: 'bad visitor' });
+  const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
+  const ipHash = ip ? crypto.createHash('sha256').update(SALT + '|' + ip).digest('hex').slice(0, 32) : null;
+  const dec = v => { try { return decodeURIComponent(String(v || '')); } catch { return ''; } };
+  const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2);
+  const city = dec(req.headers['x-vercel-ip-city']).slice(0, 80);
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/track_view2`, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${token || SB_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_visitor: b.visitor, p_path: String(b.path || '/').slice(0, 200), p_referrer: String(b.referrer || '').slice(0, 200), p_device: String(b.device || '').slice(0, 20), p_new_session: !!b.fresh, p_ip_hash: ipHash, p_country: country, p_city: city })
+  }).catch(() => null);
+  return send(res, r && r.ok ? 204 : 202, {});
 }

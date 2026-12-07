@@ -992,3 +992,5 @@ select:not(.head-cur){border-radius:var(--r-sm)}
 .mq-wrap:hover .mq-arrow{opacity:1}
 .mq-arrow:hover{background:var(--berry);color:#fff;border-color:var(--berry)}
 @media (hover:none),(max-width:760px){.mq-arrow{display:none}}
+.ad-bar{grid-template-columns:minmax(90px,140px) 1fr 44px}
+.ad-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
