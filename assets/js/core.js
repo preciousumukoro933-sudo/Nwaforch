@@ -279,7 +279,8 @@
           </div></div></div>
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
-        <a href="/services"${cur(path === '/services' || path === '/start-project' || path === '/consultation')}>Services</a>
+        <a href="/services"${cur(path === '/services' || path === '/start-project')}>Services</a>
+        <a href="/consultation"${cur(path === '/consultation')}>Consultation</a>
         <a href="/about"${cur(path === '/about')}>About us</a>
         <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>
@@ -308,7 +309,7 @@
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
         <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div>
-        <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
+        <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a><div class="sub"><a href="/start-project">Start a project</a><a href="/consultation">Book a consultation</a></div>
         <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
         <div style="margin-top:20px" translate="no"><label class="lbl" for="langSel2">Language</label><select class="select" id="langSel2" style="margin-top:8px">${LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('')}</select></div>
         <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px" translate="no"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>

@@ -1114,3 +1114,6 @@ h2{line-height:1.08}
 .it,h1 em,h2 em,.display em{letter-spacing:-.005em;padding-right:.04em}
 .lh-grid{max-width:none!important;width:100%!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important}
 .nl-form .input::placeholder{color:rgba(255,255,255,.75)}
+.primary-nav>a,.primary-nav>.has-mega>button{white-space:nowrap}
+@media(max-width:1320px){.primary-nav{gap:20px!important}.primary-nav>a,.primary-nav>.has-mega>button{font-size:14px}}
+@media(max-width:1200px){.primary-nav{gap:15px!important}.head-tools .lang-btn span{display:none}}
