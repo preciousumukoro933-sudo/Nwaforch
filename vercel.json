@@ -26,11 +26,6 @@
       "source": "/business-school",
       "destination": "/services",
       "permanent": false
-    },
-    {
-      "source": "/consultation",
-      "destination": "/start-project",
-      "permanent": false
     }
   ],
   "headers": [

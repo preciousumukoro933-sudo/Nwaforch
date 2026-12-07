@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a Consultation | Shop With Onyx</title>
+<meta name="description" content="Book a one-to-one consultation about your website, brand and design, or business. Choose a session, pick a time and send your request.">
+<meta property="og:title" content="Book a Consultation | Shop With Onyx">
+<meta property="og:description" content="Book a one-to-one consultation about your website, brand and design, or business. Choose a session, pick a time and send your request.">
+<meta name="theme-color" content="#2A0D21">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onyx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/brand/favicon-64.png" type="image/png">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/store.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="consultation">
+<main id="main">
+<div class="wrap">
+  <section class="cs-hero">
+    <div><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Consultation</span></nav>
+      <p class="eyebrow" data-reveal>Consultations</p>
+      <h1 style="margin-top:14px">Book a consultation</h1></div>
+    <p class="lede" data-reveal>Choose a service, pick a time that suits you and send your request. You’ll receive a booking reference straight away.</p>
+  </section>
+</div>
+<section class="section tight" style="border-top:1px solid var(--line)">
+  <div class="wrap" id="bookRoot">
+    <div class="co-steps">
+      <div class="co-step"><h2><span>01</span>Choose a service</h2><div class="svc-list" id="svcList" style="max-height:560px;overflow:auto;padding-right:4px"><div class="skel" style="height:96px"></div></div></div>
+      <div class="co-step"><h2><span>02</span>Pick a date and time</h2>
+        <div class="booker">
+          <div class="cal"><div class="cal-head"><button class="icon-btn" id="calPrev" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button class="icon-btn" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid" id="calGrid"></div></div>
+          <div><p class="lbl" id="slotTitle">Select a date to see available times</p><div class="slots" id="slots"></div><p class="tiny" style="margin-top:14px" id="tzNote"></p></div>
+        </div>
+      </div>
+      <div class="co-step"><h2><span>03</span>Your details</h2>
+        <form id="bookForm" class="form-grid" novalidate>
+          <div class="field"><label for="bName">Full name</label><input class="input" id="bName" autocomplete="name" required maxlength="120"></div>
+          <div class="field"><label for="bEmail">Email</label><input class="input" id="bEmail" type="email" autocomplete="email" required maxlength="200"></div>
+          <div class="field full"><label for="bPhone">Phone (optional)</label><input class="input" id="bPhone" type="tel" autocomplete="tel" maxlength="40"></div>
+          <div class="field full"><label for="bNotes">Anything we should know? (optional)</label><textarea class="textarea" id="bNotes" maxlength="1000"></textarea></div>
+          <div class="full" style="display:grid;gap:12px"><div class="notice" id="bSummary">Choose a service, date and time above.</div><p class="form-msg" id="bMsg" role="alert"></p><div><button class="btn" type="submit" id="bBtn">Request booking <span class="arrow">→</span></button></div></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/pages/consultation.js"></script>
+</body>
+</html>

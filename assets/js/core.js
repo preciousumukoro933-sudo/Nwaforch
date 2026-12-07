@@ -279,7 +279,7 @@
           </div></div></div>
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
-        <a href="/services"${cur(path === '/services' || path === '/start-project')}>Services</a>
+        <a href="/services"${cur(path === '/services' || path === '/start-project' || path === '/consultation')}>Services</a>
         <a href="/about"${cur(path === '/about')}>About us</a>
         <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>
@@ -338,7 +338,7 @@
     return `<div class="wrap"><div class="foot-top">
       <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
       <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
-      <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li></ul></div>
+      <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
     </div>
     <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="foot-legal"><a href="/terms">Terms &amp; conditions</a><a href="/privacy">Privacy policy</a><a href="/terms#returns">Returns</a></span></div></div>`;

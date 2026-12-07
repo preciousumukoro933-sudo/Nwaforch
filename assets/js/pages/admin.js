@@ -3,6 +3,7 @@
   const P = $('#adPanel');
   const IC = {
     projects: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>',
+    prices: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
     overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
     products: '<path d="M6 7h12l1 13H5zM9 7V5a3 3 0 0 1 6 0v2"/>',
     orders: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>',
@@ -14,7 +15,7 @@
     subscribers: '<path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['products', 'Products'], ['messages', 'Messages'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
+  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['bookings', 'Consultations'], ['products', 'Products'], ['prices', 'Quick prices & stock'], ['messages', 'Messages'], ['consult', 'Consultation types'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
   let badges = {}, liveTimer = null;
   const ORDER_ST = ['new', 'confirmed', 'pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
   const LABEL = { new: 'New order', confirmed: 'Confirmed', in_discussion: 'In discussion', quoted: 'Quote sent', accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', declined: 'Declined', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
@@ -24,7 +25,7 @@
   const num = v => v === '' || v === null || v === undefined ? null : Number(v);
   const errOut = e => { toast(e.message || 'Something went wrong.', { type: 'error' }); };
   let cats = [];
-  const invalidate = () => { try { sessionStorage.removeItem('swo_products'); sessionStorage.removeItem('swo_products2'); } catch {} };
+  const invalidate = () => { try { ['swo_products', 'swo_products2', 'swo_products3'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch {} };
 
   function nav(cur) {
     $('#adNav').innerHTML = `<div class="ad-brand"><img src="/assets/img/brand/mark.svg" alt="" width="34" height="34"><div><b>Onyx Admin</b><small>Shop With Onyx</small></div></div>
@@ -52,7 +53,7 @@
   }
   async function loadBadges() {
     const { data } = await sb.rpc('admin_stats', { p_days: 7 });
-    if (data) { badges = { orders: data.orders_open, projects: data.projects_open, messages: data.messages_open }; }
+    if (data) { badges = { orders: data.orders_open, projects: data.projects_open, bookings: data.bookings_open, messages: data.messages_open }; }
     return data;
   }
 
@@ -61,12 +62,12 @@
       const draw = async first => {
         const { data: s, error } = await sb.rpc('admin_stats', { p_days: 14 });
         if (error) throw error;
-        badges = { orders: s.orders_open, projects: s.projects_open, messages: s.messages_open };
+        badges = { orders: s.orders_open, projects: s.projects_open, bookings: s.bookings_open, messages: s.messages_open };
         if (location.hash.slice(1) && location.hash.slice(1) !== 'overview') return;
         nav('overview');
         const guestsNow = s.active_now - s.active_members_now;
         const dev = s.devices || {}, devTot = Object.values(dev).reduce((a, b) => a + b, 0) || 1;
-        const todo = [['orders', 'Open orders', s.orders_open, 'to process'], ['projects', 'Project requests', s.projects_open, 'to price'], ['messages', 'Unread messages', s.messages_open, 'to reply']];
+        const todo = [['orders', 'Open orders', s.orders_open, 'to process'], ['projects', 'Project requests', s.projects_open, 'to price'], ['bookings', 'Consultations', s.bookings_open, 'to confirm'], ['messages', 'Unread messages', s.messages_open, 'to reply']];
         P.innerHTML = `
         <div class="ad-top"><div><p class="eyebrow">${greet()} 👋</p><h1>Overview</h1></div><span class="ad-updated"><i></i>Live · updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>
 
@@ -190,17 +191,92 @@
       $('#of').onchange = e => { location.hash = 'orders' + (e.target.value ? '/' + e.target.value : ''); };
     },
     async order(id) {
-      const { data: o, error } = await sb.from('orders').select('*,items:order_items(name,quantity,unit_price),events:order_events(status,note,created_at)').eq('id', id).single(); if (error) throw error;
+      const { data: o, error } = await sb.from('orders').select('*,items:order_items(name,quantity,unit_price,variant_label),events:order_events(status,note,created_at)').eq('id', id).single(); if (error) throw error;
       const a = o.shipping_address || {};
-      P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><h2>${esc(o.order_number)}</h2>${pill(o.status)}</div>
+      const cur = o.currency, sym = cur === 'GBP' ? '£' : '₦';
+      const unpriced = o.items.some(i => i.unit_price === null);
+      const wa = String(o.phone || '').replace(/\D/g, '');
+      const NEXT = { new: 'confirmed', confirmed: 'shipped', pending_payment: 'paid', paid: 'processing', processing: 'shipped', shipped: 'out_for_delivery', out_for_delivery: 'delivered' };
+      P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><div><h2>${esc(o.order_number)}</h2><p class="muted">${new Date(o.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>${pill(o.status)}</div>
         <div class="form-grid" style="align-items:start">
-          <div class="admin-card"><h3>Customer</h3><p style="margin-top:10px">${esc(o.full_name)}<br>${esc(o.email)}<br>${esc(o.phone || '')}</p><h3 style="margin-top:18px">Deliver to</h3><p class="muted" style="margin-top:10px">${esc([a.address, a.line1, a.line2, a.city, a.state, a.postcode, a.country].filter(Boolean).join(', '))}</p><p class="tiny" style="margin-top:8px">${esc(o.shipping_method_name || '')}</p></div>
-          <div class="admin-card"><h3>Update status</h3><select class="select" id="os" style="margin:12px 0">${ORDER_ST.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select><button class="btn sm" id="osSave">Save status</button><p class="tiny" style="margin-top:10px">Customers see each change in their order tracking.</p>
-            <h3 style="margin-top:22px">History</h3><ul style="list-style:none;margin-top:10px;display:grid;gap:6px">${(o.events || []).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).map(e => `<li class="tiny">${new Date(e.created_at).toLocaleString()} — ${esc(LABEL[e.status] || e.status)}</li>`).join('')}</ul></div>
+          <div class="admin-card"><h3>Customer</h3><div class="pr-list">
+            <div class="pr-row"><span>Name</span><b>${esc(o.full_name || '')}</b></div><div class="pr-row"><span>Email</span><b>${esc(o.email || '')}</b></div><div class="pr-row"><span>Phone</span><b>${esc(o.phone || '')}</b></div>
+            <div class="pr-row"><span>Deliver to</span><b>${esc([a.address, a.line1, a.line2, a.city, a.state, a.postcode, a.country].filter(Boolean).join(', '))}</b></div>${o.notes ? `<div class="pr-row"><span>Notes</span><b>${esc(o.notes)}</b></div>` : ''}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn sm" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your order ' + o.order_number)}">Email</a>${wa ? `<a class="btn sm ghost" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>
+          <div class="admin-card"><h3>Update order &amp; email customer</h3>
+            <label class="tiny" for="os">New status</label><select class="select" id="os" style="margin:6px 0 12px">${ORDER_ST.map(x => `<option value="${x}" ${x === (NEXT[o.status] || o.status) ? 'selected' : ''}>${LABEL[x]}</option>`).join('')}</select>
+            <div class="form-grid" style="gap:10px">
+              <div class="field"><label class="tiny" for="oSub">Items total (${sym})</label><input class="input" id="oSub" type="number" min="0" step="any" value="${o.subtotal ?? ''}"></div>
+              <div class="field"><label class="tiny" for="oShip">Delivery fee (${sym})</label><input class="input" id="oShip" type="number" min="0" step="any" value="${o.shipping_total || ''}" placeholder="0"></div>
+            </div>
+            <p class="tiny" style="margin:8px 0">Order total: <b id="oTot"></b>${unpriced ? ' · <span style="color:var(--berry)">Some items were “price on request”. Put the agreed items total above.</span>' : ''}</p>
+            <label class="tiny" for="oMsg">Message to the customer (optional)</label><textarea class="textarea" id="oMsg" rows="3" style="margin-top:6px" placeholder="e.g. Your order will be delivered by Friday."></textarea>
+            <label class="check-inline" style="margin:10px 0"><input type="checkbox" id="oPay"> Include payment instructions (from Site settings)</label>
+            <label class="check-inline" style="margin:0 0 12px"><input type="checkbox" id="oMail" checked> Email the customer about this update</label>
+            <button class="btn sm" id="osSave">Save update</button></div>
         </div>
-        <div class="admin-card"><h3>Items</h3>${o.items.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} × ${i.quantity}</span><span>${i.unit_price === null ? 'Price on request' : money(i.unit_price * i.quantity, o.currency)}</span></div>`).join('')}
-          <div class="row" style="padding-top:12px"><span>Delivery</span><span>${money(o.shipping_total, o.currency)}</span></div><div class="row" style="padding-top:6px;font-weight:600"><span>Total (${esc(o.payment_provider || '')})</span><span>${money(o.total, o.currency)}</span></div></div>`;
-      $('#osSave').onclick = async () => { const { error } = await sb.from('orders').update({ status: $('#os').value }).eq('id', id); if (error) return errOut(error); toast('Status updated.'); V.order(id); };
+        <div class="form-grid" style="align-items:start">
+          <div class="admin-card"><h3>Items</h3>${o.items.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} × ${i.quantity}</span><span>${i.unit_price === null ? 'Price on request' : money(i.unit_price * i.quantity, cur)}</span></div>`).join('')}</div>
+          <div class="admin-card"><h3>History</h3><ul style="list-style:none;margin-top:10px;display:grid;gap:8px;padding:0">${(o.events || []).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).map(e => `<li class="tiny"><b>${esc(LABEL[e.status] || e.status)}</b> · ${new Date(e.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${e.note ? `<br>${esc(e.note)}` : ''}</li>`).join('') || '<li class="tiny muted">No history yet.</li>'}</ul></div>
+        </div>`;
+      const tot = () => { const t = (Number($('#oSub').value) || 0) + (Number($('#oShip').value) || 0); $('#oTot').textContent = money(t, cur); return t; };
+      $('#oSub').oninput = tot; $('#oShip').oninput = tot; tot();
+      const syncPay = () => { $('#oPay').checked = $('#os').value === 'confirmed'; }; $('#os').onchange = syncPay; syncPay();
+      $('#osSave').onclick = async () => {
+        const btn = $('#osSave'); btn.classList.add('is-busy');
+        const status = $('#os').value, sub = $('#oSub').value === '' ? null : Number($('#oSub').value), ship = Number($('#oShip').value) || 0, msg = $('#oMsg').value.trim();
+        const { error } = await sb.from('orders').update({ status, subtotal: sub, shipping_total: ship, total: (sub || 0) + ship, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) { btn.classList.remove('is-busy'); return errOut(error); }
+        await sb.from('order_events').insert({ order_id: id, status, note: msg || null }).then(() => {}, () => {});
+        let note = 'Order updated.';
+        if ($('#oMail').checked) {
+          const { data: { session } } = await sb.auth.getSession();
+          const r = await fetch('/api/order-update', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ order_id: id, message: msg, include_payment: $('#oPay').checked }) }).catch(() => null);
+          const j = r ? await r.json().catch(() => ({})) : {};
+          note = r && r.ok && j.emailed ? 'Order updated and customer emailed.' : `Order updated, but the email wasn’t sent${j.error ? `: ${j.error}` : ' (check the email settings in Vercel)'}.`;
+        }
+        toast(note); badges = {}; await loadBadges().catch(() => {}); V.order(id);
+      };
+    },
+    async prices() {
+      const { data, error } = await sb.from('products').select('id,name,price_ngn,price_gbp,stock,status,option_name,category:categories(name,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)').eq('sale_type', 'direct').order('name'); if (error) throw error;
+      const list = data.filter(p => p.status === 'active').sort((a, b) => ((a.category || {}).sort || 0) - ((b.category || {}).sort || 0) || a.name.localeCompare(b.name));
+      const v = x => x === null || x === undefined ? '' : x;
+      const missing = p => p.price_ngn === null && p.price_gbp === null && !(p.variants || []).some(x => x.price_ngn !== null || x.price_gbp !== null);
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:12px"><div><h2>Quick prices &amp; stock</h2><p class="muted">Type prices and stock for many products at once, then press Save. Leave a colour’s price empty to use the main price.</p></div></div>
+        <div class="qp-tools"><input class="input" id="qpQ" placeholder="Search products"><label class="check-inline"><input type="checkbox" id="qpMiss"> Only products without a price (${list.filter(missing).length})</label></div>
+        <div class="admin-card qp-card"><table class="table qp"><thead><tr><th>Product</th><th>Price ₦</th><th>Price £</th><th>Stock</th></tr></thead><tbody>
+        ${list.map(p => { const vs = (p.variants || []).sort((a, b) => a.sort - b.sort); return `
+          <tr class="qp-p" data-pid="${p.id}" data-miss="${missing(p)}" data-name="${esc(p.name.toLowerCase())}"><td><b>${esc(p.name)}</b><div class="tiny">${esc((p.category || {}).name || '')}${vs.length ? ` · ${vs.length} ${esc((p.option_name || 'option').toLowerCase())}s` : ''}</div></td>
+            <td><input class="input" type="number" min="0" step="any" data-t="p" data-id="${p.id}" data-k="price_ngn" value="${v(p.price_ngn)}" data-o="${v(p.price_ngn)}" placeholder="—"></td>
+            <td><input class="input" type="number" min="0" step="any" data-t="p" data-id="${p.id}" data-k="price_gbp" value="${v(p.price_gbp)}" data-o="${v(p.price_gbp)}" placeholder="—"></td>
+            <td>${vs.length ? `<span class="tiny" data-sum="${p.id}">${vs.reduce((t, x) => t + (x.stock || 0), 0)} total</span>` : `<input class="input" type="number" min="0" step="1" data-t="p" data-id="${p.id}" data-k="stock" value="${v(p.stock)}" data-o="${v(p.stock)}">`}</td></tr>
+          ${vs.map(x => `<tr class="qp-v" data-parent="${p.id}"><td>↳ ${esc(x.label)}</td>
+            <td><input class="input" type="number" min="0" step="any" data-t="v" data-pid="${p.id}" data-id="${x.id}" data-k="price_ngn" value="${v(x.price_ngn)}" data-o="${v(x.price_ngn)}" placeholder="same"></td>
+            <td><input class="input" type="number" min="0" step="any" data-t="v" data-pid="${p.id}" data-id="${x.id}" data-k="price_gbp" value="${v(x.price_gbp)}" data-o="${v(x.price_gbp)}" placeholder="same"></td>
+            <td><input class="input" type="number" min="0" step="1" data-t="v" data-pid="${p.id}" data-id="${x.id}" data-k="stock" value="${v(x.stock)}" data-o="${v(x.stock)}"></td></tr>`).join('')}`; }).join('')}
+        </tbody></table></div>
+        <div class="qp-bar" id="qpBar" hidden><span id="qpN"></span><button class="btn sm ghost" id="qpUndo">Undo</button><button class="btn sm" id="qpSave">Save changes</button></div>`;
+      const inputs = $$('.qp input[data-t]');
+      const changed = () => inputs.filter(i => i.value !== i.dataset.o);
+      const upd = () => { const n = changed().length; $('#qpBar').hidden = !n; $('#qpN').textContent = `${n} change${n === 1 ? '' : 's'} not saved`; inputs.forEach(i => i.classList.toggle('dirty', i.value !== i.dataset.o)); };
+      inputs.forEach(i => i.addEventListener('input', upd));
+      const filter = () => { const q = $('#qpQ').value.trim().toLowerCase(), m = $('#qpMiss').checked;
+        $$('.qp-p').forEach(r => { const show = (!q || r.dataset.name.includes(q)) && (!m || r.dataset.miss === 'true'); r.hidden = !show; $$(`.qp-v[data-parent="${r.dataset.pid}"]`).forEach(x => (x.hidden = !show)); }); };
+      $('#qpQ').oninput = filter; $('#qpMiss').onchange = filter;
+      $('#qpUndo').onclick = () => { inputs.forEach(i => (i.value = i.dataset.o)); upd(); };
+      $('#qpSave').onclick = async () => {
+        const btn = $('#qpSave'); btn.classList.add('is-busy');
+        const num = (i, int) => i.value === '' ? (i.dataset.k === 'stock' ? 0 : null) : (int ? Math.max(0, Math.round(Number(i.value))) : Math.max(0, Number(i.value)));
+        const P1 = {}, V1 = {}, touched = new Set();
+        changed().forEach(i => { const bag = i.dataset.t === 'p' ? P1 : V1; (bag[i.dataset.id] = bag[i.dataset.id] || {})[i.dataset.k] = num(i, i.dataset.k === 'stock'); if (i.dataset.t === 'v') touched.add(i.dataset.pid); });
+        const jobs = [...Object.entries(P1).map(([id, f]) => sb.from('products').update(f).eq('id', id)), ...Object.entries(V1).map(([id, f]) => sb.from('product_variants').update(f).eq('id', id))];
+        const res = await Promise.all(jobs); const bad = res.find(r => r.error);
+        for (const pid of touched) { const total = $$(`input[data-t="v"][data-pid="${pid}"][data-k="stock"]`).reduce((t, i) => t + (Number(i.value) || 0), 0); await sb.from('products').update({ stock: total }).eq('id', pid); }
+        btn.classList.remove('is-busy');
+        if (bad) return errOut(bad.error);
+        invalidate && invalidate(); toast(`Saved ${jobs.length} product${jobs.length === 1 ? '' : 's'}/colour${jobs.length === 1 ? '' : 's'}.`); V.prices();
+      };
     },
     async projects(filter) {
       let q = sb.from('project_requests').select('id,reference,created_at,name,email,service,budget,deadline,status,quote_amount,quote_currency').order('created_at', { ascending: false }).limit(200);
@@ -223,15 +299,32 @@
           <div class="admin-card"><h3>Status &amp; quote</h3>
             <label class="tiny" for="ps">Status</label><select class="select" id="ps" style="margin:6px 0 12px">${PROJ_ST.map(x => `<option value="${x}" ${x === p.status ? 'selected' : ''}>${PLABEL(x)}</option>`).join('')}</select>
             <label class="tiny" for="pq">Agreed price</label><div style="display:flex;gap:8px;margin:6px 0 12px"><select class="select" id="pc" style="width:110px">${['NGN', 'GBP', 'EUR'].map(c => `<option ${c === (p.quote_currency || (p.country && /united kingdom|uk|england|scotland|wales/i.test(p.country) ? 'GBP' : 'NGN')) ? 'selected' : ''}>${c}</option>`).join('')}</select><input class="input" id="pq" type="number" min="0" step="any" value="${p.quote_amount ?? ''}" placeholder="e.g. 250000"></div>
+            <label class="tiny" for="pt">Timeline (shown to the client)</label><input class="input" id="pt" style="margin:6px 0 12px" value="${esc(p.quote_timeline || '')}" placeholder="e.g. 2 weeks after you accept">
+            <label class="tiny" for="pd">What’s included (shown to the client)</label><textarea class="textarea" id="pd" rows="4" style="margin:6px 0 12px" placeholder="e.g. 5-page business website, contact form, WhatsApp button, 1 round of changes">${esc(p.quote_details || '')}</textarea>
+            ${p.quote_sent_at ? `<div class="notice" style="margin-bottom:12px">Quote sent ${new Date(p.quote_sent_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}${p.quote_accepted_at ? ` · <b>Accepted ${new Date(p.quote_accepted_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</b>` : ' · waiting for the client'}${p.quote_token ? ` · <a class="link" href="/quote?t=${esc(p.quote_token)}" target="_blank" rel="noopener">View quote page</a>` : ''}</div>` : ''}
             <label class="tiny" for="pn">Private notes (only admins see these)</label><textarea class="textarea" id="pn" rows="4" style="margin-top:6px">${esc(p.admin_notes || '')}</textarea>
-            <button class="btn sm" id="pSave" style="margin-top:12px">Save</button></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sm ghost" id="pSave">Save</button><button class="btn sm" id="pSend">${p.quote_sent_at ? 'Send updated quote' : 'Send quote to client'}</button></div></div>
         </div>
         <div class="admin-card"><h3>Their answers</h3><div class="pr-list">${Object.keys(QL).map(k => row(QL[k], A[k])).join('') || '<p class="muted">No extra answers.</p>'}</div>
           <h3 style="margin-top:20px">About the project</h3><p style="margin-top:8px;white-space:pre-wrap">${esc(p.description || '')}</p></div>`;
       $('#pSave').onclick = async () => {
         const amt = $('#pq').value === '' ? null : Number($('#pq').value);
-        const { error } = await sb.from('project_requests').update({ status: $('#ps').value, quote_amount: amt, quote_currency: amt === null ? null : $('#pc').value, admin_notes: $('#pn').value.trim() || null, updated_at: new Date().toISOString() }).eq('id', id);
+        const { error } = await sb.from('project_requests').update({ status: $('#ps').value, quote_amount: amt, quote_currency: amt === null ? null : $('#pc').value, quote_timeline: $('#pt').value.trim() || null, quote_details: $('#pd').value.trim() || null, admin_notes: $('#pn').value.trim() || null, updated_at: new Date().toISOString() }).eq('id', id);
         if (error) return errOut(error); toast('Saved.'); badges = {}; await loadBadges().catch(() => {}); V.project(id);
+      };
+      $('#pSend').onclick = async () => {
+        const amt = $('#pq').value === '' ? null : Number($('#pq').value);
+        if (amt === null || !(amt > 0)) return toast('Please enter the agreed price first.', { type: 'error' });
+        const btn = $('#pSend'); btn.classList.add('is-busy');
+        const token = p.quote_token || (crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '').slice(0, 8));
+        const { error } = await sb.from('project_requests').update({ quote_amount: amt, quote_currency: $('#pc').value, quote_timeline: $('#pt').value.trim() || null, quote_details: $('#pd').value.trim() || null, admin_notes: $('#pn').value.trim() || null, quote_token: token, quote_sent_at: new Date().toISOString(), quote_accepted_at: null, status: 'quoted', updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) { btn.classList.remove('is-busy'); return errOut(error); }
+        const { data: { session } } = await sb.auth.getSession();
+        const r = await fetch('/api/send-quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ project_id: id }) }).catch(() => null);
+        const j = r ? await r.json().catch(() => ({})) : {};
+        btn.classList.remove('is-busy');
+        toast(r && r.ok && j.emailed ? 'Quote sent to the client.' : `Quote saved, but the email wasn’t sent${j.error ? `: ${j.error}` : ' (check the email settings in Vercel)'}. You can share the quote link instead.`);
+        badges = {}; await loadBadges().catch(() => {}); V.project(id);
       };
     },
     async bookings() {
@@ -267,17 +360,21 @@
     },
     async settings() {
       const { data } = await sb.from('settings').select('key,value'); const s = Object.fromEntries((data || []).map(r => [r.key, r.value])); const c = s.contact || {};
+      const { data: pv } = await sb.from('private_settings').select('key,value'); const ps = Object.fromEntries((pv || []).map(r => [r.key, r.value]));
       P.innerHTML = `<h2 style="margin-bottom:20px">Site settings</h2><form id="sf" class="admin-card form-grid">
         <div class="field full"><label for="s_ann">Announcement bar (leave blank to hide)</label><input class="input" id="s_ann" value="${esc(s.announcement || '')}" maxlength="160"></div>
         <div class="field"><label for="s_email">Contact email</label><input class="input" id="s_email" type="email" value="${esc(c.email || '')}"></div>
         <div class="field"><label for="s_wa">WhatsApp number (with country code)</label><input class="input" id="s_wa" value="${esc(c.whatsapp || '')}" placeholder="+234…"></div>
         <div class="field"><label for="s_ig">Instagram link</label><input class="input" id="s_ig" type="url" value="${esc(c.instagram || '')}"></div>
         <div class="field"><label for="s_fb">Facebook link</label><input class="input" id="s_fb" type="url" value="${esc(c.facebook || '')}"></div>
+        <div class="field"><label for="s_tt">TikTok link</label><input class="input" id="s_tt" type="url" value="${esc(c.tiktok || '')}"></div>
+        <div class="field full"><label for="s_pay">Payment instructions (added to order confirmation emails)</label><textarea class="textarea" id="s_pay" rows="4" placeholder="e.g. Bank: … · Account name: … · Account number: … · Please send proof of payment to …">${esc(typeof ps.payment_instructions === 'string' ? ps.payment_instructions : '')}</textarea><small class="muted">Customers only see this inside their own order emails.</small></div>
         <div class="full"><button class="btn" type="submit">Save settings</button></div></form>
         <div class="admin-card"><h3>Categories</h3>${cats.map(k => `<form class="form-grid" data-cat="${k.id}" style="margin-top:14px"><div class="field"><label>Name</label><input class="input" data-k="name" value="${esc(k.name)}"></div><div class="field"><label>Short description</label><input class="input" data-k="blurb" value="${esc(k.blurb || '')}"></div><div><button class="btn sm ghost" type="submit">Save</button></div></form>`).join('')}</div>`;
       $('#sf').onsubmit = async e => { e.preventDefault();
-        const rows = [{ key: 'announcement', value: $('#s_ann').value.trim() }, { key: 'contact', value: { email: $('#s_email').value.trim(), whatsapp: $('#s_wa').value.trim(), instagram: $('#s_ig').value.trim(), facebook: $('#s_fb').value.trim() } }];
-        const { error } = await sb.from('settings').upsert(rows); error ? errOut(error) : toast('Settings saved.'); };
+        const rows = [{ key: 'announcement', value: $('#s_ann').value.trim() }, { key: 'contact', value: { email: $('#s_email').value.trim(), whatsapp: $('#s_wa').value.trim(), instagram: $('#s_ig').value.trim(), facebook: $('#s_fb').value.trim(), tiktok: $('#s_tt').value.trim() } }];
+        const { error } = await sb.from('settings').upsert(rows); if (error) return errOut(error);
+        const { error: e2 } = await sb.from('private_settings').upsert({ key: 'payment_instructions', value: $('#s_pay').value.trim(), updated_at: new Date().toISOString() }); e2 ? errOut(e2) : toast('Settings saved.'); };
       $$('[data-cat]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('categories').update({ name: f.querySelector('[data-k=name]').value.trim(), blurb: f.querySelector('[data-k=blurb]').value.trim() }).eq('id', f.dataset.cat); if (error) return errOut(error); invalidate(); toast('Category saved.'); });
     },
     async messages() {

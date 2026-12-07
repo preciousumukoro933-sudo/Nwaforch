@@ -1018,3 +1018,31 @@ html[dir="rtl"] .lang-pop button{text-align:right}
 html:not([lang="en"]) .primary-nav>a,html:not([lang="en"]) .has-mega>button{white-space:nowrap;letter-spacing:.04em;font-size:12px}
 html:not([lang="en"]) .primary-nav{gap:clamp(12px,1.4vw,22px)}
 @media (max-width:1240px){html:not([lang="en"]) .primary-nav>a,html:not([lang="en"]) .has-mega>button{font-size:11px;letter-spacing:.02em}}
+
+/* ===== quote page + quick prices ===== */
+.qt-wrap{max-width:720px}
+.qt-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 60px -40px rgba(42,13,33,.35)}
+.qt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.qt-head h1{font-size:clamp(28px,4vw,42px)}
+.qt-price{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:16px;background:linear-gradient(120deg,var(--plum),var(--berry-dark));color:#fff;margin-bottom:14px}
+.qt-price span{font:600 12px var(--display);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.qt-price b{font:700 clamp(26px,4vw,36px) var(--display)}
+.qp-tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.qp-tools .input{max-width:320px}
+.qp-card{overflow-x:auto;padding:6px 10px}
+.qp td,.qp th{padding:8px 8px;vertical-align:middle}
+.qp .input{height:40px;min-width:96px;max-width:140px}
+.qp .input.dirty{border-color:var(--sun);background:#FFF8E6}
+.qp-p td{border-top:2px solid var(--line);background:#fff}
+.qp-v td:first-child{padding-left:22px;color:var(--muted);font-size:14px}
+.qp-v .input{height:36px}
+.qp-bar{position:sticky;bottom:16px;z-index:30;margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:12px 16px;border-radius:999px;background:var(--plum);color:#fff;box-shadow:0 18px 40px -16px rgba(42,13,33,.6)}
+.qp-bar[hidden]{display:none}
+.qp-bar span{margin-right:auto;font-size:14px}
+.qp-bar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.check-inline{display:flex;align-items:center;gap:8px;font-size:14px}
+.qp{display:table;min-width:560px;width:100%}
+.qp thead{display:table-header-group}.qp tbody{display:table-row-group}
+.qp tr{display:table-row}.qp td,.qp th{display:table-cell}
+.qp td::before{content:none!important}
+.qp td:first-child{min-width:170px}

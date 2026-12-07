@@ -10,7 +10,7 @@
 
   function price(s) { const v = SWO.currency === 'NGN' ? s.price_ngn : s.price_gbp; return v === null || v === undefined ? 'Price on request' : money(v); }
   const pre = new URLSearchParams(location.search).get('s'); if (pre) st.svc = pre;
-  const DIV = { school: 'Business School', services: 'Services' };
+  const DIV = { school: 'Consultation', services: 'Consultation' };
   function renderServices() {
     $('#svcList').innerHTML = st.services.length ? st.services.map((s, i) => `<label class="svc"><input type="radio" name="svc" value="${s.id}" ${st.svc === s.id || (!st.svc && i === 0) ? 'checked' : ''}>
       <div><span class="eyebrow">${esc(DIV[s.division] || '')}</span><h3 style="margin-top:4px">${esc(s.name)}</h3><p class="muted">${esc(s.description || '')}</p></div>
@@ -61,12 +61,13 @@
     const { data, error } = await sb.rpc('book_consultation', { p_service: st.svc, p_slot: st.slot, p_name: name, p_email: email, p_phone: $('#bPhone').value.trim(), p_notes: $('#bNotes').value.trim() });
     $('#bBtn').classList.remove('is-busy');
     if (error) { m.className = 'form-msg err'; m.textContent = /no longer available/i.test(error.message) ? 'Sorry, that time was just taken. Please pick another.' : (error.message || 'We couldn’t send your request. Please try again.'); loadSlots(); return; }
+    fetch('/api/booking-notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: data }) }).catch(() => {});
     const s = st.services.find(x => x.id === st.svc);
     $('#bookRoot').innerHTML = `<div class="confirm-box" data-reveal>
       <p class="eyebrow">Request received</p><h2>Thank you, ${esc(name.split(' ')[0])}.</h2>
       <p class="lede">Your consultation request has been received. The team will review it and confirm your appointment.</p>
       <dl class="spec" style="margin:10px 0"><dt>Reference</dt><dd><strong>${esc(data)}</strong></dd><dt>Service</dt><dd>${esc(s.name)}</dd><dt>When</dt><dd>${fmtDate(new Date(st.slot))}, ${fmtTime(new Date(st.slot))}</dd><dt>Email</dt><dd>${esc(email)}</dd></dl>
-      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">${auth.user() ? '<a class="btn" href="/account#bookings">View in my account</a>' : '<a class="btn" href="/signup">Create an account</a>'}<a class="link" href="/shop">Continue shopping</a></div></div>`;
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">${auth.user() ? '<a class="btn" href="/account#bookings">View in my account</a>' : '<a class="btn" href="/login?mode=signup">Create an account</a>'}<a class="link" href="/shop">Continue shopping</a></div></div>`;
     SWO.initReveal(); scrollTo({ top: $('#bookRoot').offsetTop - 120, behavior: 'smooth' });
   };
 
