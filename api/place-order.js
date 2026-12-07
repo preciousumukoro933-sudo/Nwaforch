@@ -1,0 +1,52 @@
+// Places an order (no card payment yet): saves it in the database for the signed-in customer,
+// then emails the shop (ORDER_EMAILS) and a confirmation to the customer.
+import { send, readJson, env } from './_lib.js';
+import { sendMail, layout, rows, h, ORDER_TO, mailReady } from './_mail.js';
+
+const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
+const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
+const site = req => env('SITE_URL') || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const money = (n, c) => n === null || n === undefined || n === '' ? 'Price on request' : (c === 'GBP' ? '£' : '₦') + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) return send(res, 401, { error: 'Please sign in to place your order.' });
+  const b = await readJson(req);
+  const items = Array.isArray(b.items) ? b.items.slice(0, 30).map(i => ({ id: String(i.id || ''), vid: i.vid ? String(i.vid) : null, qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) })) : [];
+  const c = b.contact || {};
+  const contact = { name: String(c.name || '').slice(0, 120), phone: String(c.phone || '').slice(0, 40), address: String(c.address || '').slice(0, 300), city: String(c.city || '').slice(0, 80), country: String(c.country || '').slice(0, 60), notes: String(c.notes || '').slice(0, 1000) };
+
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/create_order_request`, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_items: items, p_contact: contact, p_currency: b.currency === 'GBP' ? 'GBP' : 'NGN' })
+  });
+  const o = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = (o && (o.message || o.error_description)) || 'We couldn’t place your order. Please try again.';
+    return send(res, r.status === 401 ? 401 : 400, { error: /JWT|token/i.test(msg) ? 'Please sign in again to place your order.' : msg });
+  }
+
+  const cur = o.currency;
+  const itemRows = (o.items || []).map(i => `<tr><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7">${h(i.name)} × ${h(i.quantity)}</td><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7;text-align:right">${i.unit_price === null ? 'Price on request' : money(i.unit_price * i.quantity, cur)}</td></tr>`).join('');
+  const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:8px 0 16px">${itemRows}
+    <tr><td style="padding:10px;font-weight:bold">Subtotal${o.has_unpriced ? ' (items with a price)' : ''}</td><td style="padding:10px;text-align:right;font-weight:bold">${money(o.subtotal, cur)}</td></tr></table>`;
+  const adminLink = `${site(req)}/admin#orders`;
+
+  const shop = sendMail({
+    to: ORDER_TO, replyTo: o.email,
+    subject: `🛍️ New order ${o.order_number} from ${o.name}`,
+    html: layout(`New order ${o.order_number}`, `${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
+      <p style="margin:20px 0 0"><a href="${adminLink}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
+      <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the customer. Delivery cost and payment still need to be confirmed with them.</p>`)
+  });
+  const customer = sendMail({
+    to: o.email, replyTo: ORDER_TO[0],
+    subject: `We’ve received your order ${o.order_number}`,
+    html: layout('Thank you for your order!', `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${table}
+      <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>`)
+  });
+  const [m1] = await Promise.all([shop, customer]);
+  return send(res, 200, { order_number: o.order_number, emailed: !!(m1 && m1.ok), mail_configured: mailReady() });
+}

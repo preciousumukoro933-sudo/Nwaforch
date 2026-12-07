@@ -20,12 +20,12 @@
       return `<div class="line" data-key="${esc(key)}" data-id="${p.id}" data-vid="${vid || ''}">
         <a class="thumb" href="/product?p=${esc(p.slug)}">${art(p)}</a>
         <div><span class="eyebrow">${esc(p.category.name)}</span><h3><a href="/product?p=${esc(p.slug)}">${esc(p.name)}</a></h3>
-          <p class="tiny">${v ? esc((p.option_name || 'Option') + ': ' + v.label) + ' · ' : ''}${pr === null ? 'Not available in this currency' : money(pr) + ' each'}${qty > max ? ` · <span style="color:var(--bad)">Only ${max} available</span>` : ''}</p>
+          <p class="tiny">${v ? esc((p.option_name || 'Option') + ': ' + v.label) + ' · ' : ''}${pr === null ? (SWO.CFG.onlinePayments ? 'Not available in this currency' : 'Price on request') : money(pr) + ' each'}${qty > max ? ` · <span style="color:var(--bad)">Only ${max} available</span>` : ''}</p>
           <div style="display:flex;gap:16px"><button class="rm" data-rm>Remove</button><button class="rm" data-save>Save for later</button></div></div>
         <div class="qcell"><div class="qty"><button data-d="-1" aria-label="Decrease quantity">−</button><input type="number" value="${qty}" min="1" max="${max}" aria-label="Quantity for ${esc(label)}"><button data-d="1" aria-label="Increase quantity">+</button></div></div>
         <div class="lt">${pr === null ? '—' : money(pr * qty)}</div></div>`;
     }).join('');
-    const ship = shipping.filter(s => s.currency === cur()).sort((a, b) => a.price - b.price)[0];
+    const ship = SWO.CFG.onlinePayments ? shipping.filter(s => s.currency === cur()).sort((a, b) => a.price - b.price)[0] : null;
     const shipAmt = ship ? Number(ship.price) : 0;
     const blocked = missing.length || over.length;
     root.innerHTML = `<div>
@@ -36,14 +36,14 @@
       <aside class="summary" aria-label="Order summary">
         <h3>Summary</h3>
         <div class="row"><span>Subtotal</span><span>${money(sub)}</span></div>
-        <div class="row"><span>Delivery${ship ? ` <span class="tiny">(${esc(ship.name)})</span>` : ''}</span><span>${ship ? money(shipAmt) : 'At checkout'}</span></div>
-        <p class="tiny">${ship && ship.description ? esc(ship.description) + '. ' : ''}You can choose your delivery option at checkout.</p>
+        <div class="row"><span>Delivery${ship ? ` <span class="tiny">(${esc(ship.name)})</span>` : ''}</span><span>${ship ? money(shipAmt) : (SWO.CFG.onlinePayments ? 'At checkout' : 'Confirmed by email')}</span></div>
+        <p class="tiny">${ship && ship.description ? esc(ship.description) + '. ' : ''}${SWO.CFG.onlinePayments ? 'You can choose your delivery option at checkout.' : ''}</p>
         <div class="row total"><span>Estimated total</span><span>${money(sub + shipAmt)}</span></div>
-        ${missing.length ? `<div class="notice err">${esc(missing.join(', '))} ${missing.length > 1 ? 'aren’t' : 'isn’t'} available in ${cur() === 'NGN' ? 'naira' : 'pounds'}. Switch currency or remove ${missing.length > 1 ? 'them' : 'it'}.</div>` : ''}
+        ${missing.length && SWO.CFG.onlinePayments ? `<div class="notice err">${esc(missing.join(', '))} ${missing.length > 1 ? 'aren’t' : 'isn’t'} available in ${cur() === 'NGN' ? 'naira' : 'pounds'}. Switch currency or remove ${missing.length > 1 ? 'them' : 'it'}.</div>` : ''}
         ${over.length ? `<div class="notice err">Please reduce the quantity of ${esc(over.join(', '))}.</div>` : ''}
-        ${SWO.CFG.onlinePayments ? `<a class="btn block${blocked ? '" aria-disabled="true" style="opacity:.5;pointer-events:none' : ''}" href="/checkout">Checkout <span class="arrow">→</span></a>` : `<button class="btn block" id="waOrder"${over.length ? ' disabled' : ''}>${SWO.waNum ? 'Send order on WhatsApp' : 'Send order request'}</button><p class="tiny" style="text-align:center">We’ll confirm your total, delivery and payment details with you directly.</p>`}
+        ${SWO.CFG.onlinePayments ? `<a class="btn block${blocked ? '" aria-disabled="true" style="opacity:.5;pointer-events:none' : ''}" href="/checkout">Checkout <span class="arrow">→</span></a>` : `<a class="btn block${over.length ? '" aria-disabled="true" style="opacity:.5;pointer-events:none' : ''}" href="/checkout">Continue to order <span class="arrow">→</span></a><p class="tiny" style="text-align:center">You won’t pay now. We’ll email you to confirm delivery and payment.</p>`}
         <a class="link" href="/shop" style="justify-self:center">Continue shopping</a>
-        <div class="trust">${SWO.CFG.onlinePayments ? `<span>Secure payment</span><span>${cur() === 'NGN' ? 'Paystack' : 'Stripe'}</span>` : '<span>Order on WhatsApp</span>'}<span>Prices in ${cur()}</span></div>
+        <div class="trust">${SWO.CFG.onlinePayments ? `<span>Secure payment</span><span>${cur() === 'NGN' ? 'Paystack' : 'Stripe'}</span>` : '<span>Confirmed by email</span>'}<span>Prices in ${cur()}</span></div>
       </aside>`;
     const wo = $('#waOrder');
     if (wo) wo.onclick = () => {

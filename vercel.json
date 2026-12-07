@@ -8,18 +8,28 @@
       "permanent": true
     },
     {
+      "source": "/reviews",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/learn",
+      "destination": "/services",
+      "permanent": false
+    },
+    {
       "source": "/school",
-      "destination": "/learn",
-      "permanent": true
+      "destination": "/services",
+      "permanent": false
     },
     {
       "source": "/business-school",
-      "destination": "/learn",
-      "permanent": true
+      "destination": "/services",
+      "permanent": false
     },
     {
-      "source": "/reviews",
-      "destination": "/",
+      "source": "/consultation",
+      "destination": "/start-project",
       "permanent": false
     }
   ],

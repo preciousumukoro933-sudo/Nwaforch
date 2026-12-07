@@ -51,3 +51,13 @@ Every page view is counted with an anonymous browser ID (functions `track_view` 
 
 ## Ordering without card payments
 `CFG.onlinePayments` in `assets/js/core.js` is `false`, so the cart sends orders on WhatsApp (number from Admin → Site settings). Set it to `true` once Paystack/Stripe keys are added.
+
+## Order & project emails (Brevo SMTP)
+Orders are placed on the site (sign-in required) and saved in Admin → Orders. Project requests from /start-project are saved in Admin → Project requests. Both also send emails.
+Add these in Vercel → Settings → Environment Variables, then redeploy:
+- `SMTP_USER`: Brevo SMTP login (e.g. xxxx@smtp-brevo.com)
+- `SMTP_PASS`: Brevo SMTP key
+- `MAIL_FROM`: verified Brevo sender email (default preciousumukoro933@gmail.com)
+- `ORDER_EMAILS`: who gets new-order emails, comma separated (default preciousumukoro933@gmail.com)
+- `PROJECT_EMAILS`: who gets project requests (default preciousumukoro933@gmail.com,chachaonyx@gmail.com)
+Without SMTP settings, orders and requests are still saved and shown in Admin; only the emails are skipped.

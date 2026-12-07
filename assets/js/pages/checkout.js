@@ -1,5 +1,62 @@
 (function () {
-  if (!SWO.CFG.onlinePayments) { location.replace("/cart"); return; }
+  if (!SWO.CFG.onlinePayments) { requestCheckout(); return; }
+
+  /* ---------- order request (no card payment yet): saved + emailed ---------- */
+  async function requestCheckout() {
+    const { $, esc, sb, money, priceOf, art, cart, auth, indexProducts } = SWO;
+    const root = $('#coRoot');
+    const h1 = document.querySelector('.page-top h1'); if (h1) h1.textContent = 'Place your order';
+    const crumb = document.querySelector('.page-top .crumbs a'); if (crumb) crumb.textContent = 'Cart';
+    const session = await auth.ready();
+    if (!session) { location.replace('/login?next=/checkout&reason=checkout'); return; }
+    const products = await indexProducts();
+    const lines = cart.items().map(i => { const p = products.find(p => p.id === i.id); return { ...i, p, v: p && i.vid ? p.variants.find(x => x.id === i.vid) : null }; }).filter(l => l.p && l.p.sale_type === 'direct');
+    if (!lines.length) { root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Your cart is empty</h3><p class="muted">Add something you love, then come back here.</p><a class="btn" href="/shop">Shop now</a></div>'; return; }
+    const { data: prof } = await sb.from('profiles').select('full_name,phone').eq('id', session.user.id).maybeSingle();
+    const { data: addrs } = await sb.from('addresses').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
+    const a0 = (addrs && addrs[0]) || {};
+    const meta = session.user.user_metadata || {};
+    let sub = 0, unpriced = 0;
+    const rows = lines.map(({ p, v, vid, qty }) => {
+      const pr = priceOf(p, SWO.currency, vid); if (pr === null) unpriced++; else sub += pr * qty;
+      return `<div class="co-line"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b>${v ? `<small>${esc((p.option_name || 'Option') + ': ' + v.label)}</small>` : ''}<small>Qty ${qty}</small></div><span>${pr === null ? 'Price on request' : money(pr * qty)}</span></div>`;
+    }).join('');
+    root.innerHTML = `
+      <form id="reqForm" class="co-form" novalidate>
+        <h2 class="co-h">Delivery details</h2>
+        <div class="form-grid">
+          <div class="field"><label for="rName">Full name</label><input class="input" id="rName" autocomplete="name" value="${esc((prof && prof.full_name) || meta.full_name || '')}" required></div>
+          <div class="field"><label for="rPhone">Phone / WhatsApp</label><input class="input" id="rPhone" type="tel" autocomplete="tel" value="${esc((prof && prof.phone) || a0.phone || '')}" placeholder="+234… or +44…" required></div>
+          <div class="field full"><label for="rAddr">Delivery address</label><input class="input" id="rAddr" autocomplete="street-address" value="${esc([a0.line1, a0.line2].filter(Boolean).join(', '))}" placeholder="House number, street, area" required></div>
+          <div class="field"><label for="rCity">City / State</label><input class="input" id="rCity" autocomplete="address-level2" value="${esc(a0.city || '')}"></div>
+          <div class="field"><label for="rCountry">Country</label><input class="input" id="rCountry" autocomplete="country-name" value="${esc(a0.country || (SWO.currency === 'GBP' ? 'United Kingdom' : 'Nigeria'))}"></div>
+          <div class="field full"><label for="rNotes">Notes (optional)</label><textarea class="textarea" id="rNotes" maxlength="1000" placeholder="Colour, length, delivery time or anything else we should know"></textarea></div>
+        </div>
+        <div class="notice">We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.</div>
+        <p class="form-msg" id="rMsg" role="alert"></p>
+        <button class="btn block" type="submit" id="rBtn">Place order</button>
+        <p class="tiny" style="text-align:center">Signed in as ${esc(session.user.email)} · By placing an order you agree to our <a class="link" href="/terms">Terms</a>.</p>
+      </form>
+      <aside class="summary" aria-label="Order summary"><h3>Your order</h3>${rows}
+        <div class="row total"><span>Subtotal${unpriced && sub ? ' (priced items)' : ''}</span><span>${sub ? money(sub) : 'Confirmed by email'}</span></div>
+        <p class="tiny">Delivery is confirmed after you order.</p>
+        <a class="link" href="/cart" style="justify-self:center">Edit cart</a></aside>`;
+    $('#reqForm').onsubmit = async e => {
+      e.preventDefault(); const m = $('#rMsg'), btn = $('#rBtn');
+      const contact = { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), address: $('#rAddr').value.trim(), city: $('#rCity').value.trim(), country: $('#rCountry').value.trim(), notes: $('#rNotes').value.trim() };
+      if (contact.name.length < 2) { m.className = 'form-msg err'; m.textContent = 'Please enter your full name.'; return; }
+      if (contact.phone.replace(/\D/g, '').length < 7) { m.className = 'form-msg err'; m.textContent = 'Please enter a valid phone number.'; return; }
+      if (contact.address.length < 5) { m.className = 'form-msg err'; m.textContent = 'Please enter your delivery address.'; return; }
+      btn.classList.add('is-busy'); btn.disabled = true; m.textContent = '';
+      try {
+        const { data: { session: s } } = await sb.auth.getSession();
+        const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: cart.items(), contact, currency: SWO.currency }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'We couldn’t place your order. Please try again.');
+        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number));
+      } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; btn.classList.remove('is-busy'); btn.disabled = false; }
+    };
+  }
   const { $, $$, esc, sb, money, priceOf, art, cart, auth, indexProducts, on, toast } = SWO;
   let products = [], shipping = [], addresses = [], user = null, profile = null;
   const st = { ship: null, addr: 'new' };

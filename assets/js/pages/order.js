@@ -3,6 +3,14 @@
   const qs = new URLSearchParams(location.search);
   const provider = qs.get('provider'), reference = qs.get('reference') || qs.get('trxref') || qs.get('session_id');
   const root = $('#orderRoot');
+  if (qs.get('n')) {
+    root.innerHTML = `<div style="text-align:center;display:grid;gap:18px;justify-items:center">
+      <div class="ok-badge" aria-hidden="true">✓</div>
+      <p class="eyebrow">Order ${esc(qs.get('n'))}</p><h1>Thank you for your order!</h1>
+      <p class="lede" style="max-width:52ch">We’ve received it and sent a confirmation to your email. We’ll contact you soon to confirm delivery and payment.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="/account#orders">View my orders</a><a class="btn ghost" href="/shop">Keep shopping</a></div></div>`;
+    return;
+  }
   if (!provider || !reference) { root.innerHTML = '<div class="empty"><h3>No order to show</h3><p class="muted">Your orders are listed in your account.</p><a class="btn sm" href="/account#orders">My orders</a></div>'; return; }
   let tries = 0;
   async function check() {

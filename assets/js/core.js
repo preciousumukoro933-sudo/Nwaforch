@@ -27,10 +27,9 @@
   /* ---------- photography (Pexels, free for commercial use) ---------- */
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
-    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole, Banking with God and The Gentle Writer. Our books, available on Amazon.' },
+    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.' },
     { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Braids, wigs and hair care we’ve chosen with care for you.' },
-    { key: 'school', n: '03', name: 'Business School', href: '/learn', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'We help you build: consultations, website training, digital skills and financial education.' },
-    { key: 'services', n: '04', name: 'Services', href: '/services', img: PX(8424580), alt: 'Two women in a meeting', blurb: 'We offer one-to-one consultations, mentoring and professional digital services.' }
+    { key: 'services', n: '03', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'We build websites and design logos, flyers and brand graphics for your business.' }
   ];
 
   /* ---------- currency ---------- */
@@ -134,7 +133,7 @@
       if (p.release_status === 'coming_soon') return '<button class="btn sm" disabled>Coming soon</button>';
       return p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`;
     }
-    if (priceOf(p) === null) return orderBtn(p, 'btn sm');
+    if (priceOf(p) === null && CFG.onlinePayments) return orderBtn(p, 'btn sm');
     if (stockOf(p) <= 0) return '<button class="btn sm" disabled>Sold out</button>';
     if (hasVariants(p)) return `<a class="btn sm" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return `<button class="btn sm" data-add="${p.id}">Add to cart</button>`;
@@ -278,8 +277,7 @@
           </div></div></div>
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
-        <a href="/learn"${cur(path === '/learn')}>Learn</a>
-        <a href="/services"${cur(path === '/services' || path === '/consultation')}>Services</a>
+        <a href="/services"${cur(path === '/services' || path === '/start-project')}>Services</a>
         <a href="/about"${cur(path === '/about')}>About us</a>
         <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>
@@ -307,7 +305,7 @@
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
         <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Hair & wigs</a><a href="/shop?sort=new">New arrivals</a><a href="/shop?sort=popular">Bestsellers</a></div>
-        <a href="/books">Books <span class="arrow">→</span></a><a href="/learn">Learn <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
+        <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
         <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
         <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
         <button class="install-btn" id="installBtn" hidden><img src="/assets/img/brand/icon-192.png" alt="" width="40" height="40"><span><b>Get the app</b><small>Add Shop With Onyx to your phone</small></span></button></nav>
@@ -334,9 +332,9 @@
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, learning and professional services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
       <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
-      <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
+      <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
     </div>
     <div class="foot-bot"><span>© ${new Date().getFullYear()} ${CFG.brand}. All rights reserved.</span><span class="foot-legal"><a href="/terms">Terms &amp; conditions</a><a href="/privacy">Privacy policy</a><a href="/terms#returns">Returns</a></span></div></div>`;
@@ -364,7 +362,7 @@
   /* ---------- quick view ---------- */
   function buyBlock(p) {
     if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return '<button class="btn" disabled>Coming soon</button>'; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
-    if (priceOf(p) === null) return orderBtn(p, 'btn', 'Order now on WhatsApp');
+    if (priceOf(p) === null && CFG.onlinePayments) return orderBtn(p, 'btn', 'Order now on WhatsApp');
     if (hasVariants(p)) return `<a class="btn" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return stockOf(p) > 0 ? `<button class="btn" data-add="${p.id}">Add to cart</button>` : '<button class="btn" disabled>Sold out</button>';
   }
@@ -486,10 +484,10 @@
         .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m.replace(/\n/g, '')}</ul>`).replace(/\n/g, '<br>');
       return h;
     };
-    const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, classes, consultations or your order.';
+    const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, website or design services, or your order.';
     function paint() {
       log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}">${fmtMsg(m.content)}</div>`).join('');
-      chips.innerHTML = msgs.length ? '' : ['What books do you have?', 'How do I order a wig?', 'Book a consultation', 'Delivery & returns'].map(q => `<button type="button">${q}</button>`).join('');
+      chips.innerHTML = msgs.length ? '' : ['What books do you have?', 'How do I order a wig?', 'I need a website', 'Delivery & returns'].map(q => `<button type="button">${q}</button>`).join('');
       log.scrollTop = log.scrollHeight;
     }
     let busy = false;

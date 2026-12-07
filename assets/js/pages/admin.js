@@ -2,6 +2,7 @@
   const { $, $$, esc, sb, money, auth, toast } = SWO;
   const P = $('#adPanel');
   const IC = {
+    projects: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>',
     overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
     products: '<path d="M6 7h12l1 13H5zM9 7V5a3 3 0 0 1 6 0v2"/>',
     orders: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>',
@@ -13,11 +14,13 @@
     subscribers: '<path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['bookings', 'Bookings'], ['messages', 'Messages'], ['products', 'Products'], ['consult', 'Classes & consultations'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
+  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['products', 'Products'], ['messages', 'Messages'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
   let badges = {}, liveTimer = null;
-  const ORDER_ST = ['pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
-  const LABEL = { pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
+  const ORDER_ST = ['new', 'confirmed', 'pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
+  const LABEL = { new: 'New order', confirmed: 'Confirmed', in_discussion: 'In discussion', quoted: 'Quote sent', accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', declined: 'Declined', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
   const pill = s => `<span class="pill ${esc(s)}">${esc(LABEL[s] || s)}</span>`;
+  const PLABEL = s => s === 'new' ? 'New request' : (LABEL[s] || s);
+  const ppill = s => `<span class="pill ${esc(s)}">${esc(PLABEL(s))}</span>`;
   const num = v => v === '' || v === null || v === undefined ? null : Number(v);
   const errOut = e => { toast(e.message || 'Something went wrong.', { type: 'error' }); };
   let cats = [];
@@ -35,6 +38,8 @@
   const pageName = p => { if (!p) return '—'; if (p.startsWith('/product')) { const s = new URLSearchParams(p.split('?')[1] || '').get('p'); return s ? s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Product'; } return PAGE[p] || p; };
   const ago = t => { const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
   const n = v => Number(v || 0).toLocaleString('en-GB');
+  const SVC = { website: 'Website', design: 'Graphic design', both: 'Website + design' };
+  const PROJ_ST = ['new', 'in_discussion', 'quoted', 'accepted', 'in_progress', 'completed', 'declined'];
   const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
   function chart(days) {
     const W = 900, H = 230, pad = 24, max = Math.max(4, ...days.map(d => d.visitors)), bw = (W - pad * 2) / days.length;
@@ -47,7 +52,7 @@
   }
   async function loadBadges() {
     const { data } = await sb.rpc('admin_stats', { p_days: 7 });
-    if (data) { badges = { orders: data.orders_open, bookings: data.bookings_open, messages: data.messages_open }; }
+    if (data) { badges = { orders: data.orders_open, projects: data.projects_open, messages: data.messages_open }; }
     return data;
   }
 
@@ -56,12 +61,12 @@
       const draw = async first => {
         const { data: s, error } = await sb.rpc('admin_stats', { p_days: 14 });
         if (error) throw error;
-        badges = { orders: s.orders_open, bookings: s.bookings_open, messages: s.messages_open };
+        badges = { orders: s.orders_open, projects: s.projects_open, messages: s.messages_open };
         if (location.hash.slice(1) && location.hash.slice(1) !== 'overview') return;
         nav('overview');
         const guestsNow = s.active_now - s.active_members_now;
         const dev = s.devices || {}, devTot = Object.values(dev).reduce((a, b) => a + b, 0) || 1;
-        const todo = [['orders', 'New orders', s.orders_open, 'to process'], ['bookings', 'Booking requests', s.bookings_open, 'to confirm'], ['messages', 'Unread messages', s.messages_open, 'to reply']];
+        const todo = [['orders', 'Open orders', s.orders_open, 'to process'], ['projects', 'Project requests', s.projects_open, 'to price'], ['messages', 'Unread messages', s.messages_open, 'to reply']];
         P.innerHTML = `
         <div class="ad-top"><div><p class="eyebrow">${greet()} 👋</p><h1>Overview</h1></div><span class="ad-updated"><i></i>Live · updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></div>
 
@@ -82,6 +87,8 @@
         <div class="ad-todo">${todo.map(([k, l, v, sub]) => `<a href="#${k}" class="${v ? 'hot' : ''}"><b>${n(v)}</b><span>${l}</span><small>${v ? sub : 'All done ✓'}</small></a>`).join('')}</div>
 
         <div class="ad-grid">
+          <section class="ad-card"><header><h3>Latest orders</h3><a class="link" href="#orders">All orders</a></header>${s.recent_orders.length ? `<ul class="ad-people">${s.recent_orders.map(o => `<li><span class="av m">🛍</span><div><b>${esc(o.n)}</b><small>${esc(o.name || '')} · ${esc(LABEL[o.status] || o.status)}</small></div><time>${ago(o.at)}</time></li>`).join('')}</ul>` : '<p class="muted">No orders yet. New orders also arrive by email.</p>'}</section>
+          <section class="ad-card"><header><h3>Latest project requests</h3><a class="link" href="#projects">All requests</a></header>${s.recent_projects.length ? `<ul class="ad-people">${s.recent_projects.map(p => `<li><span class="av m">🎨</span><div><b>${esc(p.name)}</b><small>${esc(p.ref)} · ${esc(SVC[p.service] || p.service)} · ${esc(PLABEL(p.status))}</small></div><time>${ago(p.at)}</time></li>`).join('')}</ul>` : '<p class="muted">No requests yet. They also arrive by email.</p>'}</section>
           <section class="ad-card wide"><header><h3>Visitors, last 14 days</h3><span class="legend"><i class="b"></i>Visitors <i class="y"></i>New accounts</span></header>${chart(s.daily)}</section>
           <section class="ad-card"><header><h3>Most viewed pages</h3><small>Last 7 days</small></header>${s.top_pages.length ? `<ol class="ad-rank">${s.top_pages.map(p => `<li><span>${esc(pageName(p.path))}</span><b>${n(p.views)}</b></li>`).join('')}</ol>` : '<p class="muted">No visits yet.</p>'}</section>
           <section class="ad-card"><header><h3>Devices</h3><small>Last 30 days</small></header>${['mobile', 'desktop', 'tablet'].map(k => `<div class="ad-bar"><span>${k[0].toUpperCase() + k.slice(1)}</span><i><em style="width:${Math.round((dev[k] || 0) / devTot * 100)}%"></em></i><b>${Math.round((dev[k] || 0) / devTot * 100)}%</b></div>`).join('')}</section>
@@ -186,13 +193,45 @@
       const a = o.shipping_address || {};
       P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><h2>${esc(o.order_number)}</h2>${pill(o.status)}</div>
         <div class="form-grid" style="align-items:start">
-          <div class="admin-card"><h3>Customer</h3><p style="margin-top:10px">${esc(o.full_name)}<br>${esc(o.email)}<br>${esc(o.phone || '')}</p><h3 style="margin-top:18px">Deliver to</h3><p class="muted" style="margin-top:10px">${esc([a.line1, a.line2, a.city, a.state, a.postcode, a.country].filter(Boolean).join(', '))}</p><p class="tiny" style="margin-top:8px">${esc(o.shipping_method_name || '')}</p></div>
+          <div class="admin-card"><h3>Customer</h3><p style="margin-top:10px">${esc(o.full_name)}<br>${esc(o.email)}<br>${esc(o.phone || '')}</p><h3 style="margin-top:18px">Deliver to</h3><p class="muted" style="margin-top:10px">${esc([a.address, a.line1, a.line2, a.city, a.state, a.postcode, a.country].filter(Boolean).join(', '))}</p><p class="tiny" style="margin-top:8px">${esc(o.shipping_method_name || '')}</p></div>
           <div class="admin-card"><h3>Update status</h3><select class="select" id="os" style="margin:12px 0">${ORDER_ST.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select><button class="btn sm" id="osSave">Save status</button><p class="tiny" style="margin-top:10px">Customers see each change in their order tracking.</p>
             <h3 style="margin-top:22px">History</h3><ul style="list-style:none;margin-top:10px;display:grid;gap:6px">${(o.events || []).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).map(e => `<li class="tiny">${new Date(e.created_at).toLocaleString()} — ${esc(LABEL[e.status] || e.status)}</li>`).join('')}</ul></div>
         </div>
-        <div class="admin-card"><h3>Items</h3>${o.items.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} × ${i.quantity}</span><span>${money(i.unit_price * i.quantity, o.currency)}</span></div>`).join('')}
+        <div class="admin-card"><h3>Items</h3>${o.items.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} × ${i.quantity}</span><span>${i.unit_price === null ? 'Price on request' : money(i.unit_price * i.quantity, o.currency)}</span></div>`).join('')}
           <div class="row" style="padding-top:12px"><span>Delivery</span><span>${money(o.shipping_total, o.currency)}</span></div><div class="row" style="padding-top:6px;font-weight:600"><span>Total (${esc(o.payment_provider || '')})</span><span>${money(o.total, o.currency)}</span></div></div>`;
       $('#osSave').onclick = async () => { const { error } = await sb.from('orders').update({ status: $('#os').value }).eq('id', id); if (error) return errOut(error); toast('Status updated.'); V.order(id); };
+    },
+    async projects(filter) {
+      let q = sb.from('project_requests').select('id,reference,created_at,name,email,service,budget,deadline,status,quote_amount,quote_currency').order('created_at', { ascending: false }).limit(200);
+      if (filter) q = q.eq('status', filter);
+      const { data, error } = await q; if (error) throw error;
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Project requests</h2><select class="select" id="pf" style="width:auto"><option value="">All statuses</option>${PROJ_ST.map(x => `<option value="${x}" ${x === filter ? 'selected' : ''}>${PLABEL(x)}</option>`).join('')}</select></div>
+        <div class="admin-card" style="overflow-x:auto">${data.length ? `<table class="table"><thead><tr><th>Request</th><th>Date</th><th>Client</th><th>Service</th><th>Budget</th><th>Status</th><th></th></tr></thead><tbody>${data.map(p => `<tr><td><strong>${esc(p.reference)}</strong></td><td>${new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</td><td>${esc(p.name)}<br><span class="tiny">${esc(p.email)}</span></td><td>${esc(SVC[p.service])}</td><td>${esc(p.budget || '—')}</td><td>${ppill(p.status)}</td><td><a class="link" href="#project/${p.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No project requests yet. When someone fills the Start a project form, it shows here and arrives by email.</p>'}</div>`;
+      $('#pf').onchange = e => { location.hash = 'projects' + (e.target.value ? '/' + e.target.value : ''); };
+    },
+    async project(id) {
+      const { data: p, error } = await sb.from('project_requests').select('*').eq('id', id).single(); if (error) throw error;
+      const A = p.answers || {};
+      const QL = { site_type: 'Type of website', current_site: 'Current website', current_url: 'Current website link', pages: 'Pages', features: 'Features', domain: 'Domain name', branding: 'Logo & brand colours', content: 'Content ready', examples: 'Websites they like', design_items: 'Designs needed', design_count: 'How many', design_use: 'Print or online', design_style: 'Style', heard: 'Found us through' };
+      const row = (k, v) => v ? `<div class="pr-row"><span>${esc(k)}</span><b>${Array.isArray(v) ? v.map(esc).join(', ') : esc(v).replace(/\n/g, '<br>')}</b></div>` : '';
+      const wa = String(p.phone || '').replace(/\D/g, '');
+      P.innerHTML = `<a class="link" href="#projects">← Project requests</a><div class="sec-head" style="margin:18px 0 20px"><div><h2>${esc(p.name)}${p.business ? ` · ${esc(p.business)}` : ''}</h2><p class="muted">${esc(p.reference)} · ${esc(SVC[p.service])} · ${new Date(p.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>${ppill(p.status)}</div>
+        <div class="form-grid" style="align-items:start">
+          <div class="admin-card"><h3>Client</h3><div class="pr-list">${row('Email', p.email)}${row('Phone / WhatsApp', p.phone)}${row('Country', p.country)}${row('Budget', p.budget)}${row('Needed by', p.deadline)}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn sm" href="mailto:${esc(p.email)}?subject=${encodeURIComponent('Your project request ' + p.reference)}">Reply by email</a>${wa ? `<a class="btn sm ghost" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>
+          <div class="admin-card"><h3>Status &amp; quote</h3>
+            <label class="tiny" for="ps">Status</label><select class="select" id="ps" style="margin:6px 0 12px">${PROJ_ST.map(x => `<option value="${x}" ${x === p.status ? 'selected' : ''}>${PLABEL(x)}</option>`).join('')}</select>
+            <label class="tiny" for="pq">Agreed price</label><div style="display:flex;gap:8px;margin:6px 0 12px"><select class="select" id="pc" style="width:110px">${['NGN', 'GBP', 'EUR'].map(c => `<option ${c === (p.quote_currency || (p.country && /united kingdom|uk|england|scotland|wales/i.test(p.country) ? 'GBP' : 'NGN')) ? 'selected' : ''}>${c}</option>`).join('')}</select><input class="input" id="pq" type="number" min="0" step="any" value="${p.quote_amount ?? ''}" placeholder="e.g. 250000"></div>
+            <label class="tiny" for="pn">Private notes (only admins see these)</label><textarea class="textarea" id="pn" rows="4" style="margin-top:6px">${esc(p.admin_notes || '')}</textarea>
+            <button class="btn sm" id="pSave" style="margin-top:12px">Save</button></div>
+        </div>
+        <div class="admin-card"><h3>Their answers</h3><div class="pr-list">${Object.keys(QL).map(k => row(QL[k], A[k])).join('') || '<p class="muted">No extra answers.</p>'}</div>
+          <h3 style="margin-top:20px">About the project</h3><p style="margin-top:8px;white-space:pre-wrap">${esc(p.description || '')}</p></div>`;
+      $('#pSave').onclick = async () => {
+        const amt = $('#pq').value === '' ? null : Number($('#pq').value);
+        const { error } = await sb.from('project_requests').update({ status: $('#ps').value, quote_amount: amt, quote_currency: amt === null ? null : $('#pc').value, admin_notes: $('#pn').value.trim() || null, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) return errOut(error); toast('Saved.'); badges = {}; await loadBadges().catch(() => {}); V.project(id);
+      };
     },
     async bookings() {
       const { data, error } = await sb.from('bookings').select('id,reference,name,email,phone,notes,slot_start,status,service:consultation_services(name)').order('slot_start', { ascending: true }); if (error) throw error;

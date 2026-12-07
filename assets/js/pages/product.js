@@ -19,8 +19,9 @@
     $('#pdpPrice').innerHTML = priceHTML(p, vid);
     $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : st.text;
     const btn = $('#addBtn'); if (!btn) return;
-    const ok = !needsPick && s > 0 && priceOf(p, SWO.currency, vid) !== null;
-    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : s <= 0 ? 'Sold out' : priceOf(p, SWO.currency, vid) === null ? 'Unavailable in this currency' : 'Add to cart';
+    const priced = priceOf(p, SWO.currency, vid) !== null || !SWO.CFG.onlinePayments;
+    const ok = !needsPick && s > 0 && priced;
+    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : s <= 0 ? 'Sold out' : !priced ? 'Unavailable in this currency' : 'Add to cart';
     const qi = $('#qty'); if (qi) { qi.max = Math.max(1, s); if (+qi.value > s && s > 0) qi.value = s; }
     const mb = $('#mbAdd'); if (mb) { mb.disabled = !ok; mb.textContent = btn.textContent; }
     const mp = $('#mbPrice'); if (mp) mp.innerHTML = isAmz ? 'Sold on Amazon' : priceHTML(p, vid);
@@ -46,7 +47,7 @@
         ${hasVariants(p) ? `<div><span class="lbl">${esc(p.option_name || 'Option')}</span><div class="swatches" id="swatches" role="radiogroup" aria-label="${esc(p.option_name || 'Option')}" style="margin-top:10px">${p.variants.map(v => `<button type="button" role="radio" data-v="${v.id}" aria-pressed="${v.id === vid}" aria-checked="${v.id === vid}" ${v.stock <= 0 ? 'disabled' : ''}>${esc(v.label)}</button>`).join('')}</div></div>` : ''}
         ${isAmz ? `<div class="amazon-note">${p.release_status === 'coming_soon' ? 'This book is coming soon. Join the newsletter to hear when it’s released.' : 'This book is sold and delivered by Amazon. You’ll complete your purchase on Amazon’s website.'}</div>` : ''}
         <div class="pdp-buy">
-          ${isAmz || priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null ? buyBlock(p) : `<div class="qty" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addBtn">Add to cart</button>`}
+          ${isAmz || (SWO.CFG.onlinePayments && priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null) ? buyBlock(p) : `<div class="qty" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addBtn">Add to cart</button>`}
           <button class="btn ghost heart-btn" data-wish="${p.id}" aria-pressed="${wish.has(p.id)}">${wish.has(p.id) ? 'Saved to wishlist' : 'Add to wishlist'}</button>
         </div>
         <div class="acc">
@@ -69,7 +70,7 @@
       $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid);
     }
     const mb = $('#mobileBuy');
-    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null ? SWO.orderBtn(p, 'btn sm') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
+    mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null && SWO.CFG.onlinePayments ? SWO.orderBtn(p, 'btn sm') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
     const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid); };
     const io = new IntersectionObserver(([e]) => mb.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe($('.pdp-buy'));

@@ -1,7 +1,7 @@
 (function () {
   const { $, $$, esc, sb, money, auth, toast, indexProducts, cardHTML, wish, on, initReveal } = SWO;
   const TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['orders', 'Orders'], ['saved', 'Saved items'], ['addresses', 'Addresses'], ['bookings', 'Bookings'], ['settings', 'Settings']];
-  const STATUS = { pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Payment confirmed', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
+  const STATUS = { new: 'Order received', confirmed: 'Confirmed', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Payment confirmed', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
   const pill = s => `<span class="pill ${esc(s)}">${esc(STATUS[s] || s)}</span>`;
   const date = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   let user, profile;

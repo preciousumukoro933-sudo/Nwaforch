@@ -1,6 +1,6 @@
 (function () {
   const { $, esc, money } = SWO;
-  const STATUS = { pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Payment confirmed', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+  const STATUS = { new: 'Order received', confirmed: 'Confirmed', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Payment confirmed', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
   const qs = new URLSearchParams(location.search); if (qs.get('n')) $('#tNo').value = qs.get('n');
   $('#tForm').onsubmit = async e => {
     e.preventDefault(); const m = $('#tMsg'); m.textContent = '';
