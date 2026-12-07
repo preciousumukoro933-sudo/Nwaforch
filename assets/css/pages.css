@@ -979,3 +979,16 @@ select:not(.head-cur){border-radius:var(--r-sm)}
 .co-line .thumb>*{position:absolute!important;inset:0;width:100%!important;height:100%!important}
 .co-line .thumb img{object-fit:cover}
 .summary .co-line{grid-column:1/-1}
+
+/* ===== swipeable moving strips ===== */
+.mq-wrap{position:relative}
+.marquee.mq-js{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
+.marquee.mq-js::-webkit-scrollbar{display:none}
+.marquee.mq-js.dragging{cursor:grabbing;user-select:none}
+.marquee.mq-js.dragging a{pointer-events:none}
+.mq-js .marquee-track{animation:none!important}
+.mq-arrow{position:absolute;top:38%;z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--plum);font-size:26px;line-height:1;border:1px solid var(--line);box-shadow:0 12px 26px -12px rgba(42,13,33,.45);opacity:0;transition:opacity .25s,transform .25s}
+.mq-arrow.prev{left:14px}.mq-arrow.next{right:14px}
+.mq-wrap:hover .mq-arrow{opacity:1}
+.mq-arrow:hover{background:var(--berry);color:#fff;border-color:var(--berry)}
+@media (hover:none),(max-width:760px){.mq-arrow{display:none}}

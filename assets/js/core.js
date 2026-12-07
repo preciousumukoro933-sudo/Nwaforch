@@ -437,7 +437,7 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple);
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee);
   }
 
   /* ---------- installable web app ---------- */
@@ -585,6 +585,43 @@
     }, { passive: true });
   }
 
-  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  /* ---------- moving product strips: auto-scroll, but swipe / drag / arrows work too ---------- */
+  function initMarquee(m) {
+    if (!m || m.dataset.mq) return; m.dataset.mq = '1';
+    const track = m.querySelector('.marquee-track'); if (!track) return;
+    m.classList.add('mq-js');
+    const wrap = document.createElement('div'); wrap.className = 'mq-wrap' + (m.closest('.dark') ? ' on-dark' : '');
+    m.parentNode.insertBefore(wrap, m); wrap.appendChild(m);
+    wrap.insertAdjacentHTML('beforeend', '<button class="mq-arrow prev" type="button" aria-label="Scroll left">‹</button><button class="mq-arrow next" type="button" aria-label="Scroll right">›</button>');
+    const speed = reduced ? 0 : (innerWidth < 760 ? 0.03 : 0.045); // pixels per millisecond
+    let acc = 0, last = performance.now(), holdUntil = 0, hover = false, visible = true, dragging = false, moved = 0, sx = 0, ss = 0;
+    const hold = (ms = 3000) => { holdUntil = performance.now() + ms; };
+    const step = () => { const c = track.firstElementChild; return c ? c.getBoundingClientRect().width + 22 : 280; };
+    ['touchstart', 'wheel', 'focusin', 'keydown'].forEach(ev => m.addEventListener(ev, () => hold(3500), { passive: true }));
+    m.addEventListener('scroll', () => { if (Math.abs(m.scrollLeft - acc) > 3) { acc = m.scrollLeft; hold(2500); } }, { passive: true });
+    wrap.addEventListener('mouseenter', () => { hover = true; });
+    wrap.addEventListener('mouseleave', () => { hover = false; dragging = false; m.classList.remove('dragging'); });
+    // mouse drag (touch uses the browser's own swipe)
+    m.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; dragging = true; moved = 0; sx = e.clientX; ss = m.scrollLeft; m.classList.add('dragging'); });
+    addEventListener('pointermove', e => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); m.scrollLeft = ss - d; acc = m.scrollLeft; hold(2000); });
+    addEventListener('pointerup', () => { if (dragging) { dragging = false; m.classList.remove('dragging'); } });
+    m.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    m.addEventListener('dragstart', e => e.preventDefault());
+    wrap.querySelector('.prev').onclick = () => { hold(4000); m.scrollBy({ left: -step() * 1.5, behavior: 'smooth' }); };
+    wrap.querySelector('.next').onclick = () => { hold(4000); m.scrollBy({ left: step() * 1.5, behavior: 'smooth' }); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(m);
+    requestAnimationFrame(function loop(t) {
+      const dt = Math.min(64, t - last); last = t;
+      const half = track.scrollWidth / 2;
+      if (half > m.clientWidth) {
+        if (speed && visible && !hover && !dragging && t > holdUntil && !document.hidden) { acc += speed * dt; m.scrollLeft = acc; }
+        if (m.scrollLeft >= half) { m.scrollLeft -= half; acc = m.scrollLeft; ss -= half; }
+        else if (m.scrollLeft <= 0 && t < holdUntil) { m.scrollLeft += half; acc = m.scrollLeft; ss += half; }
+      }
+      requestAnimationFrame(loop);
+    });
+  }
+
+  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
