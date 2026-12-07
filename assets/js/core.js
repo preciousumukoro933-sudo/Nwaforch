@@ -270,7 +270,7 @@
   }
   function headerHTML() {
     return `<div class="wrap head-in">
-      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></a>
+      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></a>
       <nav class="primary-nav" aria-label="Main">
         <a href="/"${cur(path === '/')}>Home</a>
         <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">What we do ${ICON.chev}</button>
@@ -284,7 +284,8 @@
         <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>
       <div class="head-tools">
-        <label class="sr" for="curSel">Currency</label><select class="cur-sel head-cur" id="curSel" aria-label="Currency"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select>
+        ${langMenuHTML()}
+        <label class="sr" for="curSel">Currency</label><select class="cur-sel head-cur" id="curSel" aria-label="Currency" translate="no"><option value="NGN">₦ NGN</option><option value="GBP">£ GBP</option></select>
         <button class="icon-btn" id="searchBtn" aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-sm" id="acctBtn" href="/account" aria-label="Account">${ICON.user}</a>
         <a class="icon-btn hide-sm" href="/wishlist" aria-label="Wishlist">${ICON.heart}<span class="count" id="wishCount"></span></a>
@@ -304,12 +305,13 @@
     <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
     <div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
-      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
+      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
         <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div>
         <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a>
         <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
-        <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
+        <div style="margin-top:20px" translate="no"><label class="lbl" for="langSel2">Language</label><select class="select" id="langSel2" style="margin-top:8px">${LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('')}</select></div>
+        <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px" translate="no"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
         <button class="install-btn" id="installBtn" hidden><img src="/assets/img/brand/icon-192.png" alt="" width="40" height="40"><span><b>Get the app</b><small>Add Shop With Onyx to your phone</small></span></button></nav>
     </aside>
     <aside class="drawer right" id="bagDrawer" aria-label="Cart" aria-hidden="true">
@@ -334,7 +336,7 @@
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
       <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
       <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
@@ -437,7 +439,7 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee);
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee); initI18n();
   }
 
   /* ---------- installable web app ---------- */
@@ -493,7 +495,7 @@
     };
     const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, website or design services, or your order.';
     function paint() {
-      log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}">${fmtMsg(m.content)}</div>`).join('');
+      log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}" translate="no">${fmtMsg(m.content)}</div>`).join('');
       chips.innerHTML = msgs.length ? '' : ['What books do you have?', 'How do I order a wig?', 'I need a website', 'Delivery & returns'].map(q => `<button type="button">${q}</button>`).join('');
       log.scrollTop = log.scrollHeight;
     }
@@ -501,10 +503,10 @@
     async function ask(q) {
       if (busy || !q.trim()) return; busy = true;
       msgs.push({ role: 'user', content: q.trim().slice(0, 500) }); save(); paint();
-      log.insertAdjacentHTML('beforeend', '<div class="msg bot typing"><i></i><i></i><i></i></div>'); log.scrollTop = log.scrollHeight;
+      log.insertAdjacentHTML('beforeend', '<div class="msg bot typing" translate="no"><i></i><i></i><i></i></div>'); log.scrollTop = log.scrollHeight;
       let reply;
       try {
-        const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, page: location.pathname, visitor: (() => { try { return localStorage.getItem('swo_vid'); } catch { return null; } })() }) });
+        const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, lang, page: location.pathname, visitor: (() => { try { return localStorage.getItem('swo_vid'); } catch { return null; } })() }) });
         const j = await r.json().catch(() => ({}));
         reply = r.ok ? j.reply : (j.error || 'Sorry, something went wrong.') + (r.status >= 500 && !/\/contact/.test(j.error || '') ? ' You can also reach us on /contact.' : '');
       } catch { reply = 'I can’t connect right now. Please check your internet, or reach us on /contact.'; }
@@ -625,6 +627,88 @@
       }
       requestAnimationFrame(loop);
     });
+  }
+
+  /* ---------- languages: whole-page translation (cached), picker in header + menu ---------- */
+  const LANGS = [['en', 'English', 'EN'], ['fr', 'Français', 'FR'], ['es', 'Español', 'ES'], ['pt', 'Português', 'PT'], ['de', 'Deutsch', 'DE'], ['it', 'Italiano', 'IT'], ['ar', 'العربية', 'AR'], ['zh-CN', '中文 (简体)', '中文'], ['hi', 'हिन्दी', 'HI'], ['ru', 'Русский', 'RU'], ['tr', 'Türkçe', 'TR'], ['sw', 'Kiswahili', 'SW'], ['yo', 'Yorùbá', 'YO'], ['ig', 'Igbo', 'IG'], ['ha', 'Hausa', 'HA']];
+  let lang = 'en'; try { lang = localStorage.getItem('swo_lang') || 'en'; } catch {}
+  if (!LANGS.some(l => l[0] === lang)) lang = 'en';
+  function setLang(l) { try { localStorage.setItem('swo_lang', l); } catch {} location.reload(); }
+  function langMenuHTML() {
+    const cur = LANGS.find(l => l[0] === lang);
+    return `<div class="lang-wrap" translate="no"><button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language: ${cur[1]}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span>${cur[2]}</span></button>
+      <div class="lang-pop" id="langPop" hidden>${LANGS.map(l => `<button type="button" data-lang="${l[0]}" lang="${l[0]}" aria-current="${l[0] === lang}">${l[1]}</button>`).join('')}</div></div>`;
+  }
+  function initI18n() {
+    const btn = $('#langBtn'), pop = $('#langPop');
+    if (btn) {
+      btn.onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); };
+      pop.onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== lang) setLang(b.dataset.lang); else pop.hidden = true; };
+      document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('.lang-wrap')) pop.hidden = true; });
+    }
+    const ms = $('#langSel2'); if (ms) { ms.value = lang; ms.onchange = () => setLang(ms.value); }
+    // gentle suggestion on first visit if the phone/computer language is supported
+    let asked = null; try { asked = localStorage.getItem('swo_lang'); } catch {}
+    if (!asked && !path.startsWith('/admin')) {
+      const pref = (navigator.languages || [navigator.language || 'en']).map(x => String(x)).find(Boolean) || 'en';
+      const m = LANGS.find(l => l[0] !== 'en' && (pref.toLowerCase() === l[0].toLowerCase() || pref.toLowerCase().split('-')[0] === l[0].split('-')[0]));
+      if (m) {
+        const d = document.createElement('div'); d.className = 'lang-suggest'; d.setAttribute('translate', 'no');
+        d.innerHTML = `<span>🌍 <b lang="${m[0]}">${m[1]}</b>?</span><button type="button" class="btn sm" data-y>${m[1]}</button><button type="button" class="link" data-n>English</button>`;
+        document.body.appendChild(d);
+        d.querySelector('[data-y]').onclick = () => setLang(m[0]);
+        d.querySelector('[data-n]').onclick = () => { try { localStorage.setItem('swo_lang', 'en'); } catch {} d.remove(); };
+      }
+    }
+    if (lang === 'en' || path.startsWith('/admin')) return;
+    document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
+    const KEY = 'swo_tr_' + lang; let cache = {}; try { cache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+    const saveCache = () => { try { const k = Object.keys(cache); if (k.length > 4000) k.slice(0, k.length - 3000).forEach(x => delete cache[x]); localStorage.setItem(KEY, JSON.stringify(cache)); } catch {} };
+    const SKIP = 'script,style,noscript,textarea,code,pre,svg,[translate="no"],.notranslate';
+    const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+    const hasWords = s => /\p{L}{2,}/u.test(s);
+    const pending = new Set(); let timer = null, inflight = 0;
+    const docTitle = { o: document.title };
+    function want(s) { const k = s.trim(); if (k && hasWords(k) && k.length <= 1200 && !cache[k]) pending.add(k); return k; }
+    function applyNode(n) {
+      const v = n.nodeValue; if (n.__t === v) return; // our own translation
+      n.__o = v; const k = v.trim(); if (!k || !hasWords(k)) return;
+      if (cache[k]) { const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0]; n.__t = lead + cache[k] + trail; n.nodeValue = n.__t; } else want(k);
+    }
+    function applyEl(el) {
+      for (const a of ATTRS) {
+        if (!el.hasAttribute(a)) continue; const v = el.getAttribute(a); el.__ta = el.__ta || {};
+        if (el.__ta[a] === v) continue; const k = v.trim(); if (!hasWords(k)) continue;
+        if (cache[k]) { el.__ta[a] = cache[k]; el.setAttribute(a, cache[k]); } else want(k);
+      }
+    }
+    function walk(root) {
+      if (!root || (root.nodeType === 1 && root.closest && root.closest(SKIP))) return;
+      if (root.nodeType === 3) { if (!root.parentElement || !root.parentElement.closest(SKIP)) applyNode(root); return; }
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => n.nodeType === 1 ? (n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) : NodeFilter.FILTER_ACCEPT });
+      if (root.nodeType === 1) applyEl(root);
+      let n; while ((n = tw.nextNode())) { if (n.nodeType === 3) applyNode(n); else applyEl(n); }
+    }
+    function titleFix() { const t = document.title; if (t === docTitle.t) return; docTitle.o = t; const k = t.trim(); if (cache[k]) { docTitle.t = cache[k]; document.title = cache[k]; } else want(k); }
+    function flush() {
+      timer = null; if (!pending.size) return;
+      const batch = [...pending].slice(0, 60); batch.forEach(k => pending.delete(k)); inflight++;
+      document.documentElement.classList.add('translating');
+      fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, texts: batch }) })
+        .then(r => r.ok ? r.json() : null).then(j => {
+          if (j && j.t) { Object.assign(cache, j.t); saveCache(); walk(document.body); titleFix(); }
+        }).catch(() => {}).finally(() => { inflight--; if (!inflight) document.documentElement.classList.remove('translating'); if (pending.size) schedule(300); });
+    }
+    const schedule = (ms = 120) => { if (!timer) timer = setTimeout(flush, ms); };
+    walk(document.body); titleFix(); schedule(10);
+    new MutationObserver(ms => {
+      for (const m of ms) {
+        if (m.type === 'characterData') { if (m.target.__t !== m.target.nodeValue) walk(m.target); }
+        else if (m.type === 'attributes') { if (ATTRS.includes(m.attributeName)) applyEl(m.target); }
+        else m.addedNodes.forEach(walk);
+      }
+      titleFix(); if (pending.size) schedule();
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
   window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };

@@ -994,3 +994,27 @@ select:not(.head-cur){border-radius:var(--r-sm)}
 @media (hover:none),(max-width:760px){.mq-arrow{display:none}}
 .ad-bar{grid-template-columns:minmax(90px,140px) 1fr 44px}
 .ad-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== languages ===== */
+.lang-wrap{position:relative}
+.lang-btn{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font:600 11.5px var(--display);letter-spacing:.06em;color:var(--ink);margin-right:6px;cursor:pointer}
+.lang-btn:hover{border-color:var(--berry);color:var(--berry)}
+.lang-pop{position:absolute;top:calc(100% + 8px);right:6px;z-index:60;width:200px;max-height:min(70vh,460px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 24px 50px -24px rgba(42,13,33,.45);display:grid}
+.lang-pop[hidden]{display:none}
+.lang-pop button{text-align:left;padding:10px 12px;border-radius:10px;font-size:14.5px;background:none;border:0;cursor:pointer}
+.lang-pop button:hover{background:var(--cream)}
+.lang-pop button[aria-current="true"]{background:var(--berry-soft);color:var(--berry);font-weight:600}
+.lang-suggest{position:fixed;left:16px;bottom:22px;z-index:57;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 18px 40px -18px rgba(42,13,33,.5);font-size:14px;animation:chatIn .4s var(--ease)}
+.lang-suggest .btn{height:34px;padding:0 14px}
+html.translating .page-top h1,html.translating .sec-head h2{transition:opacity .2s}
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .lang-pop button{text-align:right}
+@media (max-width:760px){
+  .lang-btn{padding:0 8px;margin-right:2px;height:32px}
+  .lang-btn span{display:none}
+  .lang-suggest{left:10px;right:10px;bottom:82px;border-radius:16px;justify-content:space-between}
+  .lang-pop{right:-40px}
+}
+html:not([lang="en"]) .primary-nav>a,html:not([lang="en"]) .has-mega>button{white-space:nowrap;letter-spacing:.04em;font-size:12px}
+html:not([lang="en"]) .primary-nav{gap:clamp(12px,1.4vw,22px)}
+@media (max-width:1240px){html:not([lang="en"]) .primary-nav>a,html:not([lang="en"]) .has-mega>button{font-size:11px;letter-spacing:.02em}}

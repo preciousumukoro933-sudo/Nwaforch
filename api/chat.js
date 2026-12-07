@@ -91,7 +91,9 @@ export default async function handler(req, res) {
 
   let data = '';
   try { data = await knowledge(); } catch {}
-  const system = `${RULES}\n\nPAGE THE VISITOR IS ON: ${String(body.page || '/').slice(0, 120)}\n\nLIVE DATA:\n${data || '(not available right now — direct people to /shop, /books and /contact)'}`;
+  const LN = { fr: 'French', es: 'Spanish', pt: 'Portuguese', de: 'German', it: 'Italian', ar: 'Arabic', 'zh-CN': 'Simplified Chinese', hi: 'Hindi', ru: 'Russian', tr: 'Turkish', sw: 'Swahili', yo: 'Yoruba', ig: 'Igbo', ha: 'Hausa' }[String(body.lang || '')];
+  const langRule = LN ? `\n\nLANGUAGE: The visitor is viewing the site in ${LN}. Reply in ${LN} (keep product names, brand names and page paths like /shop unchanged), unless they write to you in another language — then reply in their language.` : '';
+  const system = `${RULES}${langRule}\n\nPAGE THE VISITOR IS ON: ${String(body.page || '/').slice(0, 120)}\n\nLIVE DATA:\n${data || '(not available right now — direct people to /shop, /books and /contact)'}`;
 
   for (const model of MODELS) {
     try {
