@@ -17,7 +17,7 @@
   go(0); play();
 
   /* divisions: vertical list */
-  $('#divGrid').innerHTML = DIVISIONS.map((d, i) => `<a class="div-row" href="${d.href}" data-reveal data-delay="${i * 80}">
+  $('#divGrid').innerHTML = DIVISIONS.filter(d => d.href !== '/services').map((d, i) => `<a class="div-row" href="${d.href}" data-reveal data-delay="${i * 80}">
     <div class="dr-ph">${photo(d.img.replace('w=1200', 'w=700'), d.alt)}</div>
     <div class="dr-txt"><span class="dt-n">${d.n}</span><h3>${d.name}</h3><p>${d.blurb}</p></div>
     <span class="dr-go" aria-hidden="true">→</span></a>`).join('');

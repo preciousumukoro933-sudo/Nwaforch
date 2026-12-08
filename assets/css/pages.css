@@ -1117,3 +1117,32 @@ h2{line-height:1.08}
 .primary-nav>a,.primary-nav>.has-mega>button{white-space:nowrap}
 @media(max-width:1320px){.primary-nav{gap:20px!important}.primary-nav>a,.primary-nav>.has-mega>button{font-size:14px}}
 @media(max-width:1200px){.primary-nav{gap:15px!important}.head-tools .lang-btn span{display:none}}
+
+/* partner board (small services mention on home) */
+.partner-sec{padding-block:clamp(36px,5vw,64px)}
+.partner-board{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:22px 34px;padding:clamp(22px,3vw,34px) clamp(22px,3.4vw,40px);border-radius:24px;background:linear-gradient(120deg,#FFF6F8,#FFF9EE);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.partner-board:hover{transform:translateY(-3px);box-shadow:0 22px 44px -30px rgba(42,13,33,.4)}
+.pb-tag{font:600 13px var(--sans);color:var(--berry);margin-bottom:6px}
+.partner-board h3{font-size:clamp(20px,2vw,26px);margin-bottom:6px}
+.partner-board .pb-txt p:last-child{color:var(--muted);font-size:15px;max-width:52ch}
+.pb-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:260px}
+.pb-chips li{font-size:13px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.pb-go{font:600 15px var(--sans);white-space:nowrap;color:var(--plum);border-bottom:2px solid var(--berry);padding-bottom:2px}
+@media(max-width:900px){.partner-board{grid-template-columns:1fr}.pb-chips{max-width:none}}
+
+/* ===== v10: Cormorant Garamond headings (feminine luxury) ===== */
+:root{--head-font:"Cormorant Garamond","Times New Roman",serif}
+h1,h2,h3,.display,.sec-head h2{font-variation-settings:normal;font-weight:600;letter-spacing:-.005em}
+.display{font-size:clamp(52px,7.6vw,112px);line-height:.98;letter-spacing:-.01em}
+h1{font-size:clamp(42px,5.4vw,74px);line-height:1.02}
+h2{font-size:clamp(36px,4.6vw,64px);line-height:1.04}
+h3{font-size:clamp(21px,1.7vw,26px);line-height:1.15}
+.it,h1 em,h2 em,.display em{font-weight:500;letter-spacing:0}
+.card h3{font-size:19.5px;font-weight:600;line-height:1.2}
+.mega-tile b{font-size:19px}
+.site-foot h4{font-size:20px}
+.acc summary{font-size:21px}
+.mnav a{font-size:22px;font-weight:600}
+.ticker span{font:500 italic clamp(22px,2.4vw,34px) var(--head-font)}
+.partner-board h3{font-size:clamp(23px,2.3vw,30px)}
+.ch-steps b{font:italic 600 24px var(--head-font)!important}
