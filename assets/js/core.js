@@ -27,10 +27,10 @@
   /* ---------- photography (Pexels, free for commercial use) ---------- */
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
-    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.' },
-    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, bags, shoes and jewellery, chosen with care for you.' },
-    { key: 'services', n: '03', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'We build websites and design logos, flyers and brand graphics for your business.' },
-    { key: 'consultation', n: '04', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'Book a one-to-one session for advice on your website, brand or business.', hot: true }
+    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.', cta: 'Explore the books →' },
+    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, bags, shoes and jewellery, chosen with care for you.', cta: 'Shop now →' },
+    { key: 'services', n: '03', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' },
+    { key: 'consultation', n: '04', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' }
   ];
 
   /* ---------- currency ---------- */
@@ -603,6 +603,7 @@
     m.parentNode.insertBefore(wrap, m); wrap.appendChild(m);
     wrap.insertAdjacentHTML('beforeend', '<button class="mq-arrow prev" type="button" aria-label="Scroll left">‹</button><button class="mq-arrow next" type="button" aria-label="Scroll right">›</button>');
     const speed = reduced ? 0 : (innerWidth < 760 ? 0.03 : 0.045); // pixels per millisecond
+    const rev = m.dataset.dir === 'rev';
     let acc = 0, last = performance.now(), holdUntil = 0, hover = false, visible = true, dragging = false, moved = 0, sx = 0, ss = 0;
     const hold = (ms = 3000) => { holdUntil = performance.now() + ms; };
     const step = () => { const c = track.firstElementChild; return c ? c.getBoundingClientRect().width + 22 : 280; };
@@ -623,9 +624,10 @@
       const dt = Math.min(64, t - last); last = t;
       const half = track.scrollWidth / 2;
       if (half > m.clientWidth) {
-        if (speed && visible && !hover && !dragging && t > holdUntil && !document.hidden) { acc += speed * dt; m.scrollLeft = acc; }
+        if (rev && !acc) { acc = half; m.scrollLeft = acc; }
+        if (speed && visible && !hover && !dragging && t > holdUntil && !document.hidden) { acc += (rev ? -1 : 1) * speed * dt; m.scrollLeft = acc; }
         if (m.scrollLeft >= half) { m.scrollLeft -= half; acc = m.scrollLeft; ss -= half; }
-        else if (m.scrollLeft <= 0 && t < holdUntil) { m.scrollLeft += half; acc = m.scrollLeft; ss += half; }
+        else if (m.scrollLeft <= 1 && (rev || t < holdUntil)) { m.scrollLeft += half; acc = m.scrollLeft; ss += half; }
       }
       requestAnimationFrame(loop);
     });

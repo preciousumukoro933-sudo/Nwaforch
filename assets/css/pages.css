@@ -1148,9 +1148,26 @@ h3{font-size:clamp(21px,1.7vw,26px);line-height:1.15}
 .ch-steps b{font:italic 600 24px var(--head-font)!important}
 /* consultation: 4th division, highlighted */
 .mega-in{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.div-row.hot{background:linear-gradient(120deg,#2A0D21,#7a1043);color:#fff;border-radius:22px;padding:18px!important;margin-top:14px;border:0}
-.div-row.hot h3{color:#fff;font-weight:700}
-.div-row.hot p{color:rgba(255,255,255,.82)}
-.div-row.hot .dt-n{background:var(--sun);color:var(--plum)}
-.div-row.hot .dr-go{border-color:rgba(255,255,255,.4);color:#fff}
-.dr-cta{display:inline-block;margin-top:10px;font:700 14px var(--sans);color:var(--sun)}
+
+
+/* v11: four divisions, each with its own colour */
+.div-list{display:grid;gap:14px;border:0}
+.div-row,.div-row:hover{margin:0;border:1px solid transparent;border-bottom:1px solid transparent;border-radius:24px;padding:16px clamp(16px,2vw,22px)}
+.div-row{--tint:#FFF1F5;--acc:var(--berry);--chip:#FFE0EA;background:var(--tint)}
+.div-row:hover{background:var(--tint);border-color:var(--acc);transform:translateY(-2px);box-shadow:0 18px 36px -28px rgba(42,13,33,.45)}
+.dv-store{--tint:#FFF6E5;--acc:#B27300;--chip:#FFE9BF}
+.dv-services{--tint:#F4F0FF;--acc:#5B3FD1;--chip:#E5DCFF}
+.dv-consultation{--tint:#EAF8F2;--acc:#1D8A62;--chip:#CDEFE1}
+.div-row .dt-n,.div-row:nth-child(n) .dt-n{background:var(--chip);color:var(--acc)}
+.div-row .dr-go{border-color:color-mix(in srgb,var(--acc) 35%,transparent);color:var(--acc);background:#fff}
+.div-row:hover .dr-go{background:var(--acc);color:#fff}
+.div-row h3{color:var(--ink)}
+.dr-cta{display:inline-block;margin-top:8px;font:700 14px var(--sans);color:var(--acc)}
+.div-row .dr-ph{border-radius:18px;overflow:hidden}
+/* shop our products: two rows + clear button */
+.mq-row2{margin-top:6px}
+.new-arrivals .sec-head.center{text-align:center;margin-inline:auto}
+.shop-all-cta{display:flex;justify-content:center;margin-top:clamp(24px,3vw,36px)}
+.shop-all-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;background:#fff;border:2px solid var(--berry);color:var(--berry);font:700 16px var(--sans);box-shadow:0 12px 28px -14px rgba(200,23,93,.55);transition:background .25s,color .25s,transform .25s}
+.shop-all-btn:hover{background:var(--berry);color:#fff;transform:translateY(-2px)}
+@media(max-width:600px){.shop-all-btn{width:100%;justify-content:center}}

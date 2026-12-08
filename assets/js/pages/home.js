@@ -17,21 +17,23 @@
   go(0); play();
 
   /* divisions: vertical list */
-  $('#divGrid').innerHTML = DIVISIONS.filter(d => d.href !== '/services').map((d, i) => `<a class="div-row${d.hot ? ' hot' : ''}" href="${d.href}" data-reveal data-delay="${i * 80}">
+  $('#divGrid').innerHTML = DIVISIONS.map((d, i) => `<a class="div-row dv-${d.key}" href="${d.href}" data-reveal data-delay="${i * 80}">
     <div class="dr-ph">${photo(d.img.replace('w=1200', 'w=700'), d.alt)}</div>
-    <div class="dr-txt"><span class="dt-n">${String(i + 1).padStart(2, '0')}</span><h3>${d.name}</h3><p>${d.blurb}</p>${d.hot ? '<span class="dr-cta">Book a session →</span>' : ''}</div>
+    <div class="dr-txt"><span class="dt-n">${d.n}</span><h3>${d.name}</h3><p>${d.blurb}</p><span class="dr-cta">${d.cta}</span></div>
     <span class="dr-go" aria-hidden="true">→</span></a>`).join('');
 
-  $('#newTrack').innerHTML = skeletonCards(6);
+  $('#newTrack').innerHTML = skeletonCards(6); if ($('#newTrack2')) $('#newTrack2').innerHTML = skeletonCards(6);
   
 
   function render(list) {
     const books = list.filter(p => p.category.slug === 'books');
     const hair = list.filter(p => p.category.slug === 'hair');
-    const newest = [...list].filter(p => p.category.slug !== 'books' && p.release_status !== 'coming_soon').sort((a, b) => (b.is_placeholder === false) - (a.is_placeholder === false) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 14);
-    const loop = [...newest, ...newest];
-    $('#newTrack').innerHTML = loop.map((p, i) => cardHTML(p).replace('<article class="card"', `<article class="card"${i >= newest.length ? ' aria-hidden="true"' : ''}`)).join('');
-    $('#newTrack').style.setProperty('--dur', Math.max(30, newest.length * 6) + 's');
+    const newest = [...list].filter(p => p.category.slug !== 'books' && p.release_status !== 'coming_soon').sort((a, b) => (b.is_placeholder === false) - (a.is_placeholder === false) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 28);
+    const rowA = newest.filter((_, i) => i % 2 === 0), rowB = newest.filter((_, i) => i % 2 === 1);
+    const fill = (id, row) => { const el = $(id); if (!el) return; if (!row.length) { el.closest('.mq-wrap, .marquee').hidden = true; return; }
+      const reps = Math.max(1, Math.ceil(7 / row.length)), set = Array.from({ length: reps }, () => row).flat(), loop = [...set, ...set];
+      el.innerHTML = loop.map((p, i) => cardHTML(p).replace('<article class="card"', `<article class="card"${i >= row.length ? ' aria-hidden="true"' : ''}`)).join(''); };
+    fill('#newTrack', rowA); fill('#newTrack2', rowB);
     const sortedBooks = books.sort((a, b) => (a.release_status === 'coming_soon') - (b.release_status === 'coming_soon') || b.popularity - a.popularity);
     const bookCard = (p, hidden) => `<article class="book"${hidden ? ' aria-hidden="true"' : ''}>
         <a class="book-cover" href="/product?p=${esc(p.slug)}"${hidden ? ' tabindex="-1"' : ''}>${art(p)}</a>
