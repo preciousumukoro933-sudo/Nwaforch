@@ -1146,3 +1146,11 @@ h3{font-size:clamp(21px,1.7vw,26px);line-height:1.15}
 .ticker span{font:500 italic clamp(22px,2.4vw,34px) var(--head-font)}
 .partner-board h3{font-size:clamp(23px,2.3vw,30px)}
 .ch-steps b{font:italic 600 24px var(--head-font)!important}
+/* consultation: 4th division, highlighted */
+.mega-in{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.div-row.hot{background:linear-gradient(120deg,#2A0D21,#7a1043);color:#fff;border-radius:22px;padding:18px!important;margin-top:14px;border:0}
+.div-row.hot h3{color:#fff;font-weight:700}
+.div-row.hot p{color:rgba(255,255,255,.82)}
+.div-row.hot .dt-n{background:var(--sun);color:var(--plum)}
+.div-row.hot .dr-go{border-color:rgba(255,255,255,.4);color:#fff}
+.dr-cta{display:inline-block;margin-top:10px;font:700 14px var(--sans);color:var(--sun)}
