@@ -44,3 +44,7 @@ export async function sendMail({ to, subject, html, replyTo }) {
     return { ok: true };
   } catch (e) { console.error('mail failed', subject, e && e.message); return { error: e && e.message }; }
 }
+export async function verifyMail() {
+  const t = transport(); if (!t) return { ok: false, error: 'not configured' };
+  try { await t.verify(); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e).replace(/[A-Za-z0-9._%+-]+@smtp-brevo\.com/g, '[login]').slice(0, 300), code: e && e.code, responseCode: e && e.responseCode }; }
+}
