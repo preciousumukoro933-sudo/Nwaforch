@@ -23,23 +23,22 @@
 </head>
 <body data-page="index">
 <main id="main">
-<section class="hero" aria-roledescription="carousel" aria-label="Featured">
-  <div class="slides" id="slides">
-    <article class="slide is-on" data-i="0">
-      <div class="slide-bg"><img src="https://images.pexels.com/photos/10060920/pexels-photo-10060920.jpeg?auto=compress&cs=tinysrgb&w=1800" alt="An open book resting on white linen" fetchpriority="high"></div>
-      <div class="wrap slide-in"><p class="eyebrow">Our books</p><h1 class="display">Words worth<br><em>keeping.</em></h1><p class="lede">Becoming Whole and Banking with God, by Charity Nwafor.</p><div class="hero-cta"><a class="btn light" href="/books">Explore the books</a><a class="btn outline-light" href="/shop?c=books">Shop books</a></div></div>
-    </article>
-    <article class="slide" data-i="1" aria-hidden="true">
-      <div class="slide-bg" loading="lazy"><img src="https://images.pexels.com/photos/6567737/pexels-photo-6567737.jpeg?auto=compress&cs=tinysrgb&w=1800" alt="Smiling woman holding shopping bags in the city"></div>
-      <div class="wrap slide-in"><p class="eyebrow">Our store</p><h1 class="display">Shop with<br><em>intention.</em></h1><p class="lede">Wigs, braiding hair, bags, shoes and jewellery, all in one place.</p><div class="hero-cta"><a class="btn light" href="/shop">Shop now</a><a class="btn outline-light" href="/shop?c=bags">Shop bags</a></div></div>
-    </article>
+<section class="welcome" aria-label="Welcome">
+  <div class="wl-bg" aria-hidden="true">
+    <img src="https://images.pexels.com/photos/10060920/pexels-photo-10060920.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="" fetchpriority="high">
+    <img src="https://images.pexels.com/photos/6567737/pexels-photo-6567737.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="">
   </div>
-  <div class="wrap hero-ctrl"><div class="dots" role="tablist" aria-label="Choose slide"><button role="tab" aria-label="Slide 1" aria-selected="true" data-go="0"><i></i></button><button role="tab" aria-label="Slide 2" aria-selected="false" data-go="1"><i></i></button></div><span class="slide-count"><b id="slideNo">01</b> / 02</span></div>
+  <div class="wrap wl-in">
+    <p class="wl-kicker">Books · Beauty · Consultation · Design</p>
+    <h1 class="wl-title"><span class="sr-only">Welcome to Shop With Onyx</span><span class="tw" id="tw" aria-hidden="true">Welcome to Shop With Onyx</span><span class="tw-caret" aria-hidden="true"></span></h1>
+    <p class="wl-lede">Books to feed your mind, beauty to wear, and one-on-one time to help you grow.</p>
+    <div class="wl-cta"><a class="btn light" href="/shop">Shop now <span class="arrow">→</span></a><a class="btn outline-light" href="#explore">Explore</a></div>
+  </div>
 </section>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-track">
-  <span>Books</span><i>✦</i><span>Braids &amp; wigs</span><i>✦</i><span>Handbags</span><i>✦</i><span>Slides</span><i>✦</i><span>Jewellery</span><i>✦</i><span>Hair care</span><i>✦</i><span>Shoes</span><i>✦</i>
-  <span>Books</span><i>✦</i><span>Braids &amp; wigs</span><i>✦</i><span>Handbags</span><i>✦</i><span>Slides</span><i>✦</i><span>Jewellery</span><i>✦</i><span>Hair care</span><i>✦</i><span>Shoes</span><i>✦</i>
+  <span>Welcome to Shop With Onyx</span><i>✦</i><span>Books</span><i>✦</i><span>Braids &amp; wigs</span><i>✦</i><span>Handbags</span><i>✦</i><span>Slides</span><i>✦</i><span>Jewellery</span><i>✦</i><span>Hair care</span><i>✦</i><span>Shoes</span><i>✦</i>
+  <span>Welcome to Shop With Onyx</span><i>✦</i><span>Books</span><i>✦</i><span>Braids &amp; wigs</span><i>✦</i><span>Handbags</span><i>✦</i><span>Slides</span><i>✦</i><span>Jewellery</span><i>✦</i><span>Hair care</span><i>✦</i><span>Shoes</span><i>✦</i>
 </div></div>
 
 <section class="section divisions" id="explore">
@@ -49,13 +48,6 @@
   </div>
 </section>
 
-<section class="section dark books-feature">
-  <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow" data-reveal>Our books</p><h2 data-reveal>Featured <em>books</em></h2></div><a class="link" href="/books" style="color:#fff">All books <span class="arrow">→</span></a></div>
-    </div>
-  <div class="marquee book-marquee" id="bookMarquee"><div class="marquee-track" id="bookRow"></div></div>
-</section>
-
 <section class="section cream new-arrivals">
   <div class="wrap sec-head center"><p class="eyebrow" data-reveal>Our store</p><h2 data-reveal>Shop our <em>products</em></h2><p class="muted" data-reveal style="margin-top:8px">Wigs, braiding hair, bags, shoes and jewellery.</p></div>
   <div class="marquee framed" id="newMarquee"><div class="marquee-track" id="newTrack"></div></div>
@@ -63,13 +55,18 @@
   <div class="wrap shop-all-cta"><a class="shop-all-btn" href="/shop">See all products <span class="arrow">→</span></a></div>
 </section>
 
-<section class="section partner-sec">
+<section class="section dark books-feature">
   <div class="wrap">
-    <a class="partner-board" href="/services" data-reveal>
-      <div class="pb-txt"><p class="pb-tag">Also from Onyx · Creative partnership</p><h3>Need a website or a design for your brand?</h3><p>We partner with businesses on websites, logos, flyers and brand graphics. Have a look at what we do.</p></div>
-      <ul class="pb-chips" aria-label="Services"><li>Websites</li><li>Logos</li><li>Flyers</li><li>Brand identity</li></ul>
-      <span class="pb-go">See our services <span class="arrow">→</span></span>
-    </a>
+    <div class="sec-head"><div><p class="eyebrow" data-reveal>Our books</p><h2 data-reveal>Featured <em>books</em></h2></div><a class="link" href="/books" style="color:#fff">All books <span class="arrow">→</span></a></div>
+    </div>
+  <div class="marquee book-marquee" id="bookMarquee"><div class="marquee-track" id="bookRow"></div></div>
+</section>
+
+<section class="section consult-cta">
+  <div class="wrap cc-box">
+    <div class="cc-txt"><p class="eyebrow" data-reveal>Consultation</p><h2 data-reveal>Book a consultation <em>with us.</em></h2><p class="lede" data-reveal>One-on-one advice, mentoring and personal training with Onyx, for your life, business and growth. Pick a time that suits you.</p>
+      <div class="cc-acts" data-reveal><a class="btn" href="/consultation">Book a session <span class="arrow">→</span></a><a class="link" href="/contact">Ask a question first</a></div></div>
+    <div class="cc-ph" data-reveal><img src="https://images.pexels.com/photos/601170/pexels-photo-601170.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Two women talking over coffee and notes" loading="lazy"></div>
   </div>
 </section>
 

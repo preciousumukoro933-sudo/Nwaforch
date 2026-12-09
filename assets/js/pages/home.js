@@ -1,25 +1,26 @@
 (function () {
   const { $, $$, esc, art, photo, cardHTML, skeletonCards, indexProducts, sb, initReveal, on, DIVISIONS, reduced, buyBlock } = SWO;
 
-  /* hero slider */
-  const slides = $$('.slide'), dots = $$('.dots button'); let cur = 0, timer = null;
-  function go(i) {
-    cur = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.classList.toggle('is-on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); const img = s.querySelector('img'); if (k === cur && img.loading === 'lazy') img.loading = 'eager'; });
-    dots.forEach((d, k) => { d.setAttribute('aria-selected', String(k === cur)); d.classList.remove('run'); if (k === cur && !reduced) { void d.offsetWidth; d.classList.add('run'); } });
-    $('#slideNo').textContent = String(cur + 1).padStart(2, '0');
-  }
-  function play() { if (reduced) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 6500); }
-  dots.forEach(d => d.onclick = () => { go(+d.dataset.go); play(); });
-  const hero = $('.hero'); hero.addEventListener('mouseenter', () => { clearInterval(timer); dots[cur].classList.add('paused'); }); hero.addEventListener('mouseleave', () => { dots[cur].classList.remove('paused'); play(); });
-  let sx = null; hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  hero.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); play(); } sx = null; });
-  go(0); play();
+  /* welcome typewriter */
+  (function () {
+    const el = $('#tw'); if (!el) return;
+    const lines = ['Welcome to Shop With Onyx', 'Books worth keeping.', 'Beauty you’ll love.', 'Advice that helps you grow.'];
+    if (reduced) { el.textContent = lines[0]; return; }
+    let li = 0, ci = 0, del = false;
+    (function tick() {
+      const t = lines[li];
+      ci += del ? -1 : 1; el.textContent = t.slice(0, ci);
+      let wait = del ? 35 : 75;
+      if (!del && ci === t.length) { del = true; wait = li === 0 ? 3200 : 2200; }
+      else if (del && ci === 0) { del = false; li = (li + 1) % lines.length; wait = 400; }
+      setTimeout(tick, wait);
+    })();
+  })();
 
   /* divisions: vertical list */
   $('#divGrid').innerHTML = DIVISIONS.map((d, i) => `<a class="div-row dv-${d.key}" href="${d.href}" data-reveal data-delay="${i * 80}">
     <div class="dr-ph">${photo(d.img.replace('w=1200', 'w=700'), d.alt)}</div>
-    <div class="dr-txt"><span class="dt-n">${d.n}</span><h3>${d.name}</h3><p>${d.blurb}</p><span class="dr-cta">${d.cta}</span></div>
+    <div class="dr-txt"><span class="dt-n">${String(i + 1).padStart(2, '0')}</span><h3>${d.name}</h3><p>${d.blurb}</p><span class="dr-cta">${d.cta}</span></div>
     <span class="dr-go" aria-hidden="true">→</span></a>`).join('');
 
   $('#newTrack').innerHTML = skeletonCards(6); if ($('#newTrack2')) $('#newTrack2').innerHTML = skeletonCards(6);

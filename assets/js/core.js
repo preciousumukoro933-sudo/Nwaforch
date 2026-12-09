@@ -29,8 +29,9 @@
   const DIVISIONS = [
     { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.', cta: 'Explore the books →' },
     { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, bags, shoes and jewellery, chosen with care for you.', cta: 'Shop now →' },
-    { key: 'services', n: '03', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' },
-    { key: 'consultation', n: '04', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' }
+    { key: 'consultation', n: '03', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' },
+    { key: 'services', n: '04', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' }
+
   ];
 
   /* ---------- currency ---------- */
@@ -235,8 +236,13 @@
     const was = session && session.user && session.user.id; session = s;
     if (s && s.user && s.user.id !== was) await wish.syncOnLogin();
     if (!s) wish.ids = new Set(store.get('swo_wish', []));
-    emit('auth', s); paintCounts();
+    emit('auth', s); paintCounts(); checkAdmin(s);
   });
+  async function checkAdmin(s) {
+    const show = v => { $$('#mnAdmin, .admin-only').forEach(el => (el.hidden = !v)); };
+    if (!s || !s.user) return show(false);
+    try { const { data } = await sb.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle(); show(!!(data && data.is_admin)); } catch { show(false); }
+  }
 
   /* ---------- wishlist (device for guests, account for signed-in) ---------- */
   const wish = {
@@ -271,7 +277,7 @@
   }
   function headerHTML() {
     return `<div class="wrap head-in">
-      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></a>
+      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></a>
       <nav class="primary-nav" aria-label="Main">
         <a href="/"${cur(path === '/')}>Home</a>
         <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">What we do ${ICON.chev}</button>
@@ -307,11 +313,14 @@
     <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
     <div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
-      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
+      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
-        <a href="/shop">Shop <span class="arrow">→</span></a><div class="sub"><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div>
-        <a href="/books">Books <span class="arrow">→</span></a><a href="/services">Services <span class="arrow">→</span></a><div class="sub"><a href="/start-project">Start a project</a><a href="/consultation">Book a consultation</a></div>
-        <a href="/about">About us <span class="arrow">→</span></a><a href="/contact">Contact us <span class="arrow">→</span></a><a href="/track">Track order <span class="arrow">→</span></a>
+        <details class="mgrp"><summary>Shop</summary><div class="sub"><a href="/shop">All products</a><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div></details>
+        <a href="/books">Books <span class="arrow">→</span></a>
+        <a href="/consultation">Consultation <span class="arrow">→</span></a>
+        <details class="mgrp"><summary>Services</summary><div class="sub"><a href="/services">Website & graphic design</a><a href="/start-project">Start a project</a></div></details>
+        <details class="mgrp"><summary>Help</summary><div class="sub"><a href="/track">Track my order</a><a href="/contact">Contact us</a><a href="/about">About us</a></div></details>
+        <a href="/admin" class="mn-admin" id="mnAdmin" hidden>Admin dashboard <span class="arrow">→</span></a>
         <div style="margin-top:20px" translate="no"><label class="lbl" for="langSel2">Language</label><select class="select" id="langSel2" style="margin-top:8px">${LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('')}</select></div>
         <div style="margin-top:20px"><label class="lbl" for="curSel2">Currency</label><select class="select cur-sel" id="curSel2" style="margin-top:8px" translate="no"><option value="NGN">₦ Naira (NGN)</option><option value="GBP">£ Pound (GBP)</option></select></div>
         <button class="install-btn" id="installBtn" hidden><img src="/assets/img/brand/icon-192.png" alt="" width="40" height="40"><span><b>Get the app</b><small>Add Shop With Onyx to your phone</small></span></button></nav>
@@ -338,7 +347,7 @@
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><em>Shop with</em><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
       <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
       <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
@@ -441,7 +450,7 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA(); initChat(); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee); initI18n();
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); auth.ready().then(checkAdmin).catch(() => {}); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee); initI18n();
   }
 
   /* ---------- installable web app ---------- */
