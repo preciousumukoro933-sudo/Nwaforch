@@ -2,7 +2,7 @@
   const { $, esc, sb, settings, auth } = SWO;
   settings().then(s => {
     const c = s.contact || {}; const wa = c.whatsapp ? String(c.whatsapp).replace(/\D/g, '') : '';
-    const rows = [c.email && `<a href="mailto:${esc(c.email)}"><b>Email</b><span>${esc(c.email)}</span></a>`, wa && `<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${esc(c.whatsapp)}</span></a>`, c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener"><b>Instagram</b><span>Follow us</span></a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener"><b>Facebook</b><span>Follow us</span></a>`].filter(Boolean);
+    const rows = [c.email && `<a href="mailto:${esc(c.email)}"><b>Email</b><span>${esc(c.email)}</span></a>`, wa && `<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${esc(c.whatsapp)}</span></a>`, c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener"><b>Instagram</b><span>Follow us</span></a>`, c.tiktok && `<a href="${esc(c.tiktok)}" target="_blank" rel="noopener"><b>TikTok</b><span>Follow us</span></a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener"><b>Facebook</b><span>Follow us</span></a>`].filter(Boolean);
     $('#ways').innerHTML = rows.join('') || '<div><b>Message us</b><span>Use the form and we’ll reply by email.</span></div>';
   });
   const about = new URLSearchParams(location.search).get('about');
