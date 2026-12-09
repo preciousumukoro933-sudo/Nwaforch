@@ -48,3 +48,8 @@ export async function verifyMail() {
   const t = transport(); if (!t) return { ok: false, error: 'not configured' };
   try { await t.verify(); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e).replace(/[A-Za-z0-9._%+-]+@smtp-brevo\.com/g, '[login]').slice(0, 300), code: e && e.code, responseCode: e && e.responseCode }; }
 }
+export async function testSend(to) {
+  const t = transport(); if (!t) return { ok: false, error: 'not configured' };
+  try { const i = await t.sendMail({ from: { name: 'Shop With Onyx', address: FROM }, to, subject: 'Shop With Onyx email test', html: layout('Email test', '<p>If you can read this, order emails are working.</p>') }); return { ok: true, accepted: (i.accepted || []).length, rejected: (i.rejected || []).length, response: String(i.response || '').slice(0, 200), from_is_gmail: /@gmail\.com$/i.test(FROM) }; }
+  catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 300), responseCode: e && e.responseCode }; }
+}
