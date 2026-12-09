@@ -69,7 +69,7 @@
   <section class="step" id="stepVerify" hidden>
     <h1>Verify your email</h1>
     <p class="muted" id="verifyTo"></p>
-    <form id="verifyForm" novalidate><div class="otp-boxes"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+    <form id="verifyForm" novalidate><div class="otp-boxes"><input class="otp-one" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="Enter code" aria-label="Code from your email"></div>
       <p class="form-msg" id="vMsg" role="alert"></p>
       <button class="btn block" type="submit">Verify email</button>
     </form>
@@ -79,7 +79,7 @@
   <section class="step" id="stepForgot" hidden>
     <button type="button" class="back-link" data-go="in">← Back to sign in</button>
     <h1>Reset your password</h1>
-    <p class="muted">Enter your email and we’ll send you a 6-digit code to reset your password.</p>
+    <p class="muted">Enter your email and we’ll send you a code to reset your password.</p>
     <form id="fgForm" novalidate>
       <div class="field"><label for="fgEmail">Email address</label><input class="input" id="fgEmail" type="email" autocomplete="email"></div>
       <p class="form-msg" id="fgMsg" role="alert"></p>
@@ -92,7 +92,7 @@
     <h1>Set a new password</h1>
     <p class="muted" id="resetTo"></p>
     <form id="rsForm" novalidate>
-      <div id="rsCode"><div class="otp-boxes"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div></div>
+      <div id="rsCode"><div class="otp-boxes"><input class="otp-one" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="Enter code" aria-label="Code from your email"></div></div>
       <div class="field"><label for="rsPw">New password</label><div class="pw-wrap"><input class="input" id="rsPw" type="password" autocomplete="new-password" minlength="8"><button type="button" class="pw-eye" aria-label="Show password">Show</button></div><small class="muted">At least 8 characters.</small></div>
       <p class="form-msg" id="rsMsg" role="alert"></p>
       <button class="btn block" type="submit">Save password and sign in</button>

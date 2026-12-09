@@ -53,15 +53,10 @@
 
   /* code boxes */
   function codeBoxes(wrap, onFull) {
-    const boxes = $$('input', wrap);
-    const fill = (d, from) => { d.slice(0, 6 - from).split('').forEach((c, k) => (boxes[from + k].value = c)); boxes[Math.min(5, from + d.length)].focus(); if (val().length === 6) onFull(); };
-    const val = () => boxes.map(b => b.value).join('');
-    boxes.forEach((b, i) => {
-      b.addEventListener('input', () => { const v = b.value.replace(/\D/g, ''); if (v.length > 1) return fill(v, i); b.value = v; if (v && i < 5) boxes[i + 1].focus(); if (val().length === 6) onFull(); });
-      b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); } });
-      b.addEventListener('paste', e => { e.preventDefault(); fill((e.clipboardData.getData('text') || '').replace(/\D/g, ''), 0); });
-    });
-    return { val, clear: () => { boxes.forEach(b => (b.value = '')); boxes[0].focus(); } };
+    const inp = $('input', wrap);
+    const val = () => inp.value.replace(/\D/g, '');
+    inp.addEventListener('input', () => { const v = val().slice(0, 10); if (inp.value !== v) inp.value = v; if (v.length >= 8) onFull(); });
+    return { val, clear: () => { inp.value = ''; inp.focus(); } };
   }
   function cooldown(btn) {
     let w = 60; const t = btn.parentElement.querySelector('.timer'); btn.disabled = true;
@@ -94,14 +89,14 @@
     if (error) { flowActive = false; return say(m, /already|registered/i.test(error.message) ? 'An account with this email already exists. Please sign in.' : rateMsg(error.message)); }
     if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { flowActive = false; return say(m, 'An account with this email already exists. Please sign in.'); }
     if (data.session) { toast('Welcome to Shop With Onyx!'); return location.replace(next); }
-    email = em; openVerify('We sent a 6-digit code to');
+    email = em; openVerify('We sent a code to');
   };
   function openVerify(lead) { $('#verifyTo').innerHTML = `${lead} <strong>${esc(email)}</strong>. Enter it below to verify your email.`; show('stepVerify'); vBoxes.clear(); cooldown($('#resendV')); }
   const vBoxes = codeBoxes($('#stepVerify .otp-boxes'), () => $('#verifyForm').requestSubmit());
   let vBusy = false;
   $('#verifyForm').onsubmit = async e => {
     e.preventDefault(); if (vBusy) return; const m = $('#vMsg'); const token = vBoxes.val();
-    if (token.length < 6) return say(m, 'Please enter all 6 digits.');
+    if (token.length < 6) return say(m, 'Please enter the full code from your email.');
     vBusy = true; flowActive = true; busy(e.target, true);
     const { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
     busy(e.target, false); vBusy = false;
@@ -117,13 +112,13 @@
     busy(e.target, true); const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: here('mode=forgot') }); busy(e.target, false);
     if (error) return say(m, rateMsg(error.message));
     email = em; $('#rsCode').hidden = false; $('#rsResendLine').hidden = false;
-    $('#resetTo').innerHTML = `If an account exists for <strong>${esc(em)}</strong>, we’ve sent a 6-digit code. Enter it with your new password.`;
+    $('#resetTo').innerHTML = `If an account exists for <strong>${esc(em)}</strong>, we’ve sent a code. Enter it with your new password.`;
     show('stepReset'); rBoxes.clear(); cooldown($('#resendR'));
   };
   const rBoxes = codeBoxes($('#rsCode .otp-boxes'), () => $('#rsPw').focus());
   $('#rsForm').onsubmit = async e => {
     e.preventDefault(); const m = $('#rsMsg'); const pw = $('#rsPw').value;
-    if (!recovering && rBoxes.val().length < 6) return say(m, 'Please enter the 6-digit code from your email.');
+    if (!recovering && rBoxes.val().length < 6) return say(m, 'Please enter the full code from your email.');
     if (pw.length < 8) return say(m, 'Password must be at least 8 characters.');
     flowActive = true; busy(e.target, true);
     if (!recovering) {
