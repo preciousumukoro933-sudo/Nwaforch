@@ -706,15 +706,24 @@
     function titleFix() { const t = document.title; if (t === docTitle.t) return; docTitle.o = t; const k = t.trim(); if (cache[k]) { docTitle.t = cache[k]; document.title = cache[k]; } else want(k); }
     function flush() {
       timer = null; if (!pending.size) return;
-      const batch = [...pending].slice(0, 60); batch.forEach(k => pending.delete(k)); inflight++;
+      const batch = [...pending].slice(0, 40); batch.forEach(k => pending.delete(k)); inflight++;
       document.documentElement.classList.add('translating');
       fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, texts: batch }) })
         .then(r => r.ok ? r.json() : null).then(j => {
           if (j && j.t) { Object.assign(cache, j.t); saveCache(); walk(document.body); titleFix(); }
-        }).catch(() => {}).finally(() => { inflight--; if (!inflight) document.documentElement.classList.remove('translating'); if (pending.size) schedule(300); });
+        }).catch(() => {}).finally(() => { inflight--; if (!inflight && !pending.size) document.documentElement.classList.remove('translating'); if (pending.size) schedule(60); });
+      if (pending.size && inflight < 3) schedule(0);
     }
     const schedule = (ms = 120) => { if (!timer) timer = setTimeout(flush, ms); };
-    walk(document.body); titleFix(); schedule(10);
+    let started = false;
+    const start = () => { if (started) return; started = true; walk(document.body); titleFix(); schedule(10); };
+    if (Object.keys(cache).length > 300) start(); // this browser already has most of the language: show it right away
+    else document.documentElement.classList.add('translating');
+    // load every saved translation for this language in one quick request
+    Promise.race([
+      sb.from('translations').select('src,out').eq('lang', lang).limit(5000).then(({ data }) => { if (data && data.length) { data.forEach(r => { if (r.src && r.out) cache[r.src.trim()] = r.out; }); saveCache(); } }),
+      new Promise(r => setTimeout(r, 2500))
+    ]).catch(() => {}).finally(() => { if (started) { walk(document.body); titleFix(); } else start(); if (!inflight && !pending.size) document.documentElement.classList.remove('translating'); });
     new MutationObserver(ms => {
       for (const m of ms) {
         if (m.type === 'characterData') { if (m.target.__t !== m.target.nodeValue) walk(m.target); }

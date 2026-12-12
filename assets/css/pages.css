@@ -1230,3 +1230,6 @@ h3{font-weight:700}
 .brand .brand-txt b,.brand.light .brand-txt b{font:700 31px/.9 "Cormorant Garamond",Georgia,serif!important;letter-spacing:-.005em!important;text-transform:none!important}
 @media(max-width:600px){.brand .brand-txt b{font-size:27px!important}}
 .brand .brand-txt small{letter-spacing:.06em!important}
+/* chat button: "Ask us" on every screen */
+.chat-fab span{text-transform:none;letter-spacing:0;font:700 14px var(--sans)}
+@media(max-width:760px){.chat-fab{padding:8px 16px 8px 8px;gap:8px}.chat-fab span{display:inline}.chat-fab::after{left:30px;right:auto;top:5px}.chat-fab img{width:26px;height:26px}}
