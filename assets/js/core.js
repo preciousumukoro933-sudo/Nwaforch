@@ -625,13 +625,21 @@
     let acc = 0, last = performance.now(), holdUntil = 0, hover = false, visible = true, dragging = false, moved = 0, sx = 0, ss = 0;
     const hold = (ms = 3000) => { holdUntil = performance.now() + ms; };
     const step = () => { const c = track.firstElementChild; return c ? c.getBoundingClientRect().width + 22 : 280; };
-    ['touchstart', 'wheel', 'focusin', 'keydown'].forEach(ev => m.addEventListener(ev, () => hold(3500), { passive: true }));
+    ['wheel', 'focusin', 'keydown'].forEach(ev => m.addEventListener(ev, () => hold(3500), { passive: true }));
     m.addEventListener('scroll', () => { if (Math.abs(m.scrollLeft - acc) > 3) { acc = m.scrollLeft; hold(2500); } }, { passive: true });
     wrap.addEventListener('mouseenter', () => { hover = true; });
     wrap.addEventListener('mouseleave', () => { hover = false; dragging = false; m.classList.remove('dragging'); });
     // mouse drag (touch uses the browser's own swipe)
-    m.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; dragging = true; moved = 0; sx = e.clientX; ss = m.scrollLeft; m.classList.add('dragging'); });
-    addEventListener('pointermove', e => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); m.scrollLeft = ss - d; acc = m.scrollLeft; hold(2000); });
+    m.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; dragging = true; moved = 0; sx = e.clientX; ss = m.scrollLeft; });
+    addEventListener('pointermove', e => { if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d)); if (moved > 6) { m.classList.add('dragging'); m.scrollLeft = ss - d; acc = m.scrollLeft; hold(2000); } });
+    // phones: a short, still tap on a product always opens it, even while the strip is moving
+    let tx = 0, ty = 0, tt = 0, tlink = null;
+    m.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); tlink = e.target.closest('a[href]'); hold(3500); }, { passive: true });
+    m.addEventListener('touchend', e => {
+      const t = e.changedTouches[0]; if (!tlink || Date.now() - tt > 600 || Math.abs(t.clientX - tx) > 10 || Math.abs(t.clientY - ty) > 10) return;
+      if (e.target.closest('button')) return;
+      const href = tlink.getAttribute('href'); e.preventDefault(); location.href = href;
+    });
     addEventListener('pointerup', () => { if (dragging) { dragging = false; m.classList.remove('dragging'); } });
     m.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
     m.addEventListener('dragstart', e => e.preventDefault());
