@@ -1233,3 +1233,4 @@ h3{font-weight:700}
 /* chat button: "Ask us" on every screen */
 .chat-fab span{text-transform:none;letter-spacing:0;font:700 14px var(--sans)}
 @media(max-width:760px){.chat-fab{padding:8px 16px 8px 8px;gap:8px}.chat-fab span{display:inline}.chat-fab::after{left:30px;right:auto;top:5px}.chat-fab img{width:26px;height:26px}}
+.usd{font:500 .78em var(--sans);color:var(--muted);opacity:.75;margin-left:4px;white-space:nowrap}

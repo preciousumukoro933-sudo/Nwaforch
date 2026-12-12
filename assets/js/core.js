@@ -106,12 +106,20 @@
   }
   const photo = (src, alt, cls = '') => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`;
 
+  /* ---------- quiet US dollar equivalent (live rate, refreshed daily) ---------- */
+  let USD_PER_NGN = 0.000723;
+  try { const c = JSON.parse(localStorage.getItem('swo_usd') || 'null'); if (c && c.r > 0) USD_PER_NGN = c.r; if (!c || Date.now() - c.t > 12 * 3600e3) throw 0; }
+  catch { fetch('https://open.er-api.com/v6/latest/NGN').then(r => r.json()).then(j => { const r = j && j.rates && j.rates.USD; if (r > 0) { USD_PER_NGN = r; try { localStorage.setItem('swo_usd', JSON.stringify({ r, t: Date.now() })); } catch {} } }).catch(() => {}); }
+  function usdNote(ngn) {
+    const d = Number(ngn) * USD_PER_NGN; if (!(d > 0)) return '';
+    return ` <span class="usd" translate="no" title="Approximate US dollar price">≈ $${d >= 10 ? Math.round(d).toLocaleString('en-US') : d.toFixed(2)}</span>`;
+  }
   function priceHTML(p, vid) {
     if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon</span>' : '<span class="muted">Available on Amazon</span>';
     const v = priceOf(p, currency, vid);
     if (v === null) return '<span class="muted">Price on request</span>';
     const varies = hasVariants(p) && !vid && new Set(p.variants.map(x => priceOf(p, currency, x.id))).size > 1;
-    return `<span>${varies ? 'From ' : ''}${money(v)}</span>`;
+    return `<span>${varies ? 'From ' : ''}${money(v)}</span>${currency === 'NGN' ? usdNote(v) : ''}`;
   }
 
   /* ---------- icons ---------- */
