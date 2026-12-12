@@ -72,7 +72,13 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const u = new URL(req.url, 'http://x'); const lang = u.searchParams.get('warm');
     if (!LANGS[lang]) return send(res, 400, { error: 'Unsupported language' });
-    return warm(req, res, lang, Math.max(0, parseInt(u.searchParams.get('from') || '0', 10) || 0));
+    let from = Math.max(0, parseInt(u.searchParams.get('from') || '0', 10) || 0); const t0 = Date.now(); let last = null, made = 0;
+    const fake = { statusCode: 200, setHeader() {}, end(b) { last = JSON.parse(b); } };
+    while (Date.now() - t0 < 40000) {
+      await warm(req, fake, lang, from); if (!last) break; made += last.translated_now;
+      if (last.failed || last.done_to >= last.total) break; from = last.done_to;
+    }
+    return send(res, 200, { ...(last || {}), translated_this_call: made });
   }
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
