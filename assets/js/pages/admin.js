@@ -213,6 +213,9 @@
             <label class="tiny" for="oMsg">Message to the customer (optional)</label><textarea class="textarea" id="oMsg" rows="3" style="margin-top:6px" placeholder="e.g. Your order will be delivered by Friday."></textarea>
             <label class="check-inline" style="margin:10px 0"><input type="checkbox" id="oPay"> Include payment instructions (from Site settings)</label>
             <label class="check-inline" style="margin:0 0 12px"><input type="checkbox" id="oMail" checked> Email the customer about this update</label>
+            <div class="fu-box"><b>Automatic follow-ups</b><p class="tiny">${o.status !== 'new' ? 'Off: this order is no longer “New”.' : o.customer_replied_at ? 'Stopped: customer replied.' : o.followups_off ? 'Turned off for this order.' : o.followup_count >= 2 ? 'Both follow-ups have been sent.' : o.followup_count === 1 ? 'First follow-up sent. A last reminder goes out 3 days later if nothing changes.' : 'If this order stays “New”, a friendly follow-up email goes out after 2 days, and a last reminder after 5 days.'}</p>
+              ${o.status === 'new' && !o.customer_replied_at ? `<label class="check-inline"><input type="checkbox" id="oReplied"> Customer replied (stop follow-ups)</label>` : ''}
+              ${o.status === 'new' && !o.customer_replied_at && !o.followups_off ? `<label class="check-inline"><input type="checkbox" id="oFuOff"> Don’t send follow-ups for this order</label>` : ''}</div>
             <button class="btn sm" id="osSave">Save update</button></div>
         </div>
         <div class="form-grid" style="align-items:start">
@@ -225,7 +228,8 @@
       $('#osSave').onclick = async () => {
         const btn = $('#osSave'); btn.classList.add('is-busy');
         const status = $('#os').value, sub = $('#oSub').value === '' ? null : Number($('#oSub').value), ship = Number($('#oShip').value) || 0, msg = $('#oMsg').value.trim();
-        const { error } = await sb.from('orders').update({ status, subtotal: sub, shipping_total: ship, total: (sub || 0) + ship, updated_at: new Date().toISOString() }).eq('id', id);
+        const fu = {}; if ($('#oReplied') && $('#oReplied').checked) fu.customer_replied_at = new Date().toISOString(); if ($('#oFuOff') && $('#oFuOff').checked) fu.followups_off = true;
+        const { error } = await sb.from('orders').update({ status, subtotal: sub, shipping_total: ship, total: (sub || 0) + ship, updated_at: new Date().toISOString(), ...fu }).eq('id', id);
         if (error) { btn.classList.remove('is-busy'); return errOut(error); }
         await sb.from('order_events').insert({ order_id: id, status, note: msg || null }).then(() => {}, () => {});
         let note = 'Order updated.';
@@ -369,10 +373,13 @@
         <div class="field"><label for="s_fb">Facebook link</label><input class="input" id="s_fb" type="url" value="${esc(c.facebook || '')}"></div>
         <div class="field"><label for="s_tt">TikTok link</label><input class="input" id="s_tt" type="url" value="${esc(c.tiktok || '')}"></div>
         <div class="field full"><label for="s_pay">Payment instructions (added to order confirmation emails)</label><textarea class="textarea" id="s_pay" rows="4" placeholder="e.g. Bank: … · Account name: … · Account number: … · Please send proof of payment to …">${esc(typeof ps.payment_instructions === 'string' ? ps.payment_instructions : '')}</textarea><small class="muted">Customers only see this inside their own order emails.</small></div>
+        <div class="field full"><label for="s_fu1">Follow-up email after 2 days (if the order is still “New”)</label><textarea class="textarea" id="s_fu1" rows="3">${esc((s.followup_messages || {}).first || '')}</textarea></div>
+        <div class="field full"><label for="s_fu2">Last reminder after 5 days</label><textarea class="textarea" id="s_fu2" rows="3">${esc((s.followup_messages || {}).last || '')}</textarea><small class="muted">Write {order} where the order number should go, and {name} for the customer’s first name. Emails start with “Hi [name],”.</small></div>
         <div class="full"><button class="btn" type="submit">Save settings</button></div></form>
         <div class="admin-card"><h3>Categories</h3>${cats.map(k => `<form class="form-grid" data-cat="${k.id}" style="margin-top:14px"><div class="field"><label>Name</label><input class="input" data-k="name" value="${esc(k.name)}"></div><div class="field"><label>Short description</label><input class="input" data-k="blurb" value="${esc(k.blurb || '')}"></div><div><button class="btn sm ghost" type="submit">Save</button></div></form>`).join('')}</div>`;
       $('#sf').onsubmit = async e => { e.preventDefault();
         const rows = [{ key: 'announcement', value: $('#s_ann').value.trim() }, { key: 'contact', value: { email: $('#s_email').value.trim(), whatsapp: $('#s_wa').value.trim(), instagram: $('#s_ig').value.trim(), facebook: $('#s_fb').value.trim(), tiktok: $('#s_tt').value.trim() } }];
+        if ($('#s_fu1').value.trim() && $('#s_fu2').value.trim()) rows.push({ key: 'followup_messages', value: { first: $('#s_fu1').value.trim(), last: $('#s_fu2').value.trim() } });
         const { error } = await sb.from('settings').upsert(rows); if (error) return errOut(error);
         const { error: e2 } = await sb.from('private_settings').upsert({ key: 'payment_instructions', value: $('#s_pay').value.trim(), updated_at: new Date().toISOString() }); e2 ? errOut(e2) : toast('Settings saved.'); };
       $$('[data-cat]').forEach(f => f.onsubmit = async e => { e.preventDefault(); const { error } = await sb.from('categories').update({ name: f.querySelector('[data-k=name]').value.trim(), blurb: f.querySelector('[data-k=blurb]').value.trim() }).eq('id', f.dataset.cat); if (error) return errOut(error); invalidate(); toast('Category saved.'); });

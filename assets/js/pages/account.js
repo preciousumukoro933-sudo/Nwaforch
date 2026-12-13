@@ -1,6 +1,6 @@
 (function () {
   const { $, $$, esc, sb, money, auth, toast, indexProducts, cardHTML, wish, on, initReveal } = SWO;
-  const TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['orders', 'Orders'], ['saved', 'Saved items'], ['addresses', 'Addresses'], ['bookings', 'Bookings'], ['settings', 'Settings']];
+  const TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['orders', 'Orders'], ['notifications', 'Notifications'], ['saved', 'Saved items'], ['addresses', 'Addresses'], ['bookings', 'Bookings'], ['settings', 'Settings']];
   const STATUS = { new: 'Order received', confirmed: 'Confirmed', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Payment confirmed', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
   const pill = s => `<span class="pill ${esc(s)}">${esc(STATUS[s] || s)}</span>`;
   const date = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -25,10 +25,18 @@
     : '<div class="empty"><h3>No orders yet</h3><p class="muted">When you place an order it will appear here with live tracking.</p><a class="btn sm" href="/shop">Start shopping</a></div>';
 
   const VIEWS = {
+    async notifications() {
+      const { data } = await sb.from('notifications').select('id,title,body,link,read_at,created_at').order('created_at', { ascending: false }).limit(50);
+      const list = data || [];
+      panel.innerHTML = `<h2>Your <em>notifications</em></h2>${list.length ? `<div class="nt-list">${list.map(n => `<a class="nt${n.read_at ? '' : ' unread'}" href="${esc(n.link || '#orders')}"><b>${esc(n.title)}</b>${n.body ? `<span>${esc(n.body)}</span>` : ''}<small>${new Date(n.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</small></a>`).join('')}</div>` : '<div class="empty"><h3>No notifications yet</h3><p class="muted">Updates about your orders will show here.</p></div>'}`;
+      const unread = list.filter(n => !n.read_at).map(n => n.id);
+      if (unread.length) sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', unread).then(() => {}, () => {});
+    },
     async overview() {
       const [o, a] = await Promise.all([sb.from('orders').select('id,order_number,created_at,status,total,currency').order('created_at', { ascending: false }), sb.from('addresses').select('id', { count: 'exact', head: true })]);
       const orders = o.data || [];
-      panel.innerHTML = `<h2>Account <em>overview</em></h2>
+      const { count: unreadN } = await sb.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+      panel.innerHTML = `<h2>Account <em>overview</em></h2>${unreadN ? `<a class="nt-banner" href="#notifications">🔔 You have ${unreadN} new notification${unreadN === 1 ? '' : 's'} <span class="arrow">→</span></a>` : ''}
         <div class="stat-row"><div class="stat"><b>${orders.length}</b><span>Orders</span></div><div class="stat"><b>${wish.ids.size}</b><span>Saved items</span></div><div class="stat"><b>${a.count || 0}</b><span>Saved addresses</span></div></div>
         <div class="sec-head" style="margin-bottom:18px"><h3>Recent orders</h3><a class="link" href="#orders">All orders</a></div>${orderRows(orders.slice(0, 3))}`;
     },

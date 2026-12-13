@@ -1234,3 +1234,11 @@ h3{font-weight:700}
 .chat-fab span{text-transform:none;letter-spacing:0;font:700 14px var(--sans)}
 @media(max-width:760px){.chat-fab{padding:8px 16px 8px 8px;gap:8px}.chat-fab span{display:inline}.chat-fab::after{left:30px;right:auto;top:5px}.chat-fab img{width:26px;height:26px}}
 .usd{font:500 .78em var(--sans);color:var(--muted);opacity:.75;margin-left:4px;white-space:nowrap}
+/* account notifications */
+.nt-list{display:grid;gap:10px;margin-top:18px}
+.nt{display:grid;gap:4px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none}
+.nt.unread{border-color:var(--berry);background:#FFF6F8}
+.nt b{font-size:15px}.nt span{font-size:14px;color:var(--muted)}.nt small{font-size:12px;color:var(--muted)}
+.nt-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;padding:14px 16px;border-radius:16px;background:#FFF6F8;border:1px solid var(--berry);color:var(--plum);font-weight:700;text-decoration:none}
+.fu-box{background:#F7F4F6;border-radius:12px;padding:12px 14px;margin:0 0 12px;display:grid;gap:6px}
+.fu-box p{margin:0}
