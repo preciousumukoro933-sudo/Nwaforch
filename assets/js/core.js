@@ -35,8 +35,10 @@
   ];
 
   /* ---------- currency ---------- */
-  function guessCurrency() { try { return /^Africa\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'NGN' : 'GBP'; } catch { return 'GBP'; } }
-  let currency = store.get('swo_currency', null) || guessCurrency();
+  // Store products are priced in naira, so naira (with a small ≈ $ hint) is the default for everyone.
+  // Visitors can still switch to £ in the menu. (One-time reset of the old "£ outside Africa" guess.)
+  if (!store.get('swo_cur_v2', null)) { store.set('swo_cur_v2', 1); if (store.get('swo_currency', null) === 'GBP') store.set('swo_currency', 'NGN'); }
+  let currency = store.get('swo_currency', null) || 'NGN';
   function setCurrency(c) { currency = c === 'NGN' ? 'NGN' : 'GBP'; store.set('swo_currency', currency); $$('.cur-sel').forEach(s => s.value = currency); emit('currency', currency); }
   function money(n, cur = currency) {
     if (n === null || n === undefined || n === '') return '';
