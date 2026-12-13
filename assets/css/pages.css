@@ -1242,3 +1242,8 @@ h3{font-weight:700}
 .nt-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;padding:14px 16px;border-radius:16px;background:#FFF6F8;border:1px solid var(--berry);color:var(--plum);font-weight:700;text-decoration:none}
 .fu-box{background:#F7F4F6;border-radius:12px;padding:12px 14px;margin:0 0 12px;display:grid;gap:6px}
 .fu-box p{margin:0}
+/* v13: new logo */
+.brand .brand-word{height:42px;width:auto;display:block}
+.brand .brand-mark{width:42px;height:42px;border-radius:11px}
+@media(max-width:600px){.brand .brand-word{height:36px}.brand .brand-mark{width:36px;height:36px}}
+.foot-brand .brand-word{height:46px}

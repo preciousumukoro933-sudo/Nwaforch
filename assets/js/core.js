@@ -286,7 +286,7 @@
   }
   function headerHTML() {
     return `<div class="wrap head-in">
-      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></a>
+      <a class="brand" href="/" aria-label="${CFG.brand} home"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><img class="brand-word" src="/assets/img/brand/wordmark.svg" alt="Shop With Onyx" width="150" height="54"></a>
       <nav class="primary-nav" aria-label="Main">
         <a href="/"${cur(path === '/')}>Home</a>
         <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">What we do ${ICON.chev}</button>
@@ -322,7 +322,7 @@
     <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
     <div class="drawer-backdrop" id="backdrop"></div>
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
-      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
+      <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><img class="brand-word" src="/assets/img/brand/wordmark.svg" alt="Shop With Onyx" width="150" height="54"></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
         <details class="mgrp"><summary>Shop</summary><div class="sub"><a href="/shop">All products</a><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div></details>
         <a href="/books">Books <span class="arrow">→</span></a>
@@ -356,7 +356,7 @@
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.tiktok && `<a href="${esc(c.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICON.tt}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
-      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><span class="brand-txt" translate="no"><small>Shop with</small><b>Onyx</b></span></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
+      <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.svg" alt="" width="40" height="40"><img class="brand-word" src="/assets/img/brand/wordmark-dark.svg" alt="Shop With Onyx" width="150" height="54"></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
       <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
       <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
