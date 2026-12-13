@@ -4,13 +4,13 @@
 //   SMTP_PASS    Brevo SMTP key
 //   MAIL_FROM    the verified Brevo sender email (default preciousumukoro933@gmail.com)
 //   ORDER_EMAILS   who gets new-order alerts, comma separated (default preciousumukoro933@gmail.com)
-//   PROJECT_EMAILS who gets project requests, comma separated (default preciousumukoro933@gmail.com, chachaonyx@gmail.com)
+//   PROJECT_EMAILS optional: who gets project requests and bookings (default: same people as ORDER_EMAILS)
 import nodemailer from 'nodemailer';
 import { env } from './_lib.js';
 
 const FROM = env('MAIL_FROM') || 'preciousumukoro933@gmail.com';
 export const ORDER_TO = (env('ORDER_EMAILS') || 'preciousumukoro933@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
-export const PROJECT_TO = (env('PROJECT_EMAILS') || 'preciousumukoro933@gmail.com,chachaonyx@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
+export const PROJECT_TO = env('PROJECT_EMAILS') ? env('PROJECT_EMAILS').split(',').map(s => s.trim()).filter(Boolean) : ORDER_TO;
 
 let tx = null;
 function transport() {
