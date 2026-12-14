@@ -60,7 +60,7 @@
 
   /* ---------- catalogue ---------- */
   let productsPromise = null;
-  const SELECT = 'id,slug,name,subtitle,short_description,description,details,sale_type,amazon_url,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,popularity,created_at,option_name,release_status,category:categories(slug,name),images:product_images(url,alt,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)';
+  const SELECT = 'id,slug,name,subtitle,short_description,description,details,sale_type,amazon_url,price_ngn,price_gbp,stock,is_featured,is_bestseller,is_placeholder,popularity,created_at,option_name,release_status,sizes,category:categories(slug,name),images:product_images(url,alt,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)';
   function loadProducts(force) {
     if (productsPromise && !force) return productsPromise;
     const cached = !force && (() => { try { const c = JSON.parse(sessionStorage.getItem('swo_products3') || 'null'); return c && Date.now() - c.t < 120000 ? c.d : null; } catch { return null; } })();
@@ -201,23 +201,24 @@
   }
 
   /* ---------- cart (on this device; items are product + optional size) ---------- */
-  const keyOf = i => i.id + ':' + (i.vid || '');
+  const keyOf = i => i.id + ':' + (i.vid || '') + ':' + (i.size || '');
+  const hasSizes = p => !!(p && Array.isArray(p.sizes) && p.sizes.length);
   const cart = {
     items() { return store.get('swo_cart', []).filter(i => i && i.id && i.qty > 0); },
     save(items) { store.set('swo_cart', items); emit('cart', items); },
     count() { return this.items().reduce((a, i) => a + i.qty, 0); },
-    async add(id, qty = 1, fromEl, vid = null) {
+    async add(id, qty = 1, fromEl, vid = null, size = null) {
       const p = productIndex.get(id) || (await indexProducts()).find(x => x.id === id);
       if (!p) return;
       if (p.sale_type === 'amazon') { if (p.amazon_url) window.open(p.amazon_url, '_blank', 'noopener'); return; }
-      if (hasVariants(p) && !vid) { location.href = '/product?p=' + encodeURIComponent(p.slug); return; }
-      const items = this.items(); const it = items.find(i => keyOf(i) === keyOf({ id, vid })); const want = (it ? it.qty : 0) + qty;
+      if ((hasVariants(p) && !vid) || (hasSizes(p) && !size)) { location.href = '/product?p=' + encodeURIComponent(p.slug); return; }
+      const items = this.items(); const it = items.find(i => keyOf(i) === keyOf({ id, vid, size })); const already = items.filter(i => i.id === id && (i.vid || null) === (vid || null)).reduce((a, i) => a + i.qty, 0); const want = (it ? it.qty : 0) + qty;
       const max = stockOf(p, vid);
-      if (want > max) { toast(max ? `Only ${max} available.` : 'This item is sold out.', { type: 'error' }); return; }
-      if (it) it.qty = want; else items.push({ id, vid, qty });
+      if (already + qty > max) { toast(max ? `Only ${max} available.` : 'This item is sold out.', { type: 'error' }); return; }
+      if (it) it.qty = want; else items.push(size ? { id, vid, size, qty } : { id, vid, qty });
       this.save(items); flyToBag(fromEl, p);
       const v = vid && p.variants.find(x => x.id === vid);
-      toast(`${p.name}${v ? ' (' + v.label + ')' : ''} added to your cart.`, { action: { label: 'View cart', href: '/cart' } });
+      toast(`${p.name}${v || size ? ' (' + [v && v.label, size && 'Size ' + size].filter(Boolean).join(', ') + ')' : ''} added to your cart.`, { action: { label: 'View cart', href: '/cart' } });
     },
     set(key, qty) { this.save(this.items().map(i => keyOf(i) === key ? { ...i, qty: Math.max(0, qty) } : i).filter(i => i.qty > 0)); },
     remove(key) { this.save(this.items().filter(i => keyOf(i) !== key)); },
@@ -754,6 +755,6 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  window.SWO = { waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  window.SWO = { hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

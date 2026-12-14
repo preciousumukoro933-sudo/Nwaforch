@@ -1,7 +1,7 @@
 (function () {
   const { $, $$, esc, art, priceHTML, priceOf, stockOf, hasVariants, availability, cardHTML, indexProducts, sb, toast, cart, wish, auth, money, initReveal, on, buyBlock, recent } = SWO;
   const slug = new URLSearchParams(location.search).get('p');
-  let product = null, vid = null;
+  let product = null, vid = null, size = null;
 
   function notFound() {
     $('#pdp').innerHTML = '<div class="empty" style="grid-column:1/-1;margin:40px 0"><h3>We couldn’t find that product</h3><p class="muted">It may have moved or is no longer available.</p><a class="btn sm" href="/shop">Back to the shop</a></div>';
@@ -15,13 +15,14 @@
   function paintBuy() {
     const p = product, isAmz = p.sale_type === 'amazon';
     const needsPick = hasVariants(p) && !vid;
+    const needsSize = !needsPick && SWO.hasSizes(p) && !size;
     const s = stockOf(p, vid), st = availability(p, vid);
     $('#pdpPrice').innerHTML = priceHTML(p, vid);
-    $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : st.text;
+    $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : needsSize ? 'Choose your size' : st.text;
     const btn = $('#addBtn'); if (!btn) return;
     const priced = priceOf(p, SWO.currency, vid) !== null || !SWO.CFG.onlinePayments;
-    const ok = !needsPick && s > 0 && priced;
-    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : s <= 0 ? 'Sold out' : !priced ? 'Unavailable in this currency' : 'Add to cart';
+    const ok = !needsPick && !needsSize && s > 0 && priced;
+    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : needsSize ? 'Select a size' : s <= 0 ? 'Sold out' : !priced ? 'Unavailable in this currency' : 'Add to cart';
     const qi = $('#qty'); if (qi) { qi.max = Math.max(1, s); if (+qi.value > s && s > 0) qi.value = s; }
     const mb = $('#mbAdd'); if (mb) { mb.disabled = !ok; mb.textContent = btn.textContent; }
     const mp = $('#mbPrice'); if (mp) mp.innerHTML = isAmz ? 'Sold on Amazon' : priceHTML(p, vid);
@@ -67,6 +68,7 @@
         <span class="stock" id="pdpStock"></span>
         <p class="muted">${esc(p.short_description || '')}</p>
         ${hasVariants(p) ? `<div><span class="lbl">${esc(p.option_name || 'Option')}</span><div class="swatches" id="swatches" role="radiogroup" aria-label="${esc(p.option_name || 'Option')}" style="margin-top:10px">${p.variants.map(v => `<button type="button" role="radio" data-v="${v.id}" aria-pressed="${v.id === vid}" aria-checked="${v.id === vid}" ${v.stock <= 0 ? 'disabled' : ''}>${esc(v.label)}</button>`).join('')}</div></div>` : ''}
+        ${SWO.hasSizes(p) ? `<div><span class="lbl">Size</span><div class="swatches sizes" id="sizes" role="radiogroup" aria-label="Size" style="margin-top:10px">${p.sizes.map(z => `<button type="button" role="radio" aria-checked="false" aria-pressed="false" data-size="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>` : ''}
         ${isAmz ? `<div class="amazon-note">${p.release_status === 'coming_soon' ? 'This book is coming soon. Join the newsletter to hear when it’s released.' : 'This book is sold and delivered by Amazon. You’ll complete your purchase on Amazon’s website.'}</div>` : ''}
         <div class="pdp-buy">
           ${isAmz || (SWO.CFG.onlinePayments && priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null) ? buyBlock(p) : `<div class="qty" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><input id="qty" type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addBtn">Add to cart</button>`}
@@ -83,17 +85,18 @@
     stage.onclick = () => stage.classList.toggle('zoom');
     stage.onmousemove = e => { if (!stage.classList.contains('zoom')) return; const r = stage.getBoundingClientRect(); const a = stage.querySelector('.art'); a.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; };
     stage.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stage.classList.toggle('zoom'); } };
+    $$('#sizes button').forEach(b => b.onclick = () => { size = b.dataset.size; $$('#sizes button').forEach(x => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); paintBuy(); });
     $$('#swatches button').forEach(b => b.onclick = () => { vid = b.dataset.v; $$('#swatches button').forEach(x => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); paintBuy(); });
     const qi = $('#qty');
     if (qi) {
       const clamp = v => Math.max(1, Math.min(Math.max(1, stockOf(p, vid)), v | 0 || 1));
       $$('[data-q]').forEach(b => b.onclick = () => { qi.value = clamp(+qi.value + +b.dataset.q); });
       qi.onchange = () => { qi.value = clamp(+qi.value); };
-      $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid);
+      $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid, size);
     }
     const mb = $('#mobileBuy');
     mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.amazon_url && p.release_status !== 'coming_soon' ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null && SWO.CFG.onlinePayments ? SWO.orderBtn(p, 'btn sm') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
-    const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid); };
+    const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (SWO.hasSizes(p) && !size) { $('#sizes').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid, size); };
     const io = new IntersectionObserver(([e]) => mb.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe($('.pdp-buy'));
     paintBuy();

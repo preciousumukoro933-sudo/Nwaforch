@@ -9,7 +9,7 @@ import nodemailer from 'nodemailer';
 import { env } from './_lib.js';
 
 const FROM = env('MAIL_FROM') || 'preciousumukoro933@gmail.com';
-export const ORDER_TO = (env('ORDER_EMAILS') || 'preciousumukoro933@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
+export const ORDER_TO = (env('ORDER_EMAILS') || 'preciousumukoro933@gmail.com,chachaonyx@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
 export const PROJECT_TO = env('PROJECT_EMAILS') ? env('PROJECT_EMAILS').split(',').map(s => s.trim()).filter(Boolean) : ORDER_TO;
 
 let tx = null;
