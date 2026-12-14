@@ -68,6 +68,7 @@
     const today = new Date().toLocaleDateString('en-CA');
     const { data } = await sb.from('daily_words').select('id,publish_on,title,body').lte('publish_on', today).order('publish_on', { ascending: false }).limit(1);
     const w = data && data[0]; if (!w) return;
+    const band = $('#wordBand'); if (band) { band.innerHTML = `<a class="word-band" href="/word"><span class="wb-ic" aria-hidden="true">✨</span><div><small>Word for today</small><b>${esc(w.title)}</b></div><span class="wb-go">Read →</span></a>`; band.hidden = false; }
     let seen = ''; try { seen = localStorage.getItem('swo_word_seen') || ''; } catch {}
     if (seen === w.id) return;
     await new Promise(r => setTimeout(r, 2500));

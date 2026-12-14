@@ -316,6 +316,7 @@
         <div class="has-mega"><button aria-expanded="false" aria-haspopup="true">What we do ${ICON.chev}</button>
           <div class="mega" role="region" aria-label="What we do"><div class="wrap mega-in">
             ${DIVISIONS.map(d => `<a class="mega-tile" href="${d.href}"><div class="ph">${photo(d.img.replace('w=1200', 'w=600'), d.alt)}</div><b>${d.n}. ${d.name}</b><span>${d.blurb}</span></a>`).join('')}
+            <a class="mega-word" href="/word">✨ <b>Word for today</b><span>A short word of encouragement, new every day</span><em>Read →</em></a>
           </div></div></div>
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
@@ -351,6 +352,7 @@
         <details class="mgrp"><summary>Shop</summary><div class="sub"><a href="/shop">All products</a><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=jewellery">Jewellery</a><a href="/shop?c=hair-care">Hair care</a></div></details>
         <a href="/books">Books <span class="arrow">→</span></a>
         <a href="/consultation">Consultation <span class="arrow">→</span></a>
+        <a href="/word" class="mn-word">✨ Word for today <span class="arrow">→</span></a>
         <details class="mgrp"><summary>Services</summary><div class="sub"><a href="/services">Website & graphic design</a><a href="/start-project">Start a project</a></div></details>
         <details class="mgrp"><summary>Help</summary><div class="sub"><a href="/track">Track my order</a><a href="/contact">Contact us</a><a href="/about">About us</a></div></details>
         <a href="/admin" class="mn-admin" id="mnAdmin" hidden>Admin dashboard <span class="arrow">→</span></a>

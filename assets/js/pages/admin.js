@@ -402,32 +402,51 @@
         sb.from('daily_words').select('publish_on,title').lt('publish_on', days[0]).order('publish_on', { ascending: false }).limit(10)]);
       if (error) throw error;
       const by = Object.fromEntries((week || []).map(w => [w.publish_on, w]));
-      const label = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+      const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' });
+      const date = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
       const shift = k => { const d = new Date(days[0] + 'T12:00:00'); d.setDate(d.getDate() + k); return iso(d); };
+      const done = () => days.filter(d => by[d]).length;
+      const row = d => { const w = by[d] || {};
+        return `<div class="wd${by[d] ? ' saved' : ''}" data-d="${d}">
+          <button type="button" class="wd-head" aria-expanded="false"><span class="wd-date"><b>${esc(day(d))}</b><small>${esc(date(d))}</small></span>
+            <span class="wd-sum">${d === today ? '<em>Today</em>' : ''}<span class="wd-prev">${by[d] ? esc(w.title) : '<i>No word yet. Tap to write.</i>'}</span></span>
+            <span class="wd-st">${by[d] ? '✓ Saved' : 'Empty'}</span></button>
+          <div class="wd-body" hidden>
+            <label class="lbl">Title<input class="input" name="t" maxlength="120" placeholder="e.g. You are enough" value="${esc(w.title || '')}"></label>
+            <label class="lbl">Message<textarea class="textarea" name="b" maxlength="4000" rows="5" placeholder="Write a short word of encouragement…">${esc(w.body || '')}</textarea></label>
+            <label class="lbl">Bible verse or source <span class="muted">(optional)</span><input class="input" name="r" maxlength="120" placeholder="e.g. Matthew 11:28" value="${esc(w.reference || '')}"></label>
+            <div class="wd-acts"><button type="button" class="btn sm" data-save>Save ${esc(day(d))}</button>${by[d] ? '<button type="button" class="btn sm ghost" data-del>Remove</button>' : ''}</div>
+          </div></div>`; };
       P.innerHTML = `<div class="sec-head" style="margin-bottom:8px"><h2>Word for today</h2><a class="btn sm ghost" href="/word" target="_blank" rel="noopener">View on website ↗</a></div>
-        <p class="muted" style="margin-bottom:18px">Plan a whole week at once. Each day the website shows that day’s word automatically: a small pop-up on the home page and a full page. Empty days keep showing the most recent word.</p>
-        <div class="wk-nav"><a class="btn sm ghost" href="#words/${shift(-7)}">← Previous week</a><b>${esc(label(days[0]))} – ${esc(label(days[6]))}</b><a class="btn sm ghost" href="#words/${shift(7)}">Next week →</a></div>
-        <form id="wkForm" class="wk-grid">${days.map(d => { const w = by[d] || {}; return `<fieldset class="wk-day${d === today ? ' is-today' : ''}" data-d="${d}"><legend>${esc(label(d))}${d === today ? ' <em>Today</em>' : ''}${w.id ? ' <i>Saved</i>' : ''}</legend>
-          <input class="input" name="t" maxlength="120" placeholder="Title, e.g. You are enough" value="${esc(w.title || '')}">
-          <textarea class="textarea" name="b" maxlength="4000" rows="4" placeholder="Write the word of encouragement…">${esc(w.body || '')}</textarea>
-          <input class="input" name="r" maxlength="120" placeholder="Bible verse or quote source (optional)" value="${esc(w.reference || '')}"></fieldset>`; }).join('')}
-          <div class="wk-save"><p class="muted tiny">To remove a day, clear its title and message, then save.</p><button class="btn" type="submit" id="wkBtn">Save the week</button></div></form>
-        ${past && past.length ? `<h3 style="margin:34px 0 12px">Earlier words</h3><div class="wk-past">${past.map(x => `<a href="/word?d=${x.publish_on}" target="_blank" rel="noopener"><small>${esc(label(x.publish_on))}</small><b>${esc(x.title)}</b></a>`).join('')}</div>` : ''}`;
-      $('#wkForm').onsubmit = async e => {
-        e.preventDefault(); const btn = $('#wkBtn'); const up = [], del = [];
-        for (const f of $$('#wkForm .wk-day')) {
-          const d = f.dataset.d, t = f.querySelector('[name=t]').value.trim(), b = f.querySelector('[name=b]').value.trim(), r = f.querySelector('[name=r]').value.trim();
-          if (!t && !b) { if (by[d]) del.push(d); continue; }
-          if (t.length < 2 || b.length < 5) { toast(`${label(d)}: please add both a title and a message.`, { type: 'error' }); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-          up.push({ publish_on: d, title: t, body: b, reference: r || null, updated_at: new Date().toISOString() });
-        }
-        btn.classList.add('is-busy'); btn.disabled = true;
-        try {
-          if (up.length) { const { error } = await sb.from('daily_words').upsert(up, { onConflict: 'publish_on' }); if (error) throw error; }
-          if (del.length) { const { error } = await sb.from('daily_words').delete().in('publish_on', del); if (error) throw error; }
-          toast(up.length || del.length ? 'Saved! The website will change the word each day.' : 'Nothing to save yet.'); route();
-        } catch (err) { errOut(err); btn.classList.remove('is-busy'); btn.disabled = false; }
-      };
+        <ol class="wd-steps"><li>Tap a day</li><li>Write a title and message</li><li>Tap <b>Save</b>. The next empty day opens for you.</li></ol>
+        <p class="muted" style="margin:0 0 16px">The website changes the word by itself every day. If a day is empty, the last word stays up.</p>
+        <div class="wk-nav"><a class="btn sm ghost" href="#words/${shift(-7)}" aria-label="Previous week">←</a><div><b>${esc(date(days[0]))} – ${esc(date(days[6]))}</b><small id="wkDone">${done()} of 7 days ready</small></div><a class="btn sm ghost" href="#words/${shift(7)}" aria-label="Next week">→</a></div>
+        <div class="wd-list">${days.map(row).join('')}</div>
+        ${past && past.length ? `<h3 style="margin:34px 0 12px">Earlier words</h3><div class="wk-past">${past.map(x => `<a href="/word?d=${x.publish_on}" target="_blank" rel="noopener"><small>${esc(day(x.publish_on))}, ${esc(date(x.publish_on))}</small><b>${esc(x.title)}</b></a>`).join('')}</div>` : ''}`;
+      const open = el => { $$('.wd').forEach(x => { const o = x === el; x.classList.toggle('open', o); x.querySelector('.wd-body').hidden = !o; x.querySelector('.wd-head').setAttribute('aria-expanded', String(o)); }); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); const t = el.querySelector('[name=t]'); if (!t.value) setTimeout(() => t.focus(), 250); } };
+      $$('.wd').forEach(el => {
+        const d = el.dataset.d;
+        el.querySelector('.wd-head').onclick = () => open(el.classList.contains('open') ? null : el);
+        el.querySelector('[data-save]').onclick = async e => {
+          const t = el.querySelector('[name=t]').value.trim(), b = el.querySelector('[name=b]').value.trim(), r = el.querySelector('[name=r]').value.trim();
+          if (t.length < 2) { toast('Please add a title.', { type: 'error' }); el.querySelector('[name=t]').focus(); return; }
+          if (b.length < 5) { toast('Please write the message.', { type: 'error' }); el.querySelector('[name=b]').focus(); return; }
+          const btn = e.currentTarget; btn.classList.add('is-busy'); btn.disabled = true;
+          const { error } = await sb.from('daily_words').upsert({ publish_on: d, title: t, body: b, reference: r || null, updated_at: new Date().toISOString() }, { onConflict: 'publish_on' });
+          btn.classList.remove('is-busy'); btn.disabled = false;
+          if (error) return errOut(error);
+          by[d] = { publish_on: d, title: t, body: b, reference: r };
+          el.classList.add('saved'); el.querySelector('.wd-prev').textContent = t; el.querySelector('.wd-st').textContent = '✓ Saved'; $('#wkDone').textContent = `${done()} of 7 days ready`;
+          if (!el.querySelector('[data-del]')) { el.querySelector('.wd-acts').insertAdjacentHTML('beforeend', '<button type="button" class="btn sm ghost" data-del>Remove</button>'); bindDel(el); }
+          const next = $$('.wd').find(x => !by[x.dataset.d]);
+          toast(next ? `Saved! Now ${day(next.dataset.d)}.` : 'Saved! The whole week is ready 🎉'); open(next || null);
+        };
+        bindDel(el);
+      });
+      function bindDel(el) { const b = el.querySelector('[data-del]'); if (!b) return; b.onclick = async () => {
+        const d = el.dataset.d; const { error } = await sb.from('daily_words').delete().eq('publish_on', d); if (error) return errOut(error);
+        delete by[d]; toast('Removed.'); route(); }; }
+      open($$('.wd').find(x => x.dataset.d === today && !by[today]) || $$('.wd').find(x => !by[x.dataset.d]) || null);
     },
     async subscribers() {
       const { data, error } = await sb.from('newsletter_subscribers').select('email,created_at').order('created_at', { ascending: false }); if (error) throw error;
