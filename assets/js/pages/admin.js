@@ -28,7 +28,7 @@
   const invalidate = () => { try { ['swo_products', 'swo_products2', 'swo_products3'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch {} };
 
   function nav(cur) {
-    $('#adNav').innerHTML = `<div class="ad-brand"><img src="/assets/img/brand/mark.svg?v=3" alt="" width="34" height="34"><div><b>Onyx Admin</b><small>Shop With Onyx</small></div></div>
+    $('#adNav').innerHTML = `<div class="ad-brand"><img src="/assets/img/brand/mark.png?v=4" alt="" width="34" height="34"><div><b>Onyx Admin</b><small>Shop With Onyx</small></div></div>
       <div class="ad-links">${TABS.map(([k, l]) => `<button data-t="${k}" aria-current="${k === cur}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg><span>${l}</span>${badges[k] ? `<em>${badges[k]}</em>` : ''}</button>`).join('')}</div>
       <a class="ad-store" href="/" target="_blank" rel="noopener">View website ↗</a>`;
     $$('#adNav button').forEach(b => b.onclick = () => { location.hash = b.dataset.t; });

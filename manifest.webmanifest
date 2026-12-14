@@ -15,19 +15,19 @@
   ],
   "icons": [
     {
-      "src": "/assets/img/brand/icon-192.png?v=3",
+      "src": "/assets/img/brand/icon-192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/brand/icon-512.png?v=3",
+      "src": "/assets/img/brand/icon-512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/img/brand/icon-maskable-512.png?v=3",
+      "src": "/assets/img/brand/icon-maskable-512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -39,7 +39,7 @@
       "url": "/books",
       "icons": [
         {
-          "src": "/assets/img/brand/icon-192.png?v=3",
+          "src": "/assets/img/brand/icon-192.png?v=4",
           "sizes": "192x192"
         }
       ]
@@ -49,7 +49,7 @@
       "url": "/shop",
       "icons": [
         {
-          "src": "/assets/img/brand/icon-192.png?v=3",
+          "src": "/assets/img/brand/icon-192.png?v=4",
           "sizes": "192x192"
         }
       ]
@@ -59,7 +59,7 @@
       "url": "/account",
       "icons": [
         {
-          "src": "/assets/img/brand/icon-192.png?v=3",
+          "src": "/assets/img/brand/icon-192.png?v=4",
           "sizes": "192x192"
         }
       ]
