@@ -33,17 +33,23 @@ export default async function handler(req, res) {
   const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:8px 0 16px">${itemRows}
     <tr><td style="padding:10px;font-weight:bold">Subtotal${o.has_unpriced ? ' (items with a price)' : ''}</td><td style="padding:10px;text-align:right;font-weight:bold">${money(o.subtotal, cur)}</td></tr></table>`;
   const adminLink = `${site(req)}/admin#orders`;
+  // Outside Nigeria: DHL delivery and an approximate total in the customer's own currency
+  const abroad = !/^nigeria$/i.test(String(o.country || contact.country || 'Nigeria').trim());
+  const L = b.local && /^[A-Z]{3}$/.test(String(b.local.currency)) && Number(b.local.amount) > 0 ? { cur: b.local.currency, amt: Number(b.local.amount) } : null;
+  const localTxt = L ? `≈ ${L.cur} ${L.amt.toLocaleString('en-GB', { maximumFractionDigits: 2 })} (approximate, at the rate on the day)` : '';
+  const intlRows = abroad ? [['Delivery', `International, by DHL to ${o.country}. Agree the DHL fee with the customer.`], ...(L ? [[`Total in ${L.cur}`, localTxt]] : [])] : [];
+  const intlCust = abroad ? `<p style="font-size:15px;line-height:1.6">Your items ship from Nigeria by <b>DHL</b>. We’ll email you the DHL fee and your full total${L ? ` in ${h(L.cur)}` : ''} before you pay.${L ? ` Your items come to about <b>${h(L.cur)} ${h(L.amt.toLocaleString('en-GB', { maximumFractionDigits: 2 }))}</b> before delivery.` : ''}</p>` : '';
 
   const shop = sendMail({
     to: ORDER_TO, replyTo: o.email,
     subject: `🛍️ New order ${o.order_number} from ${o.name}`,
-    html: layout(`New order ${o.order_number}`, `${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
+    html: layout(`New order ${o.order_number}`, `${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ...intlRows, ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
       <p style="margin:20px 0 0"><a href="${adminLink}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
       <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the customer. Delivery cost and payment still need to be confirmed with them.</p>`)
   });
   // Nigeria (naira) orders: add a WhatsApp chat button once a number is set in Admin -> Site settings
   let waBtn = '';
-  if (cur !== 'GBP') {
+  if (cur !== 'GBP' && !abroad) {
     try {
       const st = await fetch(`${SB_URL}/rest/v1/settings?key=eq.contact&select=value`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }).then(x => x.json());
       let d = String((st[0] && st[0].value && st[0].value.whatsapp) || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1);
@@ -53,7 +59,7 @@ export default async function handler(req, res) {
   const customer = sendMail({
     to: o.email, replyTo: ORDER_TO[0],
     subject: `We’ve received your order ${o.order_number}`,
-    html: layout('Thank you for your order!', `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${table}
+    html: layout('Thank you for your order!', `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${intlCust}${table}
       <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>${waBtn}`)
   });
   const [m1] = await Promise.all([shop, customer]);

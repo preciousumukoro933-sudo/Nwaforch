@@ -1271,3 +1271,8 @@ h3{font-weight:700}
 /* v15: official logo lockup = bag | thin gold line | Shop with Onyx */
 .brand .brand-mark + .brand-word{border-left:2px solid #F7B731;padding-left:10px;margin-left:2px}
 .brand .brand-mark{object-fit:contain}
+
+/* v16: shoppers outside Nigeria */
+.intl-note{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:#FFF6E5;border:1px solid #F6D89A;color:#5d4b55;font-size:14px;line-height:1.5}
+.intl-note b{color:var(--plum)}
+.summary .local-row b{color:var(--berry);font-size:17px}

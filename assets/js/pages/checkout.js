@@ -29,31 +29,53 @@
           <div class="field"><label for="rPhone">Phone / WhatsApp</label><input class="input" id="rPhone" type="tel" autocomplete="tel" value="${esc((prof && prof.phone) || a0.phone || '')}" placeholder="+234… or +44…" required></div>
           <div class="field full"><label for="rAddr">Delivery address</label><input class="input" id="rAddr" autocomplete="street-address" value="${esc([a0.line1, a0.line2].filter(Boolean).join(', '))}" placeholder="House number, street, area" required></div>
           <div class="field"><label for="rCity">City / State</label><input class="input" id="rCity" autocomplete="address-level2" value="${esc(a0.city || '')}"></div>
-          <div class="field"><label for="rCountry">Country</label><input class="input" id="rCountry" autocomplete="country-name" value="${esc(a0.country || (SWO.currency === 'GBP' ? 'United Kingdom' : 'Nigeria'))}"></div>
+          <div class="field"><label for="rCountry">Country</label><select class="input" id="rCountry" autocomplete="country-name">${SWO.COUNTRIES.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join('')}</select></div>
           <div class="field full"><label for="rNotes">Notes (optional)</label><textarea class="textarea" id="rNotes" maxlength="1000" placeholder="Colour, length, delivery time or anything else we should know"></textarea></div>
         </div>
-        <div class="notice">We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.</div>
+        <div class="notice" id="rNotice">We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.</div>
         <p class="form-msg" id="rMsg" role="alert"></p>
         <button class="btn block" type="submit" id="rBtn">Place order</button>
         <p class="tiny" style="text-align:center">Signed in as ${esc(session.user.email)} · By placing an order you agree to our <a class="link" href="/terms">Terms</a>.</p>
       </form>
       <aside class="summary" aria-label="Order summary"><h3>Your order</h3>${rows}
         <div class="row total"><span>Subtotal${unpriced && sub ? ' (priced items)' : ''}</span><span>${sub ? money(sub) : 'Confirmed by email'}</span></div>
-        <p class="tiny">Delivery is confirmed after you order.</p>
+        <div class="row local-row" id="rLocal" hidden><span></span><b></b></div>
+        <div class="row" id="rShip"><span>Delivery</span><span>Confirmed after you order</span></div>
+        <p class="tiny" id="rRate" hidden></p>
         <a class="link" href="/cart" style="justify-self:center">Edit cart</a></aside>`;
+    // Country → local currency estimate + DHL note for orders outside Nigeria
+    const sel = $('#rCountry'); let local = null;
+    const pre = SWO.countryBy(a0.country); if (pre) sel.value = pre[1]; else { sel.value = SWO.currency === 'GBP' ? 'GB' : 'NG'; SWO.geo().then(g => { if (g && !a0.country && SWO.COUNTRIES.some(c => c[1] === g)) { sel.value = g; update(); } }); }
+    const baseCur = SWO.currency === 'GBP' ? 'GBP' : 'NGN';
+    async function update() {
+      const c = SWO.COUNTRIES.find(x => x[1] === sel.value) || SWO.COUNTRIES[0], abroad = c[1] !== 'NG', cur = c[2];
+      $('#rNotice').innerHTML = abroad
+        ? `<b>Delivering to ${esc(c[0])}:</b> your items ship from Nigeria by <b>DHL</b>. The DHL fee depends on your address, so we’ll email you the full total (items + DHL) and how to pay before you’re charged anything.`
+        : `We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.`;
+      $('#rShip').innerHTML = abroad ? '<span>DHL delivery</span><span>Agreed by email</span>' : '<span>Delivery</span><span>Confirmed after you order</span>';
+      const box = $('#rLocal'), note = $('#rRate'); local = null;
+      if (!sub || cur === baseCur) { box.hidden = true; note.hidden = true; return; }
+      const r = await SWO.rates(); const perNgn = r && r[cur], gbp = r && r.GBP;
+      const rate = baseCur === 'NGN' ? perNgn : (perNgn && gbp ? perNgn / gbp : 0);
+      if (!(rate > 0)) { box.hidden = true; note.hidden = true; return; }
+      local = { currency: cur, amount: Math.round(sub * rate * 100) / 100 };
+      box.querySelector('span').textContent = `In ${cur}`; box.querySelector('b').textContent = '≈ ' + SWO.fmtCur(local.amount, cur);
+      note.textContent = `Approximate, at today’s exchange rate. Your final total in ${cur} is confirmed by email.`; box.hidden = false; note.hidden = false;
+    }
+    sel.onchange = update; update();
     $('#reqForm').onsubmit = async e => {
       e.preventDefault(); const m = $('#rMsg'), btn = $('#rBtn');
-      const contact = { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), address: $('#rAddr').value.trim(), city: $('#rCity').value.trim(), country: $('#rCountry').value.trim(), notes: $('#rNotes').value.trim() };
+      const contact = { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), address: $('#rAddr').value.trim(), city: $('#rCity').value.trim(), country: (SWO.COUNTRIES.find(x => x[1] === $('#rCountry').value) || ['Nigeria'])[0], notes: $('#rNotes').value.trim() };
       if (contact.name.length < 2) { m.className = 'form-msg err'; m.textContent = 'Please enter your full name.'; return; }
       if (contact.phone.replace(/\D/g, '').length < 7) { m.className = 'form-msg err'; m.textContent = 'Please enter a valid phone number.'; return; }
       if (contact.address.length < 5) { m.className = 'form-msg err'; m.textContent = 'Please enter your delivery address.'; return; }
       btn.classList.add('is-busy'); btn.disabled = true; m.textContent = '';
       try {
         const { data: { session: s } } = await sb.auth.getSession();
-        const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: cart.items(), contact, currency: SWO.currency }) });
+        const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: cart.items(), contact, currency: SWO.currency, local }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'We couldn’t place your order. Please try again.');
-        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number) + '&c=' + (SWO.currency === 'GBP' ? 'GBP' : 'NGN'));
+        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number) + '&c=' + ($('#rCountry').value === 'NG' ? 'NGN' : 'INT'));
       } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; btn.classList.remove('is-busy'); btn.disabled = false; }
     };
   }

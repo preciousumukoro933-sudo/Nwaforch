@@ -18,6 +18,7 @@
     const needsSize = !needsPick && SWO.hasSizes(p) && !size;
     const s = stockOf(p, vid), st = availability(p, vid);
     $('#pdpPrice').innerHTML = priceHTML(p, vid);
+    if (SWO.isLocalOnly(p) && !$('#intlNote')) SWO.geo().then(c => { if (c && c !== 'NG' && !$('#intlNote')) $('#pdpPrice').insertAdjacentHTML('afterend', '<p class="intl-note" id="intlNote"><b>Ships from Nigeria.</b> Ordering from outside Nigeria? You can still order. An extra DHL delivery fee applies, and we’ll agree it with you by email before you pay.</p>'); });
     $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : needsSize ? 'Choose your size' : st.text;
     const btn = $('#addBtn'); if (!btn) return;
     const priced = priceOf(p, SWO.currency, vid) !== null || !SWO.CFG.onlinePayments;

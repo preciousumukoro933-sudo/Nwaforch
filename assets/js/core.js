@@ -114,6 +114,25 @@
   let USD_PER_NGN = 0.000723;
   try { const c = JSON.parse(localStorage.getItem('swo_usd') || 'null'); if (c && c.r > 0) USD_PER_NGN = c.r; if (!c || Date.now() - c.t > 12 * 3600e3) throw 0; }
   catch { fetch('https://open.er-api.com/v6/latest/NGN').then(r => r.json()).then(j => { const r = j && j.rates && j.rates.USD; if (r > 0) { USD_PER_NGN = r; try { localStorage.setItem('swo_usd', JSON.stringify({ r, t: Date.now() })); } catch {} } }).catch(() => {}); }
+  /* ---------- visitor country + live rates (for shoppers outside Nigeria) ---------- */
+  const COUNTRIES = [['Nigeria','NG','NGN'],['United Kingdom','GB','GBP'],['United States','US','USD'],['Ghana','GH','GHS'],['Canada','CA','CAD'],['Ireland','IE','EUR'],['Germany','DE','EUR'],['France','FR','EUR'],['Netherlands','NL','EUR'],['Italy','IT','EUR'],['Spain','ES','EUR'],['Belgium','BE','EUR'],['Uganda','UG','UGX'],['Kenya','KE','KES'],['South Africa','ZA','ZAR'],['Rwanda','RW','RWF'],['Tanzania','TZ','TZS'],['Cameroon','CM','XAF'],['Benin','BJ','XOF'],['Togo','TG','XOF'],['Côte d’Ivoire','CI','XOF'],['Senegal','SN','XOF'],['Gambia','GM','GMD'],['Sierra Leone','SL','SLE'],['Liberia','LR','LRD'],['Egypt','EG','EGP'],['United Arab Emirates','AE','AED'],['Saudi Arabia','SA','SAR'],['Qatar','QA','QAR'],['India','IN','INR'],['China','CN','CNY'],['Australia','AU','AUD'],['New Zealand','NZ','NZD'],['Sweden','SE','SEK'],['Norway','NO','NOK'],['Denmark','DK','DKK'],['Switzerland','CH','CHF'],['Other country','XX','USD']];
+  const countryBy = v => { const t = String(v || '').trim().toLowerCase(); return COUNTRIES.find(c => c[0].toLowerCase() === t || c[1].toLowerCase() === t) || (/^(uk|england|scotland|wales|great britain)$/.test(t) ? COUNTRIES[1] : /^(usa|us|america)$/.test(t) ? COUNTRIES[2] : null); };
+  let geoP = null;
+  function geo() { // two-letter country code from the visitor's connection, e.g. 'NG', 'GB'
+    if (!geoP) geoP = (async () => { try { const c = sessionStorage.getItem('swo_geo'); if (c) return c; } catch {}
+      try { const j = await fetch('/api/notify?a=geo').then(r => r.json()); const c = String(j.country || '').toUpperCase(); try { sessionStorage.setItem('swo_geo', c); } catch {} return c; } catch { return ''; } })();
+    return geoP;
+  }
+  let ratesP = null;
+  function rates() { // how much 1 NGN is worth in other currencies (refreshed every 12 hours)
+    if (!ratesP) ratesP = (async () => { try { const c = JSON.parse(localStorage.getItem('swo_rates') || 'null'); if (c && c.r && Date.now() - c.t < 12 * 3600e3) return c.r; } catch {}
+      try { const j = await fetch('https://open.er-api.com/v6/latest/NGN').then(r => r.json()); if (j && j.rates) { try { localStorage.setItem('swo_rates', JSON.stringify({ r: j.rates, t: Date.now() })); } catch {} return j.rates; } } catch {}
+      return null; })();
+    return ratesP;
+  }
+  function fmtCur(amount, cur) { try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur, maximumFractionDigits: amount >= 100 ? 0 : 2 }).format(amount); } catch { return cur + ' ' + Math.round(amount).toLocaleString('en'); } }
+  const isLocalOnly = p => p && p.sale_type === 'direct' && !(p.category && p.category.slug === 'books');
+
   function usdNote(ngn) {
     const d = Number(ngn) * USD_PER_NGN; if (!(d > 0)) return '';
     return ` <span class="usd" translate="no" title="Approximate US dollar price">≈ $${d >= 10 ? Math.round(d).toLocaleString('en-US') : d.toFixed(2)}</span>`;
@@ -755,6 +774,6 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  window.SWO = { hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  window.SWO = { COUNTRIES, countryBy, geo, rates, fmtCur, isLocalOnly, hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

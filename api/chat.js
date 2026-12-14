@@ -79,6 +79,7 @@ HOW THINGS WORK
 - Pages: Home /, Shop /shop, Books /books, Consultation /consultation, Services /services, Start a project /start-project, Track an order /track, Cart /cart, Account /account, Sign in /login, Contact /contact, Terms /terms, Privacy /privacy.
 - Ordering: add items to the bag, tap "Continue to order", sign in or create an account, enter delivery details, tap "Place order". The customer gets an email right away. We then email them to confirm the delivery fee, the final total and how to pay (bank transfer details are sent by email). Online card payment is not available yet.
 - After a Nigeria order, the thank-you page has a "Message us on WhatsApp" button for quick questions.
+- Store items (hair, wigs, bags, shoes, sandals, jewellery) ship from Nigeria. Customers outside Nigeria can still order: at checkout they pick their country, see an approximate total in their own currency, and pay an extra DHL delivery fee that is agreed by email before they pay. Books are bought on Amazon worldwide. Consultations are online, so anyone in any country can book.
 - Items marked "price on request" can still be ordered; we confirm the price by email.
 - Track orders at /account (Orders) or /track.
 - Books are bought on Amazon, not in our cart.
