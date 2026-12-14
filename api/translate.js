@@ -49,37 +49,7 @@ Rules:
   return null;
 }
 
-async function warm(req, res, lang, from) {
-  const site = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
-  const all = await fetch(`${site}/assets/i18n-strings.json`).then(r => r.json()).catch(() => []);
-  const part = all.slice(from, from + 120);
-  const hs = part.map(hash);
-  const have = {};
-  for (let i = 0; i < hs.length; i += 60) Object.assign(have, await fromDb(lang, hs.slice(i, i + 60)));
-  const todo = part.map((t, i) => ({ t, h: hs[i] })).filter(x => !have[x.h]);
-  const chunks = []; for (let i = 0; i < todo.length; i += 30) chunks.push(todo.slice(i, i + 30));
-  const save = []; let failed = 0;
-  for (let i = 0; i < chunks.length; i += 2) {
-    const outs = await Promise.all(chunks.slice(i, i + 2).map(c => groq(lang, c.map(x => x.t))));
-    outs.forEach((o, k) => { const c = chunks[i + k]; if (!o) { failed += c.length; return; } c.forEach((x, n) => save.push({ h: x.h, src: x.t, out: o[n] })); });
-  }
-  await toDb(lang, save);
-  const next = from + part.length;
-  return send(res, 200, { lang, total: all.length, done_to: next, translated_now: save.length, already: part.length - todo.length, failed, finished: next >= all.length && !failed });
-}
-
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    const u = new URL(req.url, 'http://x'); const lang = u.searchParams.get('warm');
-    if (!LANGS[lang]) return send(res, 400, { error: 'Unsupported language' });
-    let from = Math.max(0, parseInt(u.searchParams.get('from') || '0', 10) || 0); const t0 = Date.now(); let last = null, made = 0;
-    const fake = { statusCode: 200, setHeader() {}, end(b) { last = JSON.parse(b); } };
-    while (Date.now() - t0 < 40000) {
-      await warm(req, fake, lang, from); if (!last) break; made += last.translated_now;
-      if (last.failed || last.done_to >= last.total) break; from = last.done_to;
-    }
-    return send(res, 200, { ...(last || {}), translated_this_call: made });
-  }
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return send(res, 429, { error: 'Too many requests' });

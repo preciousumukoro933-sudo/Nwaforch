@@ -1247,3 +1247,5 @@ h3{font-weight:700}
 .brand .brand-mark{width:42px;height:42px;border-radius:11px}
 @media(max-width:600px){.brand .brand-word{height:36px}.brand .brand-mark{width:36px;height:36px}}
 .foot-brand .brand-word{height:46px}
+.wa-btn{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#fff;font:700 16px var(--sans);padding:14px 24px;border-radius:999px;text-decoration:none;box-shadow:0 12px 26px -14px rgba(37,211,102,.8)}
+.wa-btn:hover{background:#1ebe5b}

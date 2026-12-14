@@ -82,15 +82,16 @@
       ]
     }
   ],
-  "functions": {
-    "api/translate.js": {
-      "maxDuration": 60
-    }
-  },
   "crons": [
     {
       "path": "/api/notify?a=followups",
       "schedule": "0 9 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ]
 }

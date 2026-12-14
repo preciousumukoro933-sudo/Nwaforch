@@ -8,7 +8,14 @@
       <div class="ok-badge" aria-hidden="true">✓</div>
       <p class="eyebrow">Order ${esc(qs.get('n'))}</p><h1>Thank you for your order!</h1>
       <p class="lede" style="max-width:52ch">We’ve received it and sent a confirmation to your email. We’ll contact you soon to confirm delivery and payment.</p>
+      <div id="waBox"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="/account#orders">View my orders</a><a class="btn ghost" href="/shop">Keep shopping</a></div></div>`;
+    // Nigeria (naira) orders: offer a quick WhatsApp chat, once a WhatsApp number is set in Admin -> Site settings
+    if (qs.get('c') !== 'GBP') SWO.settings().then(st => {
+      const wa = SWO.waNumber((st.contact || {}).whatsapp); if (!wa) return;
+      const msg = `Hi Shop With Onyx! I just placed order ${qs.get('n')} on your website.`;
+      $('#waBox').innerHTML = `<a class="wa-btn" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Message us on WhatsApp</a><p class="tiny muted" style="margin-top:8px">Quick questions about delivery or payment? Chat with us.</p>`;
+    });
     return;
   }
   if (!provider || !reference) { root.innerHTML = '<div class="empty"><h3>No order to show</h3><p class="muted">Your orders are listed in your account.</p><a class="btn sm" href="/account#orders">My orders</a></div>'; return; }

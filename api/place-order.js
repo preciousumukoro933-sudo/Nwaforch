@@ -41,11 +41,20 @@ export default async function handler(req, res) {
       <p style="margin:20px 0 0"><a href="${adminLink}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
       <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the customer. Delivery cost and payment still need to be confirmed with them.</p>`)
   });
+  // Nigeria (naira) orders: add a WhatsApp chat button once a number is set in Admin -> Site settings
+  let waBtn = '';
+  if (cur !== 'GBP') {
+    try {
+      const st = await fetch(`${SB_URL}/rest/v1/settings?key=eq.contact&select=value`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }).then(x => x.json());
+      let d = String((st[0] && st[0].value && st[0].value.whatsapp) || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1);
+      if (d.length >= 10) waBtn = `<p style="margin:14px 0 0"><a href="https://wa.me/${d}?text=${encodeURIComponent('Hi Shop With Onyx! I just placed order ' + o.order_number + ' on your website.')}" style="background:#25D366;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Message us on WhatsApp</a></p>`;
+    } catch {}
+  }
   const customer = sendMail({
     to: o.email, replyTo: ORDER_TO[0],
     subject: `We’ve received your order ${o.order_number}`,
     html: layout('Thank you for your order!', `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${table}
-      <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>`)
+      <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>${waBtn}`)
   });
   const [m1] = await Promise.all([shop, customer]);
   return send(res, 200, { order_number: o.order_number, emailed: !!(m1 && m1.ok), mail_configured: mailReady() });

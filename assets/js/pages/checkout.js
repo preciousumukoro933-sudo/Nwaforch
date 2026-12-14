@@ -53,7 +53,7 @@
         const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: cart.items(), contact, currency: SWO.currency }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'We couldn’t place your order. Please try again.');
-        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number));
+        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number) + '&c=' + (SWO.currency === 'GBP' ? 'GBP' : 'NGN'));
       } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; btn.classList.remove('is-busy'); btn.disabled = false; }
     };
   }

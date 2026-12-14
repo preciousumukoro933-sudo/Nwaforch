@@ -35,6 +35,8 @@
   ];
 
   /* ---------- currency ---------- */
+  // WhatsApp number -> wa.me digits (Nigerian 0803... becomes 234803...)
+  function waNumber(n) { let d = String(n || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1); return d.length >= 10 ? d : ''; }
   // Store products are priced in naira, so naira (with a small ≈ $ hint) is the default for everyone.
   // Visitors can still switch to £ in the menu. (One-time reset of the old "£ outside Africa" guess.)
   if (!store.get('swo_cur_v2', null)) { store.set('swo_cur_v2', 1); if (store.get('swo_currency', null) === 'GBP') store.set('swo_currency', 'NGN'); }
@@ -354,7 +356,7 @@
   }
   function footerHTML(s) {
     const c = (s && s.contact) || {};
-    const wa = c.whatsapp ? `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}` : '';
+    const wa = waNumber(c.whatsapp) ? `https://wa.me/${waNumber(c.whatsapp)}` : '';
     const contact = [c.email && `<li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>`, wa && `<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></li>`, '<li><a href="/contact">Send a message</a></li>'].filter(Boolean).join('');
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.tiktok && `<a href="${esc(c.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICON.tt}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
@@ -433,8 +435,8 @@
     document.body.insertAdjacentHTML('beforeend', chromeHTML());
     const foot = document.createElement('footer'); foot.className = 'site-foot'; foot.innerHTML = footerHTML(null); document.body.appendChild(foot);
     settings().then(s => {
-      waNum = String(((s && s.contact) || {}).whatsapp || '').replace(/\D/g, '');
-      if (waNum) { const f = $('#waFloat'); f.href = waLink('Hello Shop With Onyx, I have a question.'); f.hidden = false; document.body.classList.add('has-wa'); }
+      waNum = waNumber(((s && s.contact) || {}).whatsapp);
+      // WhatsApp is only offered after a Nigeria (naira) order, not as a floating bubble on every page.
       foot.innerHTML = footerHTML(s); emit('settings', s);
     });
     $$('.cur-sel').forEach(sel => { sel.value = currency; sel.onchange = () => setCurrency(sel.value); });
@@ -752,6 +754,6 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  window.SWO = { CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  window.SWO = { waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

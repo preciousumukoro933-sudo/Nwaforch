@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order
+Disallow: /quote
+Disallow: /api/
+
+Sitemap: https://shopwithonyx.vercel.app/sitemap.xml

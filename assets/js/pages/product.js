@@ -26,9 +26,31 @@
     const mb = $('#mbAdd'); if (mb) { mb.disabled = !ok; mb.textContent = btn.textContent; }
     const mp = $('#mbPrice'); if (mp) mp.innerHTML = isAmz ? 'Sold on Amazon' : priceHTML(p, vid);
   }
+  // Search engines: page description, canonical link and product details (name, photo, price, stock)
+  function seo(p) {
+    const site = 'https://shopwithonyx.vercel.app', url = `${site}/product?p=${encodeURIComponent(p.slug)}`;
+    const desc = (p.short_description || p.description || `${p.name} from Shop With Onyx.`).slice(0, 160);
+    const setMeta = (sel, attr, val, make) => { let m = document.head.querySelector(sel); if (!m) { m = document.createElement(make[0]); Object.entries(make[1]).forEach(([k, v]) => m.setAttribute(k, v)); document.head.appendChild(m); } m.setAttribute(attr, val); };
+    setMeta('meta[name="description"]', 'content', desc, ['meta', { name: 'description' }]);
+    setMeta('meta[property="og:title"]', 'content', `${p.name} | Shop With Onyx`, ['meta', { property: 'og:title' }]);
+    setMeta('meta[property="og:description"]', 'content', desc, ['meta', { property: 'og:description' }]);
+    setMeta('link[rel="canonical"]', 'href', url, ['link', { rel: 'canonical' }]);
+    setMeta('meta[property="og:url"]', 'content', url, ['meta', { property: 'og:url' }]);
+    const imgs = (p.images || []).slice().sort((a, b) => a.sort - b.sort).map(i => i.url.startsWith('http') ? i.url : site + i.url);
+    const data = { '@context': 'https://schema.org', '@type': p.sale_type === 'amazon' ? 'Book' : 'Product', name: p.name, description: p.description || desc, image: imgs, url, brand: { '@type': 'Brand', name: 'Shop With Onyx' } };
+    if (p.category) data.category = p.category.name;
+    const price = p.price_ngn !== null && p.price_ngn !== undefined ? Number(p.price_ngn) : null;
+    if (p.sale_type !== 'amazon' && price) {
+      const inStock = (p.variants && p.variants.length ? p.variants.some(v => v.stock > 0) : p.stock > 0);
+      data.offers = { '@type': 'Offer', url, priceCurrency: 'NGN', price, availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Shop With Onyx' } };
+    }
+    let el = document.getElementById('ldProduct'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ldProduct'; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(data);
+  }
   function render(p) {
     product = p;
     document.title = `${p.name} | Shop With Onyx`;
+    seo(p);
     $('#crumbCat').textContent = p.category.name; $('#crumbCat').href = p.category.slug === 'books' ? '/books' : '/shop?c=' + encodeURIComponent(p.category.slug); $('#crumbName').textContent = p.name;
     const g = galleryItems(p), isAmz = p.sale_type === 'amazon', details = Array.isArray(p.details) ? p.details : [];
     if (hasVariants(p) && !vid) { const first = p.variants.find(v => v.stock > 0); if (p.variants.length === 1 && first) vid = first.id; }
