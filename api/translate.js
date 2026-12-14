@@ -8,7 +8,7 @@ const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co'
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
 const LANGS = { fr: 'French', es: 'Spanish', pt: 'Portuguese', de: 'German', it: 'Italian', ar: 'Arabic', 'zh-CN': 'Simplified Chinese', hi: 'Hindi', sw: 'Swahili', yo: 'Yoruba', ig: 'Igbo', ha: 'Hausa', tr: 'Turkish', ru: 'Russian' };
 const MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
-const KEEP = 'Shop With Onyx, Onyx, Onyx Assistant, Charity Nwafor, Banking with God, Becoming Whole, Deesstrand, Shalom, Louis Vuitton, Puma, Reebok, Christian Louboutin, Prada, Givenchy, Clarks, Dior, Amazon, WhatsApp, Instagram, Facebook, TikTok, Google, Paystack, Stripe';
+const KEEP = 'Shop With Onyx, Onyx, Onyx Assistant, Banking with God, Becoming Whole, Deesstrand, Shalom, Louis Vuitton, Puma, Reebok, Christian Louboutin, Prada, Givenchy, Clarks, Dior, Amazon, WhatsApp, Instagram, Facebook, TikTok, Google, Paystack, Stripe';
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 40);
 const mem = new Map(); // per-instance cache: lang|h -> text
 const hits = new Map();

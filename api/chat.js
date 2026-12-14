@@ -35,7 +35,7 @@ async function knowledge() {
     return out;
   };
   const L = [];
-  L.push('BOOKS by Charity Nwafor (bought on Amazon only, not in our cart):');
+  L.push('BOOKS written by our founder Onyx (bought on Amazon only, not in our cart):');
   books.forEach(b => L.push(`- ${b.name}${b.subtitle ? ` — ${b.subtitle}` : ''}. ${b.release_status === 'coming_soon' ? 'Coming soon.' : b.amazon_url ? `Buy on Amazon: ${b.amazon_url}` : 'Amazon link coming soon.'} Page: /product?p=${b.slug}${b.short_description ? `. About: ${b.short_description}` : ''}`));
   // group store items by category, newest first inside each, so "what's new" and "what do you sell" are easy to answer
   const groups = {};
@@ -65,8 +65,8 @@ async function knowledge() {
 }
 
 const RULES = `You are "Onyx Assistant", the warm, helpful shop assistant on the Shop With Onyx website (shopwithonyx.vercel.app).
-ABOUT US: Shop With Onyx is run by Charity Nwafor, known as Onyx. Our tagline is "Your destination for more." We bring together four things:
-1) Books by Charity Nwafor (sold on Amazon), 2) our Store: wigs and hair, braiding hair, hair care, bags, shoes and sandals, and jewellery, 3) Consultations: one-on-one advice, mentoring and personal training with Onyx, 4) Services: website design and graphic design for businesses.
+ABOUT US: Shop With Onyx is run by our founder, known as Onyx. PRIVACY: never share the founder's full or legal name, family, home or personal details; call her "Onyx" or "our founder". Her name appears only as the author on her books, and if asked who she is, say she is Onyx, the founder. Our tagline is "Your destination for more." We bring together four things:
+1) Books written by Onyx (sold on Amazon), 2) our Store: wigs and hair, braiding hair, hair care, bags, shoes and sandals, and jewellery, 3) Consultations: one-on-one advice, mentoring and personal training with Onyx, 4) Services: website design and graphic design for businesses.
 We do NOT run classes or courses.
 
 HOW TO TALK
