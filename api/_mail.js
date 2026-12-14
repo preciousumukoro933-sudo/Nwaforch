@@ -37,10 +37,20 @@ export function layout(title, bodyHtml, footer = '') {
 }
 export const rows = pairs => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">${pairs.filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)).map(([k, v]) => `<tr><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7;color:#6B5D64;width:40%;vertical-align:top">${h(k)}</td><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7;vertical-align:top">${Array.isArray(v) ? v.map(h).join(', ') : h(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
 
+// Records each send (no passwords) so problems can be checked in the database.
+function logMail(subject, ok, info) {
+  const url = (env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co') + '/rest/v1/mail_log';
+  const key = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
+  return fetch(url, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ subject: String(subject || '').slice(0, 250), ok, info: String(info || '').slice(0, 550) }) }).catch(() => {});
+}
+const cfg = () => `host=${env('SMTP_HOST') || '(brevo default)'} user=${env('SMTP_USER') ? env('SMTP_USER').replace(/^(.{3}).*(@.*)$/, '$1…$2') : '(missing)'} pass=${env('SMTP_PASS') ? env('SMTP_PASS').length + ' chars' : '(missing)'} from=${FROM}`;
+
 export async function sendMail({ to, subject, html, replyTo }) {
-  const t = transport(); if (!t) return { skipped: true };
+  const t = transport(); if (!t) { await logMail(subject, false, 'not configured: ' + cfg()); return { skipped: true }; }
   try {
     await t.sendMail({ from: { name: 'Shop With Onyx', address: FROM }, to, subject, html, replyTo });
+    await logMail(subject, true, 'to ' + [].concat(to).length + ' · ' + cfg());
     return { ok: true };
-  } catch (e) { console.error('mail failed', subject, e && e.message); return { error: e && e.message }; }
+  } catch (e) { console.error('mail failed', subject, e && e.message); await logMail(subject, false, String((e && e.message) || e) + ' · ' + cfg()); return { error: e && e.message }; }
 }

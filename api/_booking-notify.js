@@ -14,9 +14,9 @@ const btn = (url, label) => `<p style="margin:20px 0 0"><a href="${url}" style="
 
 export async function sendPending(req) {
   const key = serverKey();
-  if (!key || !mailReady()) return { ok: false, reason: 'not configured' };
+  if (!key || !mailReady()) { await fetch(`${SB_URL}/rest/v1/mail_log`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ subject: 'pending check', ok: false, info: `server key ${key ? 'ok' : 'MISSING (GROQ_API_KEY)'}, mail ${mailReady() ? 'ok' : 'NOT configured'}` }) }).catch(() => {}); return { ok: false, reason: 'not configured' }; }
   const r = await rpc('notify_claim_pending', { p_key: key }).catch(() => null);
-  if (!r || !r.ok) return { ok: false, reason: 'lookup failed' };
+  if (!r || !r.ok) { const t = r ? await r.text().catch(() => '') : 'no response'; await fetch(`${SB_URL}/rest/v1/mail_log`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ subject: 'pending lookup', ok: false, info: String(t).slice(0, 500) }) }).catch(() => {}); return { ok: false, reason: 'lookup failed' }; }
   const { bookings = [], messages = [] } = await r.json();
   const base = site(req); let sent = 0, failed = 0;
   const release = (kind, id) => rpc('notify_release', { p_key: key, p_kind: kind, p_id: id }).catch(() => {});
