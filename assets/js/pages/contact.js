@@ -18,6 +18,7 @@
     if (message.length < 5) return (out.className = 'form-msg err full', out.textContent = 'Please write your message.');
     const btn = e.target.querySelector('[type=submit]'); btn.classList.add('is-busy');
     const { error } = await sb.from('contact_messages').insert({ name, email, topic: $('#cTopic').value, message });
+    if (!error) await fetch('/api/notify?a=message', { method: 'POST', keepalive: true }).catch(() => {});
     btn.classList.remove('is-busy');
     if (error) { out.className = 'form-msg err full'; out.textContent = 'We couldn’t send your message. Please try again.'; return; }
     e.target.reset(); out.className = 'form-msg ok full'; out.textContent = 'Thank you. Your message has been sent and we’ll reply by email.';

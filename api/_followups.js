@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { send, env } from './_lib.js';
 import { sendMail, layout, h, ORDER_TO, mailReady } from './_mail.js';
 import { SB_URL, SB_KEY, siteUrl } from './_admin.js';
+import { sendPending } from './_booking-notify.js';
 
 const serverKey = () => { const g = env('GROQ_API_KEY'); return g ? 'swo-tr:' + crypto.createHash('sha256').update('swo-translations|' + g).digest('hex') : ''; };
 const rpc = (fn, body) => fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -13,6 +14,7 @@ const DEF = {
 };
 
 export default async function followups(req, res) {
+  const pending = await sendPending(req).catch(() => null); // safety net for bookings and messages
   const key = serverKey();
   if (!key || !mailReady()) return send(res, 200, { ok: false, reason: 'not configured' });
   const r = await rpc('followups_due', { p_key: key }).catch(() => null);
@@ -35,5 +37,5 @@ export default async function followups(req, res) {
     const m = await sendMail({ to: o.email, replyTo: ORDER_TO[0], subject: `${title} (${o.order_number})`, html });
     if (m.ok) sent++;
   }
-  return send(res, 200, { ok: true, due: due.length, sent });
+  return send(res, 200, { ok: true, due: due.length, sent, pending });
 }

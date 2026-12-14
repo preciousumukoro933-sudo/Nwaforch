@@ -1252,3 +1252,18 @@ h3{font-weight:700}
 /* final logo: glossy bag mark (no square behind it) */
 .brand .brand-mark{border-radius:0!important;object-fit:contain;width:46px!important;height:46px!important}
 @media(max-width:600px){.brand .brand-mark{width:40px!important;height:40px!important}}
+
+/* v14: admin menu on phones = one button that opens a vertical list */
+.ad-toggle{display:none}
+@media (max-width:860px){
+  .admin-nav .ad-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:700 16px var(--sans);text-align:left}
+  .admin-nav .ad-toggle span{flex:1}
+  .admin-nav .ad-toggle small{font:600 12px var(--sans);opacity:.75;display:flex;align-items:center;gap:6px}
+  .admin-nav .ad-toggle small i{width:8px;height:8px;border-radius:50%;background:var(--berry)}
+  .admin-nav .ad-toggle svg{transition:transform .2s}
+  .admin-nav.open .ad-toggle svg{transform:rotate(180deg)}
+  .admin-nav .ad-links{display:none;flex-direction:column;overflow:visible;gap:2px;margin-top:8px;max-height:calc(100svh - var(--head) - 90px);overflow-y:auto}
+  .admin-nav.open .ad-links{display:flex}
+  .admin-nav .ad-links button{padding:13px 14px;font-size:15px;white-space:normal}
+  .admin-nav .ad-links button em{margin-left:auto}
+}
