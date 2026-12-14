@@ -12,10 +12,11 @@
     reviews: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     consult: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     delivery: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',
+    words: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7M9 12h5"/>',
     subscribers: '<path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['bookings', 'Consultations'], ['products', 'Products'], ['prices', 'Quick prices & stock'], ['messages', 'Messages'], ['consult', 'Consultation types'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
+  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['bookings', 'Consultations'], ['products', 'Products'], ['prices', 'Quick prices & stock'], ['messages', 'Messages'], ['words', 'Word for today'], ['consult', 'Consultation types'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
   let badges = {}, liveTimer = null;
   const ORDER_ST = ['new', 'confirmed', 'pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
   const LABEL = { new: 'New order', confirmed: 'Confirmed', in_discussion: 'In discussion', quoted: 'Quote sent', accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', declined: 'Declined', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
@@ -390,6 +391,43 @@
       const { data, error } = await sb.from('contact_messages').select('*').order('handled').order('created_at', { ascending: false }); if (error) throw error;
       P.innerHTML = `<h2 style="margin-bottom:20px">Messages</h2>${data.length ? data.map(m => `<div class="admin-card"><div class="row"><div><strong>${esc(m.name)}</strong> · <a href="mailto:${esc(m.email)}" style="text-decoration:underline">${esc(m.email)}</a><div class="tiny">${esc(m.topic || '')} · ${new Date(m.created_at).toLocaleString()}</div></div>${m.handled ? '<span class="pill paid">Done</span>' : '<span class="pill requested">New</span>'}</div><p style="margin:12px 0;white-space:pre-line">${esc(m.message)}</p><div class="admin-row-actions"><a class="btn sm" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: your message to Shop With Onyx')}">Reply by email</a><button class="btn sm ghost" data-done="${m.id}" data-v="${!m.handled}">${m.handled ? 'Mark as new' : 'Mark as done'}</button></div></div>`).join('') : '<div class="admin-card"><p class="muted">No messages yet.</p></div>'}`;
       $$('[data-done]').forEach(b => b.onclick = async () => { await sb.from('contact_messages').update({ handled: b.dataset.v === 'true' }).eq('id', b.dataset.done); V.messages(); });
+    },
+    async words(startArg) {
+      const iso = d => d.toLocaleDateString('en-CA');
+      const start = /^\d{4}-\d{2}-\d{2}$/.test(startArg || '') ? new Date(startArg + 'T12:00:00') : new Date();
+      const days = [...Array(7)].map((_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return iso(d); });
+      const today = iso(new Date());
+      const [{ data: week, error }, { data: past }] = await Promise.all([
+        sb.from('daily_words').select('*').gte('publish_on', days[0]).lte('publish_on', days[6]),
+        sb.from('daily_words').select('publish_on,title').lt('publish_on', days[0]).order('publish_on', { ascending: false }).limit(10)]);
+      if (error) throw error;
+      const by = Object.fromEntries((week || []).map(w => [w.publish_on, w]));
+      const label = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+      const shift = k => { const d = new Date(days[0] + 'T12:00:00'); d.setDate(d.getDate() + k); return iso(d); };
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:8px"><h2>Word for today</h2><a class="btn sm ghost" href="/word" target="_blank" rel="noopener">View on website ↗</a></div>
+        <p class="muted" style="margin-bottom:18px">Plan a whole week at once. Each day the website shows that day’s word automatically: a small pop-up on the home page and a full page. Empty days keep showing the most recent word.</p>
+        <div class="wk-nav"><a class="btn sm ghost" href="#words/${shift(-7)}">← Previous week</a><b>${esc(label(days[0]))} – ${esc(label(days[6]))}</b><a class="btn sm ghost" href="#words/${shift(7)}">Next week →</a></div>
+        <form id="wkForm" class="wk-grid">${days.map(d => { const w = by[d] || {}; return `<fieldset class="wk-day${d === today ? ' is-today' : ''}" data-d="${d}"><legend>${esc(label(d))}${d === today ? ' <em>Today</em>' : ''}${w.id ? ' <i>Saved</i>' : ''}</legend>
+          <input class="input" name="t" maxlength="120" placeholder="Title, e.g. You are enough" value="${esc(w.title || '')}">
+          <textarea class="textarea" name="b" maxlength="4000" rows="4" placeholder="Write the word of encouragement…">${esc(w.body || '')}</textarea>
+          <input class="input" name="r" maxlength="120" placeholder="Bible verse or quote source (optional)" value="${esc(w.reference || '')}"></fieldset>`; }).join('')}
+          <div class="wk-save"><p class="muted tiny">To remove a day, clear its title and message, then save.</p><button class="btn" type="submit" id="wkBtn">Save the week</button></div></form>
+        ${past && past.length ? `<h3 style="margin:34px 0 12px">Earlier words</h3><div class="wk-past">${past.map(x => `<a href="/word?d=${x.publish_on}" target="_blank" rel="noopener"><small>${esc(label(x.publish_on))}</small><b>${esc(x.title)}</b></a>`).join('')}</div>` : ''}`;
+      $('#wkForm').onsubmit = async e => {
+        e.preventDefault(); const btn = $('#wkBtn'); const up = [], del = [];
+        for (const f of $$('#wkForm .wk-day')) {
+          const d = f.dataset.d, t = f.querySelector('[name=t]').value.trim(), b = f.querySelector('[name=b]').value.trim(), r = f.querySelector('[name=r]').value.trim();
+          if (!t && !b) { if (by[d]) del.push(d); continue; }
+          if (t.length < 2 || b.length < 5) { toast(`${label(d)}: please add both a title and a message.`, { type: 'error' }); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+          up.push({ publish_on: d, title: t, body: b, reference: r || null, updated_at: new Date().toISOString() });
+        }
+        btn.classList.add('is-busy'); btn.disabled = true;
+        try {
+          if (up.length) { const { error } = await sb.from('daily_words').upsert(up, { onConflict: 'publish_on' }); if (error) throw error; }
+          if (del.length) { const { error } = await sb.from('daily_words').delete().in('publish_on', del); if (error) throw error; }
+          toast(up.length || del.length ? 'Saved! The website will change the word each day.' : 'Nothing to save yet.'); route();
+        } catch (err) { errOut(err); btn.classList.remove('is-busy'); btn.disabled = false; }
+      };
     },
     async subscribers() {
       const { data, error } = await sb.from('newsletter_subscribers').select('email,created_at').order('created_at', { ascending: false }); if (error) throw error;

@@ -3,7 +3,7 @@ import { env } from './_lib.js';
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
 const SITE = 'https://shopwithonyx.vercel.app';
-const PAGES = [['/', '1.0', 'daily'], ['/shop', '0.9', 'daily'], ['/books', '0.8', 'weekly'], ['/consultation', '0.8', 'weekly'], ['/services', '0.7', 'monthly'], ['/start-project', '0.6', 'monthly'], ['/about', '0.6', 'monthly'], ['/contact', '0.6', 'monthly'], ['/track', '0.4', 'monthly'], ['/terms', '0.3', 'yearly'], ['/privacy', '0.3', 'yearly']];
+const PAGES = [['/', '1.0', 'daily'], ['/shop', '0.9', 'daily'], ['/books', '0.8', 'weekly'], ['/consultation', '0.8', 'weekly'], ['/word', '0.7', 'daily'], ['/services', '0.7', 'monthly'], ['/start-project', '0.6', 'monthly'], ['/about', '0.6', 'monthly'], ['/contact', '0.6', 'monthly'], ['/track', '0.4', 'monthly'], ['/terms', '0.3', 'yearly'], ['/privacy', '0.3', 'yearly']];
 const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export default async function handler(req, res) {
   let prods = [];

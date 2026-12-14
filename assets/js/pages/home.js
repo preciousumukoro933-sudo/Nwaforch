@@ -62,4 +62,19 @@
     if (error && !/duplicate|unique/i.test(error.message)) { msg.className = 'form-msg err'; msg.textContent = 'Something went wrong. Please try again.'; return; }
     msg.className = 'form-msg ok'; msg.textContent = 'You’re in! We’ll be in touch.'; e.target.reset();
   });
+
+  /* ---------- Word for today: small pop-up, once per word ---------- */
+  (async () => {
+    const today = new Date().toLocaleDateString('en-CA');
+    const { data } = await sb.from('daily_words').select('id,publish_on,title,body').lte('publish_on', today).order('publish_on', { ascending: false }).limit(1);
+    const w = data && data[0]; if (!w) return;
+    let seen = ''; try { seen = localStorage.getItem('swo_word_seen') || ''; } catch {}
+    if (seen === w.id) return;
+    await new Promise(r => setTimeout(r, 2500));
+    const el = document.createElement('aside'); el.className = 'word-pop'; el.setAttribute('aria-label', 'Word for today');
+    el.innerHTML = `<button class="word-x" type="button" aria-label="Close">×</button><p class="word-eye">✨ Word for today</p><b>${esc(w.title)}</b><span>${esc(w.body.slice(0, 120))}${w.body.length > 120 ? '…' : ''}</span><a class="btn sm" href="/word">Read today’s word →</a>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+    const done = () => { try { localStorage.setItem('swo_word_seen', w.id); } catch {} el.classList.remove('in'); setTimeout(() => el.remove(), 400); };
+    el.querySelector('.word-x').onclick = done; el.querySelector('a').addEventListener('click', () => { try { localStorage.setItem('swo_word_seen', w.id); } catch {} });
+  })();
 })();

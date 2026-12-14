@@ -381,7 +381,7 @@
     const socials = [c.instagram && `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>`, c.tiktok && `<a href="${esc(c.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICON.tt}</a>`, c.facebook && `<a href="${esc(c.facebook)}" target="_blank" rel="noopener" aria-label="Facebook">${ICON.fb}</a>`, wa && `<a href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`].filter(Boolean).join('');
     return `<div class="wrap"><div class="foot-top">
       <div class="foot-brand"><span class="brand light"><img class="brand-mark" src="/assets/img/brand/mark.png?v=6" alt="" width="40" height="40"><img class="brand-word" src="/assets/img/brand/wordmark-dark.svg?v=6" alt="Shop With Onyx" width="134" height="75"></span><small>${CFG.tagline}</small><p style="margin-top:18px;max-width:36ch">We bring together books, hair and beauty, and website and design services, all in one place.</p>${socials ? `<div class="socials">${socials}</div>` : ''}</div>
-      <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/about">About us</a></li></ul></div>
+      <div><h4>What we do</h4><ul>${DIVISIONS.map(d => `<li><a href="${d.href}">${d.name}</a></li>`).join('')}<li><a href="/word">Word for today</a></li><li><a href="/about">About us</a></li></ul></div>
       <div><h4>Your account</h4><ul><li><a href="/account">My account</a></li><li><a href="/track">Track order</a></li><li><a href="/wishlist">Wishlist</a></li><li><a href="/start-project">Start a project</a></li><li><a href="/consultation">Book a consultation</a></li></ul></div>
       <div><h4>Contact us</h4><ul>${contact}</ul></div>
     </div>

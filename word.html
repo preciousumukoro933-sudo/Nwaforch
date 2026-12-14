@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word for Today | Shop With Onyx</title>
+<meta name="description" content="A short word of encouragement from Onyx, new every day. Take a moment for yourself.">
+<link rel="canonical" href="https://shopwithonyx.vercel.app/word">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shop With Onyx">
+<meta property="og:url" content="https://shopwithonyx.vercel.app/word">
+<meta property="og:locale" content="en_NG">
+<meta property="og:title" content="Word for Today | Shop With Onyx">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://shopwithonyx.vercel.app/assets/img/brand/og-image.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shop With Onyx: Your destination for more.">
+<meta name="twitter:image" content="https://shopwithonyx.vercel.app/assets/img/brand/og-image.jpg?v=5">
+<meta property="og:description" content="A short word of encouragement from Onyx, new every day. Take a moment for yourself.">
+<meta name="theme-color" content="#2A0D21">
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png?v=5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onyx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="icon" href="/favicon.ico?v=5" sizes="any">
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="icon" href="/assets/img/brand/favicon-64.png?v=5" type="image/png">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/store.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body data-page="word">
+<main id="main">
+<section class="page-top word-top"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Word for today</span></nav><p class="eyebrow" id="wDate">Word for today</p><h1 id="wTitle">Word for <em>today</em></h1></div></section>
+<section class="section"><div class="wrap word-wrap">
+  <article class="word-card" id="wBody"><div class="skel" style="height:220px"></div></article>
+  <div class="word-share" id="wShare" hidden><button class="btn ghost sm" id="wCopy" type="button">Share this word</button><a class="link" href="/shop">Visit the store <span class="arrow">→</span></a></div>
+  <div class="word-past" id="wPast" hidden><h2>Earlier words</h2><div id="wList"></div></div>
+</div></section>
+</main>
+<script src="/assets/vendor/supabase.js"></script>
+<script src="/assets/js/core.js"></script>
+<script src="/assets/js/pages/word.js"></script>
+</body>
+</html>
