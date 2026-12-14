@@ -1267,3 +1267,7 @@ h3{font-weight:700}
   .admin-nav .ad-links button{padding:13px 14px;font-size:15px;white-space:normal}
   .admin-nav .ad-links button em{margin-left:auto}
 }
+
+/* v15: official logo lockup = bag | thin gold line | Shop with Onyx */
+.brand .brand-mark + .brand-word{border-left:2px solid #F7B731;padding-left:10px;margin-left:2px}
+.brand .brand-mark{object-fit:contain}

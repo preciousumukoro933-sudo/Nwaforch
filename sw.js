@@ -1,8 +1,8 @@
 /* Shop With Onyx service worker: makes the site installable and fast on repeat visits.
    Pages: network first (always fresh), fall back to cache when offline.
    Assets: cache first, refreshed in the background. Never caches API, payments or Supabase. */
-const VERSION = 'swo-v20';
-const CORE = ['/', '/offline', '/assets/css/store.css', '/assets/css/pages.css', '/assets/js/core.js', '/assets/vendor/supabase.js', '/assets/img/brand/mark.png?v=5', '/assets/img/brand/wordmark.svg', '/assets/img/brand/icon-192.png?v=5'];
+const VERSION = 'swo-v21';
+const CORE = ['/', '/offline', '/assets/css/store.css', '/assets/css/pages.css', '/assets/js/core.js', '/assets/vendor/supabase.js', '/assets/img/brand/mark.png?v=6', '/assets/img/brand/wordmark.svg?v=6', '/assets/img/brand/icon-192.png?v=6'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
