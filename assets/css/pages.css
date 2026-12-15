@@ -1348,3 +1348,7 @@ h3{font-weight:700}
 @media (max-width:600px){.book-marquee.still .marquee-track>.book{width:100%;max-width:360px}}
 .shop-all-btn{background:linear-gradient(135deg,#7A1043,#4a0a2a);border:0;color:#fff;box-shadow:0 16px 34px -14px rgba(122,16,67,.75)}
 .shop-all-btn:hover{background:linear-gradient(135deg,#8a1045,#5a0f34);color:#fff;transform:translateY(-2px)}
+
+/* v21: project form – country first, budgets in USD + local */
+.pj-country{margin-top:18px;max-width:420px}.pj-country small{display:block;margin-top:6px}
+#budget button{display:grid;gap:2px;text-align:left}#budget button b{font-weight:700}#budget button small{font-size:12px;opacity:.75;font-weight:500}
