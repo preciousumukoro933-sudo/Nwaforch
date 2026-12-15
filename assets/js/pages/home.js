@@ -26,10 +26,20 @@
   $('#newTrack').innerHTML = skeletonCards(6); if ($('#newTrack2')) $('#newTrack2').innerHTML = skeletonCards(6);
   
 
+  let mix = null;
   function render(list) {
     const books = list.filter(p => p.category.slug === 'books');
     const hair = list.filter(p => p.category.slug === 'hair');
-    const newest = [...list].filter(p => p.category.slug !== 'books' && p.release_status !== 'coming_soon').sort((a, b) => (b.is_placeholder === false) - (a.is_placeholder === false) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 28);
+    // Moving products: a fresh mix every visit, and never the same first product as last time
+    const pool = [...list].filter(p => p.category.slug !== 'books' && p.release_status !== 'coming_soon');
+    if (!mix) {
+      let last = ''; try { last = localStorage.getItem('swo_first_seen') || ''; } catch {}
+      mix = [...pool]; for (let i = mix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mix[i], mix[j]] = [mix[j], mix[i]]; }
+      const withPhoto = mix.findIndex(p => p.id !== last && p.images && p.images.length);
+      if (withPhoto > 0) mix.unshift(mix.splice(withPhoto, 1)[0]);
+      try { if (mix[0]) localStorage.setItem('swo_first_seen', mix[0].id); } catch {}
+    }
+    const newest = mix.filter(p => pool.includes(p)).slice(0, 28);
     const rowA = newest.filter((_, i) => i % 2 === 0), rowB = newest.filter((_, i) => i % 2 === 1);
     const fill = (id, row) => { const el = $(id); if (!el) return; if (!row.length) { el.closest('.mq-wrap, .marquee').hidden = true; return; }
       const reps = Math.max(1, Math.ceil(7 / row.length)), set = Array.from({ length: reps }, () => row).flat(), loop = [...set, ...set];
@@ -41,11 +51,9 @@
         <div class="book-info"><h3>${esc(p.name)}</h3><p class="it">${esc(p.subtitle || (p.release_status === 'coming_soon' ? 'Coming soon' : ''))}</p>
           <div class="book-acts">${buyBlock(p).replace('class="btn"', 'class="btn light sm"').replace('class="btn" disabled', 'class="btn sm" disabled')}<a class="link" href="/product?p=${esc(p.slug)}" style="color:#fff"${hidden ? ' tabindex="-1"' : ''}>Details</a></div></div>
       </article>`;
-    if (sortedBooks.length) {
-      const reps = Math.max(1, Math.ceil(6 / sortedBooks.length));
-      const set = Array.from({ length: reps }, () => sortedBooks).flat();
-      $('#bookRow').innerHTML = set.map((p, i) => bookCard(p, i >= sortedBooks.length)).join('') + set.map(p => bookCard(p, true)).join('');
-      $('#bookRow').style.setProperty('--dur', Math.max(32, set.length * 7) + 's');
+    if (sortedBooks.length) { // each book shown once, no scrolling
+      $('#bookRow').innerHTML = sortedBooks.map(p => bookCard(p, false)).join('');
+      $('#bookMarquee').classList.add('still');
     }
     initReveal();
   }
