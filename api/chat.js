@@ -36,7 +36,7 @@ async function knowledge() {
   };
   const L = [];
   L.push('BOOKS written by our founder Onyx (bought on Amazon only, not in our cart):');
-  books.forEach(b => L.push(`- ${b.name}${b.subtitle ? ` — ${b.subtitle}` : ''}. ${b.release_status === 'coming_soon' ? 'Coming soon.' : b.amazon_url ? `Buy on Amazon: ${b.amazon_url}` : 'Amazon link coming soon.'} Page: /product?p=${b.slug}${b.short_description ? `. About: ${b.short_description}` : ''}`));
+  books.forEach(b => L.push(`- ${b.name}${b.subtitle ? ` — ${b.subtitle}` : ''}. ${b.release_status === 'coming_soon' ? 'Coming soon. Open for PRE-ORDER: tap "Pre-order now" on the book page (sign-in needed, nothing to pay today; they are among the first to get it at launch and the price and payment are agreed by email).' : b.amazon_url ? `Buy on Amazon: ${b.amazon_url}` : 'Amazon link coming soon.'} Page: /product?p=${b.slug}${b.short_description ? `. About: ${b.short_description}` : ''}`));
   // group store items by category, newest first inside each, so "what's new" and "what do you sell" are easy to answer
   const groups = {};
   store.forEach(p => { const c = p.category ? p.category.name : 'Store'; (groups[c] = groups[c] || { sort: p.category ? p.category.sort : 99, items: [] }).items.push(p); });

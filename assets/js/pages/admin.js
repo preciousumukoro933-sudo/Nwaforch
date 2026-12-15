@@ -186,11 +186,11 @@
       $$('[data-delimg]').forEach(b => b.onclick = async () => { const { error } = await sb.from('product_images').delete().eq('id', b.dataset.delimg); if (error) return errOut(error); invalidate(); V.product(id); });
     },
     async orders(filter) {
-      let q = sb.from('orders').select('id,order_number,created_at,full_name,email,status,total,currency').order('created_at', { ascending: false }).limit(200);
+      let q = sb.from('orders').select('id,order_number,created_at,full_name,email,status,total,currency,is_preorder').order('created_at', { ascending: false }).limit(200);
       if (filter) q = q.eq('status', filter);
       const { data, error } = await q; if (error) throw error;
       P.innerHTML = `<div class="sec-head" style="margin-bottom:20px"><h2>Orders</h2><select class="select" id="of" style="width:auto"><option value="">All statuses</option>${ORDER_ST.map(s => `<option value="${s}" ${s === filter ? 'selected' : ''}>${LABEL[s]}</option>`).join('')}</select></div>
-        <div class="admin-card" style="overflow-x:auto">${data.length ? `<table class="table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>${data.map(o => `<tr><td><strong>${esc(o.order_number)}</strong></td><td>${new Date(o.created_at).toLocaleDateString()}</td><td>${esc(o.full_name)}<div class="tiny">${esc(o.email)}</div></td><td>${pill(o.status)}</td><td>${money(o.total, o.currency)}</td><td style="text-align:right"><a class="link" href="#order/${o.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No orders yet.</p>'}</div>`;
+        <div class="admin-card" style="overflow-x:auto">${data.length ? `<table class="table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>${data.map(o => `<tr><td><strong>${esc(o.order_number)}</strong>${o.is_preorder ? ' <span class="pre-tag">Pre-order</span>' : ''}</td><td>${new Date(o.created_at).toLocaleDateString()}</td><td>${esc(o.full_name)}<div class="tiny">${esc(o.email)}</div></td><td>${pill(o.status)}</td><td>${money(o.total, o.currency)}</td><td style="text-align:right"><a class="link" href="#order/${o.id}">Open</a></td></tr>`).join('')}</tbody></table>` : '<p class="muted">No orders yet.</p>'}</div>`;
       $('#of').onchange = e => { location.hash = 'orders' + (e.target.value ? '/' + e.target.value : ''); };
     },
     async order(id) {
@@ -200,7 +200,7 @@
       const unpriced = o.items.some(i => i.unit_price === null);
       const wa = String(o.phone || '').replace(/\D/g, '');
       const NEXT = { new: 'confirmed', confirmed: 'shipped', pending_payment: 'paid', paid: 'processing', processing: 'shipped', shipped: 'out_for_delivery', out_for_delivery: 'delivered' };
-      P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><div><h2>${esc(o.order_number)}</h2><p class="muted">${new Date(o.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>${pill(o.status)}</div>
+      P.innerHTML = `<a class="link" href="#orders">← Orders</a><div class="sec-head" style="margin:18px 0 20px"><div><h2>${esc(o.order_number)}${o.is_preorder ? ' <span class="pre-tag">📚 Pre-order</span>' : ''}</h2><p class="muted">${new Date(o.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>${pill(o.status)}</div>
         <div class="form-grid" style="align-items:start">
           <div class="admin-card"><h3>Customer</h3><div class="pr-list">
             <div class="pr-row"><span>Name</span><b>${esc(o.full_name || '')}</b></div><div class="pr-row"><span>Email</span><b>${esc(o.email || '')}</b></div><div class="pr-row"><span>Phone</span><b>${esc(o.phone || '')}</b></div>

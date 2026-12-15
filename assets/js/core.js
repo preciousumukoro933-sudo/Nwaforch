@@ -81,7 +81,7 @@
   }
   const isNew = p => Date.now() - new Date(p.created_at).getTime() < 1000 * 60 * 60 * 24 * 30;
   const availability = (p, vid) => {
-    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? { cls: 'ext', text: 'Coming soon' } : { cls: 'ext', text: p.amazon_url ? 'Available on Amazon' : 'Amazon link coming soon' };
+    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? { cls: 'ext', text: 'Coming soon · open for pre-orders' } : { cls: 'ext', text: p.amazon_url ? 'Available on Amazon' : 'Amazon link coming soon' };
     if (priceOf(p, 'NGN') === null && priceOf(p, 'GBP') === null) return { cls: '', text: 'Available to order' };
     const s = stockOf(p, vid);
     if (s <= 0) return { cls: 'out', text: 'Out of stock' };
@@ -138,7 +138,7 @@
     return ` <span class="usd" translate="no" title="Approximate US dollar price">≈ $${d >= 10 ? Math.round(d).toLocaleString('en-US') : d.toFixed(2)}</span>`;
   }
   function priceHTML(p, vid) {
-    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon</span>' : '<span class="muted">Available on Amazon</span>';
+    if (p.sale_type === 'amazon') return p.release_status === 'coming_soon' ? '<span class="muted">Coming soon · Pre-order now</span>' : '<span class="muted">Available on Amazon</span>';
     const v = priceOf(p, currency, vid);
     if (v === null) return '<span class="muted">Price on request</span>';
     const varies = hasVariants(p) && !vid && new Set(p.variants.map(x => priceOf(p, currency, x.id))).size > 1;
@@ -166,7 +166,7 @@
   /* ---------- product cards ---------- */
   function primaryAction(p) {
     if (p.sale_type === 'amazon') {
-      if (p.release_status === 'coming_soon') return '<button class="btn sm" disabled>Coming soon</button>';
+      if (p.release_status === 'coming_soon') return `<a class="btn sm" href="/checkout?preorder=${esc(p.slug)}">Pre-order</a>`;
       return p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<a class="btn sm" href="/product?p=${esc(p.slug)}">View book</a>`;
     }
     if (priceOf(p) === null && CFG.onlinePayments) return orderBtn(p, 'btn sm');
@@ -411,7 +411,7 @@
 
   /* ---------- quick view ---------- */
   function buyBlock(p) {
-    if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return '<button class="btn" disabled>Coming soon</button>'; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
+    if (p.sale_type === 'amazon') { if (p.release_status === 'coming_soon') return `<a class="btn" href="/checkout?preorder=${esc(p.slug)}">Pre-order now</a>`; return p.amazon_url ? `<a class="btn" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon <span class="arrow">↗</span></a>` : '<button class="btn" disabled>Amazon link coming soon</button>'; }
     if (priceOf(p) === null && CFG.onlinePayments) return orderBtn(p, 'btn', 'Order now on WhatsApp');
     if (hasVariants(p)) return `<a class="btn" href="/product?p=${esc(p.slug)}">Select options</a>`;
     return stockOf(p) > 0 ? `<button class="btn" data-add="${p.id}">Add to cart</button>` : '<button class="btn" disabled>Sold out</button>';

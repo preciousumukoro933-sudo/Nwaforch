@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   const cur = o.currency;
   const itemRows = (o.items || []).map(i => `<tr><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7">${h(i.name)} × ${h(i.quantity)}</td><td style="padding:8px 10px;border-bottom:1px solid #F2E1E7;text-align:right">${i.unit_price === null ? 'Price on request' : money(i.unit_price * i.quantity, cur)}</td></tr>`).join('');
   const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:8px 0 16px">${itemRows}
-    <tr><td style="padding:10px;font-weight:bold">Subtotal${o.has_unpriced ? ' (items with a price)' : ''}</td><td style="padding:10px;text-align:right;font-weight:bold">${money(o.subtotal, cur)}</td></tr></table>`;
+    ${o.is_preorder || (o.has_unpriced && !Number(o.subtotal)) ? '' : `<tr><td style="padding:10px;font-weight:bold">Subtotal${o.has_unpriced ? ' (items with a price)' : ''}</td><td style="padding:10px;text-align:right;font-weight:bold">${money(o.subtotal, cur)}</td></tr>`}</table>`;
   const adminLink = `${site(req)}/admin#orders`;
   // Outside Nigeria: DHL delivery and an approximate total in the customer's own currency
   const abroad = !/^nigeria$/i.test(String(o.country || contact.country || 'Nigeria').trim());
@@ -42,14 +42,14 @@ export default async function handler(req, res) {
 
   const shop = sendMail({
     to: ORDER_TO, replyTo: o.email,
-    subject: `🛍️ New order ${o.order_number} from ${o.name}`,
-    html: layout(`New order ${o.order_number}`, `${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ...intlRows, ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
+    subject: o.is_preorder ? `📚 New PRE-ORDER ${o.order_number} from ${o.name}` : `🛍️ New order ${o.order_number} from ${o.name}`,
+    html: layout(o.is_preorder ? `New pre-order ${o.order_number}` : `New order ${o.order_number}`, `${o.is_preorder ? '<p style="font-size:15px;line-height:1.6;background:#FFF6E5;padding:12px 14px;border-radius:10px"><b>This is a pre-order</b> for a book that isn’t out yet. No payment has been taken. Reply to agree the price and payment, and let them know when it launches.</p>' : ''}${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ...intlRows, ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
       <p style="margin:20px 0 0"><a href="${adminLink}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
       <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the customer. Delivery cost and payment still need to be confirmed with them.</p>`)
   });
   // Nigeria (naira) orders: add a WhatsApp chat button once a number is set in Admin -> Site settings
   let waBtn = '';
-  if (cur !== 'GBP' && !abroad) {
+  if (cur !== 'GBP' && !abroad && !o.is_preorder) {
     try {
       const st = await fetch(`${SB_URL}/rest/v1/settings?key=eq.contact&select=value`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }).then(x => x.json());
       let d = String((st[0] && st[0].value && st[0].value.whatsapp) || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1);
@@ -58,8 +58,10 @@ export default async function handler(req, res) {
   }
   const customer = sendMail({
     to: o.email, replyTo: ORDER_TO[0],
-    subject: `We’ve received your order ${o.order_number}`,
-    html: layout('Thank you for your order!', `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${intlCust}${table}
+    subject: o.is_preorder ? `Your pre-order is confirmed (${o.order_number})` : `We’ve received your order ${o.order_number}`,
+    html: layout(o.is_preorder ? 'You’re on the list! 📚' : 'Thank you for your order!', `${o.is_preorder
+      ? `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, thank you for pre-ordering! Your pre-order <b>${h(o.order_number)}</b> is confirmed, and you’ll be <b>among the first to receive the book</b> as soon as it’s published.</p><p style="font-size:15px;line-height:1.6">You haven’t been charged anything. We’ll email you about the price, delivery and how to pay before the launch.</p>`
+      : `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${intlCust}`}${table}
       <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>${waBtn}`)
   });
   const [m1] = await Promise.all([shop, customer]);

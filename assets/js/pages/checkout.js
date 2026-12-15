@@ -7,10 +7,16 @@
     const root = $('#coRoot');
     const h1 = document.querySelector('.page-top h1'); if (h1) h1.textContent = 'Place your order';
     const crumb = document.querySelector('.page-top .crumbs a'); if (crumb) crumb.textContent = 'Cart';
+    const preSlug = new URLSearchParams(location.search).get('preorder');
     const session = await auth.ready();
-    if (!session) { location.replace('/login?next=/checkout&reason=checkout'); return; }
+    if (!session) { location.replace('/login?next=' + encodeURIComponent('/checkout' + (preSlug ? '?preorder=' + preSlug : '')) + '&reason=checkout'); return; }
     const products = await indexProducts();
-    const lines = cart.items().map(i => { const p = products.find(p => p.id === i.id); return { ...i, p, v: p && i.vid ? p.variants.find(x => x.id === i.vid) : null }; }).filter(l => l.p && l.p.sale_type === 'direct');
+    // Pre-order of a coming-soon book: only that book, the cart is left alone
+    const preP = preSlug ? products.find(p => p.slug === preSlug && p.sale_type === 'amazon' && p.release_status === 'coming_soon') : null;
+    if (preSlug && !preP) { root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Pre-orders for this book are closed</h3><p class="muted">It may already be available. Take a look at our books.</p><a class="btn" href="/books">See books</a></div>'; return; }
+    if (preP) { if (h1) h1.textContent = 'Pre-order: ' + preP.name; if (crumb) { crumb.textContent = 'Books'; crumb.href = '/books'; } }
+    const lines = preP ? [{ id: preP.id, vid: null, qty: 1, p: preP, v: null }]
+      : cart.items().map(i => { const p = products.find(p => p.id === i.id); return { ...i, p, v: p && i.vid ? p.variants.find(x => x.id === i.vid) : null }; }).filter(l => l.p && l.p.sale_type === 'direct');
     if (!lines.length) { root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Your cart is empty</h3><p class="muted">Add something you love, then come back here.</p><a class="btn" href="/shop">Shop now</a></div>'; return; }
     const { data: prof } = await sb.from('profiles').select('full_name,phone').eq('id', session.user.id).maybeSingle();
     const { data: addrs } = await sb.from('addresses').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
@@ -19,7 +25,7 @@
     let sub = 0, unpriced = 0;
     const rows = lines.map(({ p, v, vid, qty, size }) => {
       const pr = priceOf(p, SWO.currency, vid); if (pr === null) unpriced++; else sub += pr * qty;
-      return `<div class="co-line"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b>${v ? `<small>${esc((p.option_name || 'Option') + ': ' + v.label)}</small>` : ''}${size ? `<small>${esc('Size: ' + size)}</small>` : ''}<small>Qty ${qty}</small></div><span>${pr === null ? 'Price on request' : money(pr * qty)}</span></div>`;
+      return `<div class="co-line"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b>${v ? `<small>${esc((p.option_name || 'Option') + ': ' + v.label)}</small>` : ''}${size ? `<small>${esc('Size: ' + size)}</small>` : ''}${preP ? '<small>Pre-order · coming soon</small>' : `<small>Qty ${qty}</small>`}</div><span>${preP ? 'Price by email' : pr === null ? 'Price on request' : money(pr * qty)}</span></div>`;
     }).join('');
     root.innerHTML = `
       <form id="reqForm" class="co-form" novalidate>
@@ -30,11 +36,13 @@
           <div class="field full"><label for="rAddr">Delivery address</label><input class="input" id="rAddr" autocomplete="street-address" value="${esc([a0.line1, a0.line2].filter(Boolean).join(', '))}" placeholder="House number, street, area" required></div>
           <div class="field"><label for="rCity">City / State</label><input class="input" id="rCity" autocomplete="address-level2" value="${esc(a0.city || '')}"></div>
           <div class="field"><label for="rCountry">Country</label><select class="input" id="rCountry" autocomplete="country-name">${SWO.COUNTRIES.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join('')}</select></div>
-          <div class="field full"><label for="rNotes">Notes (optional)</label><textarea class="textarea" id="rNotes" maxlength="1000" placeholder="Colour, length, delivery time or anything else we should know"></textarea></div>
+          ${preP ? '<div class="field"><label for="rCopies">Number of copies</label><select class="input" id="rCopies">' + [1, 2, 3, 4, 5, 10].map(n => `<option>${n}</option>`).join('') + '</select></div>' : ''}
+          <div class="field full"><label for="rNotes">Notes (optional)</label><textarea class="textarea" id="rNotes" maxlength="1000" placeholder="${preP ? 'Anything we should know, e.g. it’s a gift' : 'Colour, length, delivery time or anything else we should know'}"></textarea></div>
         </div>
+        ${preP ? `<div class="notice pre-notice"><b>📚 You’re pre-ordering ${esc(preP.name)}.</b> You won’t pay anything today. You’ll be among the first to receive the book when it launches, and we’ll email you about the price, delivery and payment.</div>` : ''}
         <div class="notice" id="rNotice">We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.</div>
         <p class="form-msg" id="rMsg" role="alert"></p>
-        <button class="btn block" type="submit" id="rBtn">Place order</button>
+        <button class="btn block" type="submit" id="rBtn">${preP ? 'Place pre-order' : 'Place order'}</button>
         <p class="tiny" style="text-align:center">Signed in as ${esc(session.user.email)} · By placing an order you agree to our <a class="link" href="/terms">Terms</a>.</p>
       </form>
       <aside class="summary" aria-label="Order summary"><h3>Your order</h3>${rows}
@@ -42,7 +50,7 @@
         <div class="row local-row" id="rLocal" hidden><span></span><b></b></div>
         <div class="row" id="rShip"><span>Delivery</span><span>Confirmed after you order</span></div>
         <p class="tiny" id="rRate" hidden></p>
-        <a class="link" href="/cart" style="justify-self:center">Edit cart</a></aside>`;
+        ${preP ? `<a class="link" href="/product?p=${esc(preP.slug)}" style="justify-self:center">Back to the book</a>` : '<a class="link" href="/cart" style="justify-self:center">Edit cart</a>'}</aside>`;
     // Country → local currency estimate + DHL note for orders outside Nigeria
     const sel = $('#rCountry'); let local = null;
     const pre = SWO.countryBy(a0.country); if (pre) sel.value = pre[1]; else { sel.value = SWO.currency === 'GBP' ? 'GB' : 'NG'; SWO.geo().then(g => { if (g && !a0.country && SWO.COUNTRIES.some(c => c[1] === g)) { sel.value = g; update(); } }); }
@@ -52,6 +60,7 @@
       $('#rNotice').innerHTML = abroad
         ? `<b>Delivering to ${esc(c[0])}:</b> your items ship from Nigeria by <b>DHL</b>. The DHL fee depends on your address, so we’ll email you the full total (items + DHL) and how to pay before you’re charged anything.`
         : `We’ll email you to confirm ${unpriced ? 'the prices, ' : ''}delivery cost and how to pay. You won’t be charged now.`;
+      $('#rNotice').hidden = !!preP && !abroad;
       $('#rShip').innerHTML = abroad ? '<span>DHL delivery</span><span>Agreed by email</span>' : '<span>Delivery</span><span>Confirmed after you order</span>';
       const box = $('#rLocal'), note = $('#rRate'); local = null;
       if (!sub || cur === baseCur) { box.hidden = true; note.hidden = true; return; }
@@ -72,10 +81,10 @@
       btn.classList.add('is-busy'); btn.disabled = true; m.textContent = '';
       try {
         const { data: { session: s } } = await sb.auth.getSession();
-        const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: cart.items(), contact, currency: SWO.currency, local }) });
+        const r = await fetch('/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.access_token}` }, body: JSON.stringify({ items: preP ? [{ id: preP.id, qty: +$('#rCopies').value || 1 }] : cart.items(), contact, currency: SWO.currency, local: preP ? null : local }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'We couldn’t place your order. Please try again.');
-        cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number) + '&c=' + ($('#rCountry').value === 'NG' ? 'NGN' : 'INT'));
+        if (!preP) cart.clear(); location.replace('/order?n=' + encodeURIComponent(j.order_number) + '&c=' + ($('#rCountry').value === 'NG' ? 'NGN' : 'INT') + (preP ? '&pre=' + encodeURIComponent(preP.name) : ''));
       } catch (err) { m.className = 'form-msg err'; m.textContent = err.message; btn.classList.remove('is-busy'); btn.disabled = false; }
     };
   }

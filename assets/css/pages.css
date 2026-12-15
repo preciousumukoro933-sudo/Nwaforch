@@ -1339,3 +1339,5 @@ h3{font-weight:700}
 /* v19: wider logo → switch to the menu button a little earlier so the nav never overlaps the logo */
 @media (max-width:1180px){.primary-nav,.mega{display:none!important}.menu-btn{display:grid!important}.head-in{grid-template-columns:auto 1fr auto;gap:8px}}
 @media (min-width:1181px) and (max-width:1320px){.primary-nav{gap:14px!important}.head-in{gap:18px}}
+.pre-tag{display:inline-block;background:#FFF6E5;color:#8a5a00;border:1px solid #F6D89A;border-radius:99px;padding:2px 9px;font:700 11px var(--sans);vertical-align:middle;margin-left:6px}
+.pre-notice{background:#FFF6E5;border-color:#F6D89A}

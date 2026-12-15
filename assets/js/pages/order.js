@@ -6,8 +6,8 @@
   if (qs.get('n')) {
     root.innerHTML = `<div style="text-align:center;display:grid;gap:18px;justify-items:center">
       <div class="ok-badge" aria-hidden="true">✓</div>
-      <p class="eyebrow">Order ${esc(qs.get('n'))}</p><h1>Thank you for your order!</h1>
-      <p class="lede" style="max-width:52ch">We’ve received it and sent a confirmation to your email. We’ll contact you soon to confirm delivery and payment.</p>
+      <p class="eyebrow">${qs.get('pre') ? 'Pre-order' : 'Order'} ${esc(qs.get('n'))}</p><h1>${qs.get('pre') ? 'You’re on the list! 📚' : 'Thank you for your order!'}</h1>
+      <p class="lede" style="max-width:52ch">${qs.get('pre') ? `Your pre-order for <b>${esc(qs.get('pre'))}</b> is in. You’ll be among the first to receive it when it launches. We’ve emailed you a confirmation, and we’ll be in touch about the price and payment.` : 'We’ve received it and sent a confirmation to your email. We’ll contact you soon to confirm delivery and payment.'}</p>
       <div id="waBox"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="/account#orders">View my orders</a><a class="btn ghost" href="/shop">Keep shopping</a></div></div>`;
     // Nigeria (naira) orders: offer a quick WhatsApp chat, once a WhatsApp number is set in Admin -> Site settings
