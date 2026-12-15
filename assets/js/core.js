@@ -114,6 +114,60 @@
   let USD_PER_NGN = 0.000723;
   try { const c = JSON.parse(localStorage.getItem('swo_usd') || 'null'); if (c && c.r > 0) USD_PER_NGN = c.r; if (!c || Date.now() - c.t > 12 * 3600e3) throw 0; }
   catch { fetch('https://open.er-api.com/v6/latest/NGN').then(r => r.json()).then(j => { const r = j && j.rates && j.rates.USD; if (r > 0) { USD_PER_NGN = r; try { localStorage.setItem('swo_usd', JSON.stringify({ r, t: Date.now() })); } catch {} } }).catch(() => {}); }
+  /* ---------- smart product search: colours, types, plurals, small typos ---------- */
+  const SYN = [ // words that mean the same thing (a general word like "shoes" matches the whole category instead)
+    ['sneaker', 'sneakers', 'trainer', 'trainers', 'canvas', 'kicks'],
+    ['slipper', 'slippers', 'slide', 'slides', 'sandal', 'sandals', 'palm', 'palms', 'pam', 'pams', 'flip-flop', 'toe-post'],
+    ['loafer', 'loafers', 'oxford', 'oxfords', 'lace-up', 'formal', 'corporate'],
+    ['bag', 'bags', 'handbag', 'handbags', 'purse', 'purses'], ['tote', 'totes', 'shopper'],
+    ['wig', 'wigs', 'unit', 'units'], ['braid', 'braids', 'braiding'], ['curl', 'curls', 'curly'], ['straight', 'bone-straight'],
+    ['oil', 'cream', 'fertilizer', 'fertiliser', 'growth', 'treatment', 'food'],
+    ['jewellery', 'jewelry', 'bracelet', 'earring', 'earrings', 'necklace'],
+    ['book', 'books', 'novel'],
+    ['men', 'mens', 'male', 'man', 'gentlemen', 'guys'], ['women', 'womens', 'ladies', 'lady', 'female', 'woman', 'girls'],
+    ['wine', 'burgundy', 'maroon', 'plum', 'oxblood'], ['red', 'burgundy', 'wine', 'maroon'], ['grey', 'gray', 'silver'],
+    ['white', 'off-white', 'cream', 'ivory'], ['cream', 'beige', 'nude', 'off-white', 'ivory'], ['brown', 'tan', 'chestnut', 'caramel', 'chocolate', 'coffee', 'taupe'],
+    ['pink', 'rose', 'blush'], ['gold', 'golden'], ['blue', 'navy', 'denim'], ['green', 'olive', 'mint'], ['blonde', 'blond', 'honey', 'platinum']
+  ];
+  const CAT_WORDS = { shoes: 'shoe shoes footwear', bags: 'bag bags handbag', hair: 'hair', 'hair-care': 'hair care haircare', books: 'book books', jewellery: 'jewellery jewelry' };
+  const who = p => { const z = p.sizes || [], n = (p.name || '').toLowerCase(); if (z[0] === '41') return 'men mens'; if (/slide|sandal|slipper/.test(n)) return 'women ladies'; return ''; };
+  const STOP = new Set(['a', 'an', 'the', 'and', 'or', 'for', 'with', 'in', 'of', 'to', 'my', 'me', 'i', 'want', 'need', 'show', 'some', 'any', 'please', 'colour', 'color', 'size']);
+  const norm = w => w.replace(/[’']s$/, '').replace(/(ches|shes|sses|xes)$/, m => m.slice(0, -2)).replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
+  const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
+  const hayCache = new WeakMap();
+  function hay(p) {
+    let h = hayCache.get(p); if (h) return h;
+    const det = p.details ? (typeof p.details === 'string' ? p.details : JSON.stringify(p.details)) : '';
+    const strong = [p.name, p.subtitle, (p.variants || []).map(v => v.label).join(' '), CAT_WORDS[p.category && p.category.slug] || (p.category && p.category.name) || '', who(p)].join(' ').toLowerCase();
+    const weak = [p.short_description, p.description, det, p.option_name, (p.sizes || []).join(' ')].join(' ').toLowerCase();
+    const words = s => s.split(/[^a-z0-9&-]+/).filter(Boolean).flatMap(w => [w, norm(w), ...w.split('-')]);
+    h = { strong, weak, sw: new Set(words(strong)), ww: new Set(words(weak)), nw: new Set(words((p.name || '').toLowerCase())) }; hayCache.set(p, h); return h;
+  }
+  function termForms(t) { const n = norm(t), f = new Set([t, n]); SYN.forEach(g => { if (g.includes(t) || g.includes(n)) g.forEach(x => { f.add(x); f.add(norm(x)); }); }); return [...f]; }
+  function matchTerm(h, t) { // 3 = strong word match, 2 = strong partial, 1 = description, 0 = no match
+    const forms = termForms(t);
+    if (forms.some(f => h.nw.has(f))) return 4;
+    if (forms.some(f => h.sw.has(f))) return 3;
+    if (t.length >= 3) { for (const w of h.sw) if (forms.some(f => w.startsWith(f))) return 2; }
+    if (forms.some(f => h.ww.has(f)) || (t.length >= 4 && forms.some(f => h.weak.includes(f)))) return 1;
+    if (t.length >= 5) { for (const w of h.sw) if (lev1(t, w) || lev1(norm(t), w)) return 1; }
+    return 0;
+  }
+  function searchProducts(list, query) {
+    const terms = String(query || '').toLowerCase().split(/[^a-z0-9&-]+/).filter(t => t && !STOP.has(t));
+    if (!terms.length) return list;
+    const out = [];
+    for (const p of list) { const h = hay(p); let score = 0, ok = true;
+      for (const t of terms) { const m = matchTerm(h, t); if (!m) { ok = false; break; } score += m; }
+      if (ok) out.push([score + (h.strong.includes(terms.join(' ')) ? 4 : 0), p]); }
+    if (!out.length && terms.length > 1) { // nothing has every word: offer the closest matches instead
+      const near = [];
+      for (const p of list) { const h = hay(p); let hit = 0, score = 0; for (const t of terms) { const m = matchTerm(h, t); if (m) { hit++; score += m; } } if (hit) near.push([hit * 10 + score, p]); }
+      const r = near.sort((a, b) => b[0] - a[0]).map(x => x[1]); r.partial = true; return r;
+    }
+    return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  }
+
   /* ---------- visitor country + live rates (for shoppers outside Nigeria) ---------- */
   const COUNTRIES = [['Nigeria','NG','NGN'],['United Kingdom','GB','GBP'],['United States','US','USD'],['Ghana','GH','GHS'],['Canada','CA','CAD'],['Ireland','IE','EUR'],['Germany','DE','EUR'],['France','FR','EUR'],['Netherlands','NL','EUR'],['Italy','IT','EUR'],['Spain','ES','EUR'],['Belgium','BE','EUR'],['Uganda','UG','UGX'],['Kenya','KE','KES'],['South Africa','ZA','ZAR'],['Rwanda','RW','RWF'],['Tanzania','TZ','TZS'],['Cameroon','CM','XAF'],['Benin','BJ','XOF'],['Togo','TG','XOF'],['Côte d’Ivoire','CI','XOF'],['Senegal','SN','XOF'],['Gambia','GM','GMD'],['Sierra Leone','SL','SLE'],['Liberia','LR','LRD'],['Egypt','EG','EGP'],['United Arab Emirates','AE','AED'],['Saudi Arabia','SA','SAR'],['Qatar','QA','QAR'],['India','IN','INR'],['China','CN','CNY'],['Australia','AU','AUD'],['New Zealand','NZ','NZD'],['Sweden','SE','SEK'],['Norway','NO','NOK'],['Denmark','DK','DKK'],['Switzerland','CH','CHF'],['Other country','XX','USD']];
   const countryBy = v => { const t = String(v || '').trim().toLowerCase(); return COUNTRIES.find(c => c[0].toLowerCase() === t || c[1].toLowerCase() === t) || (/^(uk|england|scotland|wales|great britain)$/.test(t) ? COUNTRIES[1] : /^(usa|us|america)$/.test(t) ? COUNTRIES[2] : null); };
@@ -367,7 +421,7 @@
     <div class="search-ov" id="searchOv" role="dialog" aria-label="Search" aria-hidden="true">
       <button class="icon-btn close" data-close aria-label="Close search">${ICON.close}</button>
       <form action="/shop" role="search"><input name="q" id="searchInput" placeholder="Search products & books" autocomplete="off"><button class="icon-btn" aria-label="Search">${ICON.search}</button></form>
-      <p class="search-hint">Try “hair oil”, “brush” or “Banking with God”.</p><div class="search-results" id="searchResults"></div>
+      <p class="search-hint">Try “black shoes”, “brown bags”, “wigs” or “Banking with God”.</p><div class="search-results" id="searchResults"></div>
     </div>
     <div class="modal" id="qvModal" role="dialog" aria-modal="true" aria-label="Quick view"><div class="modal-box"><button class="icon-btn modal-close" data-close aria-label="Close">${ICON.close}</button><div id="qvBody"></div></div></div>
     <nav class="bottom-nav" aria-label="Quick links">
@@ -475,7 +529,8 @@
     si.addEventListener('input', async () => {
       const q = si.value.trim().toLowerCase(); const out = $('#searchResults'); if (q.length < 2) { out.innerHTML = ''; return; }
       const l = await indexProducts().catch(() => []);
-      out.innerHTML = l.filter(p => (p.name + ' ' + (p.subtitle || '') + ' ' + p.category.name).toLowerCase().includes(q)).slice(0, 6).map(p => `<a href="/product?p=${esc(p.slug)}"><span class="ph">${art(p)}</span><span style="font:600 14px var(--display);letter-spacing:.04em;text-transform:uppercase">${esc(p.name)}</span><span class="tiny">${priceHTML(p)}</span></a>`).join('') || '<p class="muted">No matches yet.</p>';
+      const found = searchProducts(l, q);
+      out.innerHTML = (found.partial ? `<p class="muted" style="padding:6px 0">No exact match for “${esc(si.value.trim())}”. Here are the closest:</p>` : '') + (found.length ? '' : `<p class="muted" style="padding:6px 0">No matches for “${esc(si.value.trim())}”. Try a colour or type, like “black shoes”, “bags” or “wigs”.</p>`) + found.slice(0, 6).map(p => `<a href="/product?p=${esc(p.slug)}"><span class="ph">${art(p)}</span><span style="font:600 14px var(--display);letter-spacing:.04em;text-transform:uppercase">${esc(p.name)}</span><span class="tiny">${priceHTML(p)}</span></a>`).join('') + (found.length > 6 ? `<a class="link" style="padding:10px 0;display:inline-block" href="/shop?q=${encodeURIComponent(si.value.trim())}">See all ${found.length} results →</a>` : '') || '<p class="muted">No matches yet.</p>';
     });
     const onScroll = () => head.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', onScroll, { passive: true }); onScroll();
     on('cart', () => { paintCounts(); if ($('#bagDrawer').classList.contains('on')) renderMiniCart(); });
@@ -776,6 +831,6 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  window.SWO = { COUNTRIES, countryBy, geo, rates, fmtCur, isLocalOnly, hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  window.SWO = { searchProducts, COUNTRIES, countryBy, geo, rates, fmtCur, isLocalOnly, hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

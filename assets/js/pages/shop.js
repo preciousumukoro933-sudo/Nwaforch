@@ -31,9 +31,9 @@
     const [t, b, c] = COPY[state.cat] || COPY[''];
     $('#shopTitle').innerHTML = t; $('#shopBlurb').textContent = b; $('#crumbHere').textContent = c;
     $$('.chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === state.cat)));
-    const q = state.q.toLowerCase();
-    let list = all.filter(p => (!state.cat || p.category.slug === state.cat)
-      && (!q || [p.name, p.subtitle, p.short_description, p.category.name].join(' ').toLowerCase().includes(q))
+    const q = state.q.trim();
+    const found = q ? SWO.searchProducts(all, q) : all;
+    let list = found.filter(p => (!state.cat || p.category.slug === state.cat)
       && (!state.stock || (p.sale_type === 'amazon' ? (!!p.amazon_url && p.release_status !== 'coming_soon') : SWO.stockOf(p) > 0)));
     const pv = p => { const v = priceOf(p); return v === null ? null : v; };
     const cmp = {
@@ -42,10 +42,10 @@
       'price-asc': (a, b) => (pv(a) ?? Infinity) - (pv(b) ?? Infinity),
       'price-desc': (a, b) => (pv(b) ?? -Infinity) - (pv(a) ?? -Infinity)
     }[state.sort];
-    list = [...list].sort(cmp);
-    $('#count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
+    if (!(q && state.sort === 'new')) list = [...list].sort(cmp); // with a search, the best matches come first
+    $('#count').textContent = found.partial && list.length ? `No exact match for “${q}”. Showing the closest ${list.length}` : `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
     $('#grid').innerHTML = list.length ? list.map(cardHTML).join('')
-      : `<div class="empty" style="grid-column:1/-1"><h3>Nothing matches yet</h3><p class="muted">Try a different search or clear your filters.</p><button class="btn sm ghost" id="clearF">Clear filters</button></div>`;
+      : `<div class="empty" style="grid-column:1/-1"><h3>Nothing matches yet</h3><p class="muted">Try a colour or a type, like “black shoes”, “brown bags” or “wigs”, or clear your filters.</p><button class="btn sm ghost" id="clearF">Clear filters</button></div>`;
     $$('#grid .card').forEach((c, i) => { c.setAttribute('data-reveal', ''); c.dataset.delay = (i % 4) * 70; });
     const cl = $('#clearF'); if (cl) cl.onclick = () => { Object.assign(state, { cat: '', q: '', stock: false }); $('#q').value = ''; $('#inStock').checked = false; sync(); render(); };
     initReveal($('#grid'));
