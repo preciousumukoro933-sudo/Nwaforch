@@ -32,10 +32,11 @@
         <h2 class="co-h">Delivery details</h2>
         <div class="form-grid">
           <div class="field"><label for="rName">Full name</label><input class="input" id="rName" autocomplete="name" value="${esc((prof && prof.full_name) || meta.full_name || '')}" required></div>
-          <div class="field"><label for="rPhone">Phone / WhatsApp</label><input class="input" id="rPhone" type="tel" autocomplete="tel" value="${esc((prof && prof.phone) || a0.phone || '')}" placeholder="+234… or +44…" required></div>
+          <div class="field"><label for="rCountry">Country</label><select class="input" id="rCountry" autocomplete="country-name">${SWO.COUNTRIES.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join('')}</select></div>
+          <div class="field"><label for="rPhone">Phone / WhatsApp</label><div class="tel-wrap"><span class="tel-code" id="rDial">+234</span><input class="input" id="rPhone" type="tel" autocomplete="tel-national" value="${esc((prof && prof.phone) || a0.phone || '')}" placeholder="Phone number" required></div></div>
           <div class="field full"><label for="rAddr">Delivery address</label><input class="input" id="rAddr" autocomplete="street-address" value="${esc([a0.line1, a0.line2].filter(Boolean).join(', '))}" placeholder="House number, street, area" required></div>
           <div class="field"><label for="rCity">City / State</label><input class="input" id="rCity" autocomplete="address-level2" value="${esc(a0.city || '')}"></div>
-          <div class="field"><label for="rCountry">Country</label><select class="input" id="rCountry" autocomplete="country-name">${SWO.COUNTRIES.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join('')}</select></div>
+          <div class="field"><label for="rPost">Postal code <span class="muted" id="rPostOpt">(optional)</span></label><input class="input" id="rPost" autocomplete="postal-code" maxlength="20" value="${esc(a0.postcode || '')}" placeholder="e.g. SW1A 1AA"></div>
           ${preP ? '<div class="field"><label for="rCopies">Number of copies</label><select class="input" id="rCopies">' + [1, 2, 3, 4, 5, 10].map(n => `<option>${n}</option>`).join('') + '</select></div>' : ''}
           <div class="field full"><label for="rNotes">Notes (optional)</label><textarea class="textarea" id="rNotes" maxlength="1000" placeholder="${preP ? 'Anything we should know, e.g. it’s a gift' : 'Colour, length, delivery time or anything else we should know'}"></textarea></div>
         </div>
@@ -55,7 +56,21 @@
     const sel = $('#rCountry'); let local = null;
     const pre = SWO.countryBy(a0.country); if (pre) sel.value = pre[1]; else { sel.value = SWO.currency === 'GBP' ? 'GB' : 'NG'; SWO.geo().then(g => { if (g && !a0.country && SWO.COUNTRIES.some(c => c[1] === g)) { sel.value = g; update(); } }); }
     const baseCur = SWO.currency === 'GBP' ? 'GBP' : 'NGN';
+    // phone code and postal code follow the chosen country
+    const DIAL = { NG: '234', GB: '44', US: '1', GH: '233', CA: '1', IE: '353', DE: '49', FR: '33', NL: '31', IT: '39', ES: '34', BE: '32', UG: '256', KE: '254', ZA: '27', RW: '250', TZ: '255', CM: '237', BJ: '229', TG: '228', CI: '225', SN: '221', GM: '220', SL: '232', LR: '231', EG: '20', AE: '971', SA: '966', QA: '974', IN: '91', CN: '86', AU: '61', NZ: '64', SE: '46', NO: '47', DK: '45', CH: '41' };
+    const POST_REQ = new Set(['GB', 'US', 'CA', 'IE', 'DE', 'FR', 'NL', 'IT', 'ES', 'BE', 'AU', 'NZ', 'SE', 'NO', 'DK', 'CH', 'IN', 'CN', 'ZA']);
+    const POST_EG = { GB: 'e.g. SW1A 1AA', US: 'e.g. 10001', CA: 'e.g. M5V 2T6', IE: 'e.g. D02 X285', NG: 'e.g. 100001', GH: 'e.g. GA-123-4567' };
+    const dialOf = code => DIAL[code] ? '+' + DIAL[code] : '';
+    const phoneIn = $('#rPhone'), dialEl = $('#rDial');
+    { const v = phoneIn.value.trim(), d = dialOf(sel.value) || '+234'; if (v.startsWith(d)) phoneIn.value = v.slice(d.length).trim(); }
+    function updateContactBits() {
+      const code = sel.value, d = dialOf(code);
+      dialEl.textContent = d || '+'; dialEl.hidden = !d;
+      const need = POST_REQ.has(code); $('#rPost').required = need; $('#rPostOpt').hidden = need;
+      $('#rPost').placeholder = POST_EG[code] || 'Postal code';
+    }
     async function update() {
+      updateContactBits();
       const c = SWO.COUNTRIES.find(x => x[1] === sel.value) || SWO.COUNTRIES[0], abroad = c[1] !== 'NG', cur = c[2];
       $('#rNotice').innerHTML = abroad
         ? `<b>Delivering to ${esc(c[0])}:</b> your items ship from Nigeria by <b>DHL</b>. The DHL fee depends on your address, so we’ll email you the full total (items + DHL) and how to pay before you’re charged anything.`
@@ -74,10 +89,13 @@
     sel.onchange = update; update();
     $('#reqForm').onsubmit = async e => {
       e.preventDefault(); const m = $('#rMsg'), btn = $('#rBtn');
-      const contact = { name: $('#rName').value.trim(), phone: $('#rPhone').value.trim(), address: $('#rAddr').value.trim(), city: $('#rCity').value.trim(), country: (SWO.COUNTRIES.find(x => x[1] === $('#rCountry').value) || ['Nigeria'])[0], notes: $('#rNotes').value.trim() };
+      const rawPhone = $('#rPhone').value.trim(), dial = dialOf($('#rCountry').value);
+      const fullPhone = !rawPhone || rawPhone.startsWith('+') || !dial ? rawPhone : dial + ' ' + rawPhone.replace(/^0+/, '');
+      const contact = { name: $('#rName').value.trim(), phone: fullPhone, address: $('#rAddr').value.trim(), city: $('#rCity').value.trim(), postcode: $('#rPost').value.trim().toUpperCase(), country: (SWO.COUNTRIES.find(x => x[1] === $('#rCountry').value) || ['Nigeria'])[0], notes: $('#rNotes').value.trim() };
       if (contact.name.length < 2) { m.className = 'form-msg err'; m.textContent = 'Please enter your full name.'; return; }
-      if (contact.phone.replace(/\D/g, '').length < 7) { m.className = 'form-msg err'; m.textContent = 'Please enter a valid phone number.'; return; }
+      if (rawPhone.replace(/\D/g, '').length < 6) { m.className = 'form-msg err'; m.textContent = 'Please enter a valid phone number.'; return; }
       if (contact.address.length < 5) { m.className = 'form-msg err'; m.textContent = 'Please enter your delivery address.'; return; }
+      if ($('#rPost').required && contact.postcode.length < 3) { m.className = 'form-msg err'; m.textContent = 'Please enter your postal code.'; $('#rPost').focus(); return; }
       btn.classList.add('is-busy'); btn.disabled = true; m.textContent = '';
       try {
         const { data: { session: s } } = await sb.auth.getSession();

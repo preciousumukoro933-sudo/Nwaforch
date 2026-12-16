@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   const b = await readJson(req);
   const items = Array.isArray(b.items) ? b.items.slice(0, 30).map(i => ({ id: String(i.id || ''), vid: i.vid ? String(i.vid) : null, size: i.size ? String(i.size).slice(0, 10) : null, qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) })) : [];
   const c = b.contact || {};
-  const contact = { name: String(c.name || '').slice(0, 120), phone: String(c.phone || '').slice(0, 40), address: String(c.address || '').slice(0, 300), city: String(c.city || '').slice(0, 80), country: String(c.country || '').slice(0, 60), notes: String(c.notes || '').slice(0, 1000) };
+  const contact = { name: String(c.name || '').slice(0, 120), phone: String(c.phone || '').slice(0, 40), address: String(c.address || '').slice(0, 300), city: String(c.city || '').slice(0, 80), postcode: String(c.postcode || '').slice(0, 20), country: String(c.country || '').slice(0, 60), notes: String(c.notes || '').slice(0, 1000) };
 
   const r = await fetch(`${SB_URL}/rest/v1/rpc/create_order_request`, {
     method: 'POST',
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   const shop = sendMail({
     to: ORDER_TO, replyTo: o.email,
     subject: o.is_preorder ? `📚 New PRE-ORDER ${o.order_number} from ${o.name}` : `🛍️ New order ${o.order_number} from ${o.name}`,
-    html: layout(o.is_preorder ? `New pre-order ${o.order_number}` : `New order ${o.order_number}`, `${o.is_preorder ? '<p style="font-size:15px;line-height:1.6;background:#FFF6E5;padding:12px 14px;border-radius:10px"><b>This is a pre-order</b> for a book that isn’t out yet. No payment has been taken. Reply to agree the price and payment, and let them know when it launches.</p>' : ''}${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ...intlRows, ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
+    html: layout(o.is_preorder ? `New pre-order ${o.order_number}` : `New order ${o.order_number}`, `${o.is_preorder ? '<p style="font-size:15px;line-height:1.6;background:#FFF6E5;padding:12px 14px;border-radius:10px"><b>This is a pre-order</b> for a book that isn’t out yet. No payment has been taken. Reply to agree the price and payment, and let them know when it launches.</p>' : ''}${table}${rows([['Customer', o.name], ['Email', o.email], ['Phone', o.phone], ['Address', [o.address, o.city, o.postcode, o.country].filter(Boolean).join(', ')], ['Notes', o.notes], ['Currency', cur], ...intlRows, ['Placed', new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })]])}
       <p style="margin:20px 0 0"><a href="${adminLink}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in admin</a></p>
       <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the customer. Delivery cost and payment still need to be confirmed with them.</p>`)
   });

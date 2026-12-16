@@ -72,7 +72,7 @@
         <div class="sec-head" style="margin:20px 0 10px"><div><p class="eyebrow">Order ${esc(o.order_number)}</p><h2 style="margin:6px 0 0">Placed ${date(o.created_at)}</h2></div>${pill(o.status)}</div>
         <div class="form-grid" style="gap:40px;align-items:start">
           <div><h3>Tracking</h3><ol class="track">${steps}</ol></div>
-          <div><h3>Delivery to</h3><p class="muted" style="margin-top:10px">${esc(o.full_name)}<br>${esc(a.line1 || '')}${a.line2 ? '<br>' + esc(a.line2) : ''}<br>${esc([a.city, a.state, a.postcode].filter(Boolean).join(', '))}<br>${esc(a.country || '')}</p><p class="tiny" style="margin-top:10px">${esc(o.shipping_method_name || '')}</p></div>
+          <div><h3>Delivery to</h3><p class="muted" style="margin-top:10px">${esc(o.full_name)}<br>${esc(a.line1 || a.address || '')}${a.line2 ? '<br>' + esc(a.line2) : ''}<br>${esc([a.city, a.state, a.postcode].filter(Boolean).join(', '))}<br>${esc(a.country || '')}</p><p class="tiny" style="margin-top:10px">${esc(o.shipping_method_name || '')}</p></div>
         </div>
         <h3 style="margin:10px 0 6px">Items</h3>
         ${(o.items || []).map(i => `<div class="co-item"><div class="thumb" style="background:var(--ivory)">${i.image_url ? `<img src="${esc(i.image_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : ''}</div><div>${esc(i.name)}<div class="tiny">Qty ${i.quantity} · ${money(i.unit_price, o.currency)}</div></div><strong>${money(i.unit_price * i.quantity, o.currency)}</strong></div>`).join('')}

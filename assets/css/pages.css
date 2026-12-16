@@ -1352,3 +1352,9 @@ h3{font-weight:700}
 /* v21: project form – country first, budgets in USD + local */
 .pj-country{margin-top:18px;max-width:420px}.pj-country small{display:block;margin-top:6px}
 #budget button{display:grid;gap:2px;text-align:left}#budget button b{font-weight:700}#budget button small{font-size:12px;opacity:.75;font-weight:500}
+
+/* v22: phone with country code */
+.tel-wrap{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.tel-wrap:focus-within{border-color:var(--berry);box-shadow:0 0 0 3px rgba(200,23,93,.12)}
+.tel-code{display:flex;align-items:center;padding:0 12px;background:#FFF4F6;color:var(--plum);font-weight:700;border-right:1px solid var(--line);white-space:nowrap}
+.tel-wrap .input{border:0;box-shadow:none!important;border-radius:0;flex:1;min-width:0}
