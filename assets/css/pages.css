@@ -1358,3 +1358,7 @@ h3{font-weight:700}
 .tel-wrap:focus-within{border-color:var(--berry);box-shadow:0 0 0 3px rgba(200,23,93,.12)}
 .tel-code{display:flex;align-items:center;padding:0 12px;background:#FFF4F6;color:var(--plum);font-weight:700;border-right:1px solid var(--line);white-space:nowrap}
 .tel-wrap .input{border:0;box-shadow:none!important;border-radius:0;flex:1;min-width:0}
+
+/* v23: chat links as small buttons */
+.chat .msg .chat-link{display:inline-block;margin:4px 2px 2px 0;padding:5px 12px;border-radius:99px;background:var(--berry);color:#fff!important;font:700 13px var(--sans);text-decoration:none;white-space:nowrap}
+.chat .msg .chat-link:hover{background:#a3124b}

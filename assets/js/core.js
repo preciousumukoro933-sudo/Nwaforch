@@ -585,19 +585,41 @@
     const log = $('#chatLog'), form = $('#chatForm'), inp = $('#chatIn'), chips = $('#chatChips');
     let msgs = []; try { msgs = JSON.parse(sessionStorage.getItem('swo_chat') || '[]'); } catch {}
     const save = () => { try { sessionStorage.setItem('swo_chat', JSON.stringify(msgs.slice(-20))); } catch {} };
+    // Turn the assistant's reply into clean text: links become short, friendly buttons (never raw paths or codes)
+    const NICE = { '/shop': 'Shop now', '/books': 'See our books', '/consultation': 'Book a consultation', '/contact': 'Contact us', '/cart': 'View your bag', '/checkout': 'Go to checkout', '/account': 'My account', '/word': 'Word for today', '/start-project': 'Start a project', '/services': 'Our services', '/about': 'About us', '/login': 'Sign in' };
+    const safeHref = u => /^\/(?!\/)[\w\-/?=&.%]*$/.test(u) || /^https:\/\/(wa\.me|www\.amazon\.|amazon\.|www\.instagram\.com|instagram\.com|www\.tiktok\.com|tiktok\.com)\b/.test(u) ? u : '';
+    const label = (u, text) => {
+      if (text && !/^(https?:|\/|www\.)/i.test(text) && !/[?=]/.test(text)) return text;
+      if (/^\/product\?p=/.test(u)) return 'Order now';
+      if (/wa\.me/.test(u)) return 'Chat on WhatsApp'; if (/amazon\./.test(u)) return 'Buy on Amazon'; if (/instagram/.test(u)) return 'Instagram'; if (/tiktok/.test(u)) return 'TikTok';
+      const base = u.split('?')[0]; return NICE[base] || 'Open page';
+    };
+    const linkBtn = (u, text) => { const h = safeHref(u); if (!h) return esc(text || ''); const ext = /^https?:/.test(h); return `<a class="chat-link" href="${esc(h)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(label(h, text))} →</a>`; };
     const fmtMsg = t => {
-      let h = esc(t);
-      h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-      h = h.replace(/(https?:\/\/[^\s<)]+)/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40)}${u.length > 48 ? '…' : ''}</a>`);
-      h = h.replace(/(^|[\s(])(\/(?:[a-z][\w-]*)(?:\?[\w=&;.-]+)?)(?=[\s).,!?:]|$)/gm, (m, pre, p) => { const u = p.replace(/&amp;/g, '&').replace(/[.,]$/, ''); const m2 = u.match(/^\/product\?p=([\w-]+)/); const label = m2 ? m2[1].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : u; return `${pre}<a href="${u}">${label}</a>`; });
+      const keep = []; const hold = html => `\u0000${keep.push(html) - 1}\u0000`;
+      let x = String(t || '');
+      x = x.replace(/\[([^\]\n]{1,60})\]\(\s*([^)\s]+)\s*\)/g, (m, txt, u) => hold(linkBtn(u.replace(/&amp;/g, '&'), txt)));     // [text](link)
+      x = x.replace(/https?:\/\/[^\s<)\]]+/g, u => { u = u.replace(/[.,!?]+$/, ''); const own = u.match(/^https?:\/\/(?:www\.)?(?:shopwithonyx\.vercel\.app|shopwithonyx\.com)(\/[^\s]*)?$/); return hold(linkBtn(own ? (own[1] || '/') : u)); });   // bare web links (our own site becomes a page link)
+      x = x.replace(/(^|[\s(:])(\/(?:[a-z][\w-]*)(?:\?[\w=&;.%-]+)?)(?=[\s).,!?:]|$)/gm, (m, pre, p) => pre + hold(linkBtn(p.replace(/[.,]$/, ''))));  // site paths
+      x = x.replace(/#[0-9a-f]{6}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '');                     // never show colour codes or IDs
+      x = x.replace(/\(\s*\)/g, '').replace(/\b(?:Page|Link|URL)\s*:\s*(?=\u0000)/gi, '').replace(/[ \t]{2,}/g, ' ');
+      let h = esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       h = h.split('\n').map(l => /^\s*[-•*]\s+/.test(l) ? `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>` : l).join('\n')
         .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m.replace(/\n/g, '')}</ul>`).replace(/\n/g, '<br>');
-      return h;
+      h = h.replace(/\(\s*(\u0000\d+\u0000)\s*\)/g, ' $1');            // drop brackets around links
+      return h.replace(/\u0000(\d+)\u0000/g, (m, n) => keep[+n]);
     };
+    // Suggested questions: a fresh mix each time the chat opens
+    const QPOOL = ['What books do you have?', 'Can I pre-order Banking with God?', 'How do I order a wig?', 'Show me black shoes', 'Do you have sneakers in size 42?', 'Which bags come in black?', 'What’s new this week?', 'Do you deliver outside Nigeria?', 'How do I pay?', 'Can I book a consultation?', 'What is Mentoring & Personal Training?', 'I need a website', 'Do you design logos and flyers?', 'Which hair is good for braids?', 'Track my order', 'What sandals do you have?'];
+    let chipSet = null;
+    const pickChips = () => { let last = []; try { last = JSON.parse(sessionStorage.getItem('swo_chips') || '[]'); } catch {}
+      const pool = QPOOL.filter(q => !last.includes(q)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      chipSet = pool.slice(0, 4); try { sessionStorage.setItem('swo_chips', JSON.stringify(chipSet)); } catch {} };
     const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, website or design services, or your order.';
     function paint() {
       log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}" translate="no">${fmtMsg(m.content)}</div>`).join('');
-      chips.innerHTML = msgs.length ? '' : ['What books do you have?', 'How do I order a wig?', 'I need a website', 'Delivery & returns'].map(q => `<button type="button">${q}</button>`).join('');
+      if (!chipSet) pickChips();
+      chips.innerHTML = (msgs.length ? chipSet.slice(0, 2) : chipSet).map(q => `<button type="button">${esc(q)}</button>`).join('');
       log.scrollTop = log.scrollHeight;
     }
     let busy = false;
@@ -613,10 +635,10 @@
       } catch { reply = 'I can’t connect right now. Please check your internet, or reach us on /contact.'; }
       msgs.push({ role: 'assistant', content: reply || 'Sorry, something went wrong.' }); save(); busy = false; paint();
     }
-    const open = o => { box.hidden = !o; fab.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('chat-open', o); if (o) { paint(); if (matchMedia('(pointer:fine)').matches) inp.focus(); } };
+    const open = o => { box.hidden = !o; fab.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('chat-open', o); if (o) { pickChips(); paint(); if (matchMedia('(pointer:fine)').matches) inp.focus(); } };
     fab.onclick = () => open(box.hidden);
     $('#chatClose').onclick = () => open(false);
-    chips.onclick = e => { const b = e.target.closest('button'); if (b) ask(b.textContent); };
+    chips.onclick = e => { const b = e.target.closest('button'); if (b) { chipSet = chipSet.filter(q => q !== b.textContent); ask(b.textContent); } };
     form.onsubmit = e => { e.preventDefault(); const q = inp.value; inp.value = ''; ask(q); };
     log.addEventListener('click', e => { if (e.target.closest('a[href^="/"]')) open(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) open(false); });
