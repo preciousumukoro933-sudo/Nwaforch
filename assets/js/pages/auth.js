@@ -86,8 +86,8 @@
     flowActive = true; busy(e.target, true);
     const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { full_name: name }, emailRedirectTo: location.origin + '/login?next=' + encodeURIComponent(next) } });
     busy(e.target, false);
-    if (error) { flowActive = false; return say(m, /already|registered/i.test(error.message) ? 'An account with this email already exists. Please sign in.' : rateMsg(error.message)); }
-    if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { flowActive = false; return say(m, 'An account with this email already exists. Please sign in.'); }
+    if (error) { flowActive = false; return say(m, /already|registered/i.test(error.message) ? `An account with ${em} already exists. Please sign in, or check the email you typed.` : rateMsg(error.message)); }
+    if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { flowActive = false; return say(m, `An account with ${em} already exists. Please sign in, or check the email you typed.`); }
     if (data.session) { toast('Welcome to Shop With Onyx!'); return location.replace(next); }
     email = em; openVerify('We sent a code to');
   };
