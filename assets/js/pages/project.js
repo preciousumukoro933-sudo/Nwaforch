@@ -16,27 +16,11 @@
     $$('button', g).forEach(b => b.setAttribute('aria-pressed', 'false'));
   });
 
-  /* country first: budgets are shown in US dollars with the amount in the customer's own currency */
-  const USD = [[0, 100], [100, 250], [250, 500], [500, 1000], [1000, 0]];
+  /* country dropdown (no budget question: prices are agreed by email) */
   const sel = $('#pCountry');
   sel.insertAdjacentHTML('beforeend', SWO.COUNTRIES.map(c => `<option value="${c[1]}">${esc(c[0])}</option>`).join(''));
   const country = () => SWO.COUNTRIES.find(c => c[1] === sel.value);
-  const nice = n => { const m = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / m) * m; };
-  async function budgets() {
-    const c = country(), box = $('#budget');
-    if (!c) { delete val.budget; box.innerHTML = '<p class="muted tiny" style="margin:0">Choose your country in step 1 to see the budget options.</p>'; $('#budCur').textContent = ''; return; }
-    const cur = c[2], r = cur === 'USD' ? null : await SWO.rates(), per = r && r.USD && r[cur] ? r[cur] / r.USD : 0; // 1 USD in local money
-    const loc = n => { if (!per) return ''; try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(nice(n * per)); } catch { return cur + ' ' + nice(n * per).toLocaleString('en'); } };
-    const opts = USD.map(([a, b]) => { const usd = !a ? `Under $${b}` : !b ? `Above $${a.toLocaleString('en')}` : `$${a.toLocaleString('en')} – $${b.toLocaleString('en')}`;
-      const l = per ? (!a ? `under ${loc(b)}` : !b ? `above ${loc(a)}` : `${loc(a)} – ${loc(b)}`) : '';
-      return { label: usd + (l ? ` (≈ ${l})` : ''), usd, l }; });
-    opts.push({ label: 'Not sure yet', usd: 'Not sure yet', l: '' });
-    box.innerHTML = opts.map(o => `<button type="button" data-v="${esc(o.label)}" aria-pressed="${val.budget === o.label}"><b>${esc(o.usd)}</b>${o.l ? `<small>≈ ${esc(o.l)}</small>` : ''}</button>`).join('');
-    $('#budCur').textContent = cur === 'USD' ? '(in US dollars)' : per ? `(in US dollars, with ${cur})` : '(in US dollars)';
-  }
-  sel.onchange = () => { delete val.budget; budgets(); };
-  SWO.geo().then(g => { if (!sel.value && g && SWO.COUNTRIES.some(c => c[1] === g)) { sel.value = g; budgets(); } });
-  budgets();
+  SWO.geo().then(g => { if (!sel.value && g && SWO.COUNTRIES.some(c => c[1] === g)) sel.value = g; });
 
   /* show the right steps */
   function show(svc) {
