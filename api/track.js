@@ -12,7 +12,8 @@ const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebo
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
   const ua = String(req.headers['user-agent'] || '');
-  if (!ua || BOT.test(ua)) return send(res, 204, {});
+  // Real browsers always send a language and never call themselves headless
+  if (!ua || BOT.test(ua) || !req.headers['accept-language'] || /headless/i.test(String(req.headers['sec-ch-ua'] || ''))) return send(res, 204, {});
   const b = await readJson(req);
   if (!/^[0-9a-f-]{36}$/i.test(b.visitor || '')) return send(res, 400, { error: 'bad visitor' });
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();

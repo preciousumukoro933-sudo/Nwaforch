@@ -573,10 +573,16 @@
       const { data: { session } } = await sb.auth.getSession();
       return fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) }, body: JSON.stringify({ visitor: vid, path: page, referrer: ref, device, fresh: fresh2 }) });
     }).catch(() => {});
-    send(fresh);
-    setInterval(() => { if (document.visibilityState === 'visible') sb.rpc('heartbeat', { p_visitor: vid, p_path: page }).then(() => {}, () => {}); }, 60000);
+    // Only real people count: wait for a human action (tap, scroll, mouse or key). Bots that just load the page never do this.
+    let started = false;
+    const human = () => { if (started) return; started = true; EV.forEach(t => removeEventListener(t, human, true));
+      send(fresh);
+      setInterval(() => { if (document.visibilityState === 'visible') sb.rpc('heartbeat', { p_visitor: vid, p_path: page }).then(() => {}, () => {}); }, 60000); };
+    const EV = ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'];
+    if (/bot|crawl|spider|headless|lighthouse|preview|inspect/i.test(navigator.userAgent)) return;
+    EV.forEach(t => addEventListener(t, human, { capture: true, passive: true }));
     let linked = !!auth.user();
-    on('auth', se => { if (se && !linked) { linked = true; send(false); } });
+    on('auth', se => { if (se && !linked && started) { linked = true; send(false); } });
   }
 
   /* ---------- AI chat assistant ---------- */
