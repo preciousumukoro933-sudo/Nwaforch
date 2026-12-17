@@ -2,6 +2,7 @@
 // and sends the client a confirmation with their reference number.
 import { send, readJson, env } from './_lib.js';
 import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
+import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
@@ -51,6 +52,6 @@ export default async function handler(req, res) {
     html: layout('Thank you! We’ve got your request.', `<p style="font-size:15px;line-height:1.6">Hi ${h(String(payload.name).split(' ')[0])}, thanks for telling us about your ${h(SVC[payload.service].toLowerCase())} project. Your reference is <b>${h(ref)}</b>.</p>
       <p style="font-size:15px;line-height:1.6">We’ll look at your details and get back to you soon with any questions and a price. Once you’re happy with the price, we’ll get to work.</p>${detail}`)
   });
-  const [m1] = await Promise.all([team, client]);
+  const [m1] = await Promise.all([team, client, pushNow()]);
   return send(res, 200, { reference: ref, emailed: !!(m1 && m1.ok), mail_configured: mailReady() });
 }

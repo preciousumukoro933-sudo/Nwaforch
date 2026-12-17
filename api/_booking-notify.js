@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { send, env } from './_lib.js';
 import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
+import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
@@ -13,6 +14,7 @@ const rpc = (fn, body) => fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
 const btn = (url, label) => `<p style="margin:20px 0 0"><a href="${url}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${label}</a></p>`;
 
 export async function sendPending(req) {
+  await pushNow();
   const key = serverKey();
   if (!key || !mailReady()) { await fetch(`${SB_URL}/rest/v1/mail_log`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ subject: 'pending check', ok: false, info: `server key ${key ? 'ok' : 'MISSING (GROQ_API_KEY)'}, mail ${mailReady() ? 'ok' : 'NOT configured'}` }) }).catch(() => {}); return { ok: false, reason: 'not configured' }; }
   const r = await rpc('notify_claim_pending', { p_key: key }).catch(() => null);

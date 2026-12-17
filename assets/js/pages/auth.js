@@ -101,6 +101,7 @@
     const { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
     busy(e.target, false); vBusy = false;
     if (error) { flowActive = false; vBoxes.clear(); return say(m, /expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Try again or resend.' : error.message); }
+    fetch('/api/notify?a=push', { method: 'POST', keepalive: true }).catch(() => {}); // tell admins about the new member
     toast('Email verified. Welcome to Shop With Onyx!'); location.replace(next);
   };
   $('#resendV').onclick = async () => { const { error } = await sb.auth.resend({ type: 'signup', email }); say($('#vMsg'), error ? rateMsg(error.message) : 'A new code is on its way.', !error); if (!error) cooldown($('#resendV')); };

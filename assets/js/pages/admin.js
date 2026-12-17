@@ -4,6 +4,7 @@
   const IC = {
     projects: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>',
     prices: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    live: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
     overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
     products: '<path d="M6 7h12l1 13H5zM9 7V5a3 3 0 0 1 6 0v2"/>',
     orders: '<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>',
@@ -16,7 +17,7 @@
     subscribers: '<path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['projects', 'Project requests'], ['bookings', 'Consultations'], ['products', 'Products'], ['prices', 'Quick prices & stock'], ['messages', 'Messages'], ['words', 'Word for today'], ['consult', 'Consultation types'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
+  const TABS = [['overview', 'Overview'], ['live', 'Live chats'], ['orders', 'Orders'], ['projects', 'Project requests'], ['bookings', 'Consultations'], ['products', 'Products'], ['prices', 'Quick prices & stock'], ['messages', 'Messages'], ['words', 'Word for today'], ['consult', 'Consultation types'], ['reviews', 'Reviews'], ['delivery', 'Delivery rates'], ['subscribers', 'Newsletter'], ['settings', 'Site settings']];
   let badges = {}, liveTimer = null;
   const ORDER_ST = ['new', 'confirmed', 'pending_payment', 'payment_failed', 'paid', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
   const LABEL = { new: 'New order', confirmed: 'Confirmed', in_discussion: 'In discussion', quoted: 'Quote sent', accepted: 'Accepted', in_progress: 'In progress', completed: 'Completed', declined: 'Declined', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed', paid: 'Paid', processing: 'Processing', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', requested: 'Requested', confirmed: 'Confirmed', completed: 'Completed' };
@@ -30,9 +31,11 @@
 
   function nav(cur) {
     $('#adNav').innerHTML = `<div class="ad-brand"><img src="/assets/img/brand/mark.png?v=6" alt="" width="34" height="34"><div><b>Onyx Admin</b><small>Shop With Onyx</small></div></div>
+      <div class="ad-alerts" id="adAlerts">${alertsHTML}</div>
       <button type="button" class="ad-toggle" aria-expanded="false"><span>${esc((TABS.find(x => x[0] === cur) || TABS[0])[1])}</span><small>${Object.values(badges).some(Boolean) ? '<i></i>' : ''}Menu</small><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="ad-links">${TABS.map(([k, l]) => `<button data-t="${k}" aria-current="${k === cur}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg><span>${l}</span>${badges[k] ? `<em>${badges[k]}</em>` : ''}</button>`).join('')}</div>
       <a class="ad-store" href="/" target="_blank" rel="noopener">View website ↗</a>`;
+    alertsBox();
     $$('#adNav [data-t]').forEach(b => b.onclick = () => { $('#adNav').classList.remove('open'); if (location.hash.slice(1) === b.dataset.t) route(); else location.hash = b.dataset.t; });
     const tg = $('#adNav .ad-toggle'); tg.onclick = () => { const o = $('#adNav').classList.toggle('open'); tg.setAttribute('aria-expanded', String(o)); };
   }
@@ -56,7 +59,8 @@
   }
   async function loadBadges() {
     const { data } = await sb.rpc('admin_stats', { p_days: 7 });
-    if (data) { badges = { orders: data.orders_open, projects: data.projects_open, bookings: data.bookings_open, messages: data.messages_open }; }
+    const { count } = await sb.from('live_chats').select('id', { count: 'exact', head: true }).eq('status', 'waiting');
+    if (data) { badges = { live: count || 0, orders: data.orders_open, projects: data.projects_open, bookings: data.bookings_open, messages: data.messages_open }; }
     return data;
   }
 
@@ -65,7 +69,7 @@
       const draw = async first => {
         const { data: s, error } = await sb.rpc('admin_stats', { p_days: 14 });
         if (error) throw error;
-        badges = { orders: s.orders_open, projects: s.projects_open, bookings: s.bookings_open, messages: s.messages_open };
+        badges = { ...badges, orders: s.orders_open, projects: s.projects_open, bookings: s.bookings_open, messages: s.messages_open };
         if (location.hash.slice(1) && location.hash.slice(1) !== 'overview') return;
         nav('overview');
         const guestsNow = s.active_now - s.active_members_now;
@@ -455,11 +459,113 @@
     }
   };
 
+  /* ---------- Live chats with customers ---------- */
+  const LST = { waiting: 'Waiting', active: 'Live now', missed: 'Missed', closed: 'Ended' };
+  const lpill = s => `<span class="pill lc-${esc(s)}">${esc(LST[s] || s)}</span>`;
+  V.live = async function (id) {
+    if (id) return liveChat(id);
+    const draw = async () => {
+      const { data, error } = await sb.from('live_chats').select('id,name,contact,status,accepted_name,created_at').order('created_at', { ascending: false }).limit(60);
+      if (error) throw error;
+      if (location.hash.replace('#', '') !== 'live') return;
+      const rank = { waiting: 0, active: 1, missed: 2, closed: 3 };
+      data.sort((a, b) => rank[a.status] - rank[b.status] || new Date(b.created_at) - new Date(a.created_at));
+      P.innerHTML = `<div class="sec-head" style="margin-bottom:18px"><div><h2>Live chats</h2><p class="muted">When a customer asks to talk to a person, it shows here. You count as <b>online</b> while this dashboard is open.</p></div></div>
+        <div class="admin-card">${data.length ? `<ul class="lc-list">${data.map(c => `<li><a href="#live/${c.id}"><span class="av m">${esc((c.name || '?')[0].toUpperCase())}</span><div><b>${esc(c.name)}</b><small>${esc(c.contact)}${c.accepted_name ? ' · with ' + esc(c.accepted_name) : ''}</small></div><span class="lc-side">${lpill(c.status)}<time>${ago(c.created_at)}</time></span></a></li>`).join('')}</ul>` : '<p class="muted">No chat requests yet. Turn on alerts so your phone tells you when someone asks for a person.</p>'}</div>`;
+    };
+    await draw(); liveTimer = setInterval(() => draw().catch(() => {}), 5000);
+  };
+  async function liveChat(id) {
+    let last = 0;
+    const { data: chat, error } = await sb.from('live_chats').select('*').eq('id', id).single(); if (error) throw error;
+    const s0 = await auth.ready(); const me = s0 && s0.user && s0.user.id;
+    const first = esc(String(chat.name).split(' ')[0]);
+    P.innerHTML = `<a class="link" href="#live">← Live chats</a>
+      <div class="sec-head" style="margin:14px 0"><div><h2>${esc(chat.name)}</h2><p class="muted">${esc(chat.contact)} · started ${ago(chat.created_at)}${chat.page ? ' · on ' + esc(pageName(chat.page)) : ''}</p></div><span id="lcSt">${lpill(chat.status)}</span></div>
+      ${(chat.transcript || []).length ? `<details class="admin-card lc-tr"><summary>What ${first} asked the assistant first</summary>${chat.transcript.map(m => `<p class="tiny"><b>${m.role === 'user' ? first : 'Assistant'}:</b> ${esc(m.content)}</p>`).join('')}</details>` : ''}
+      <div class="admin-card lc-box"><div class="lc-log" id="lcLog"></div><div id="lcAct"></div></div>`;
+    const log = $('#lcLog'), act = $('#lcAct');
+    const reach = () => { const v = String(chat.contact); if (/@/.test(v)) return `<a class="btn sm ghost" href="mailto:${esc(v)}">Email ${first}</a>`; let d = v.replace(/\D/g, ''); if (d.startsWith('0') && d.length === 11) d = '234' + d.slice(1); return `<a class="btn sm ghost" href="tel:+${esc(d)}">Call</a><a class="btn sm ghost" href="https://wa.me/${esc(d)}" target="_blank" rel="noopener">WhatsApp</a>`; };
+    function actions() {
+      const st = chat.status;
+      if (st === 'waiting' || st === 'missed') act.innerHTML = `<div class="lc-acts">${st === 'missed' ? `<p class="tiny muted">${first} asked while no one was online and may have left. You can still contact them directly.</p>` : ''}<button class="btn" id="lcAcc">${st === 'missed' ? 'Join anyway' : 'Accept chat'}</button>${reach()}</div>`;
+      else if (st === 'active') act.innerHTML = chat.accepted_by === me ? `<form class="lc-form" id="lcF"><input id="lcIn" placeholder="Type your reply…" maxlength="2000" autocomplete="off"><button class="btn sm">Send</button></form><div class="lc-acts"><button class="btn sm ghost" id="lcEnd">End chat</button>${reach()}</div>` : `<div class="lc-acts"><p class="tiny muted">${esc(chat.accepted_name || 'Another admin')} is handling this chat.</p></div>`;
+      else act.innerHTML = `<div class="lc-acts"><p class="tiny muted">This chat has ended.</p>${reach()}</div>`;
+      const acc = $('#lcAcc'); if (acc) acc.onclick = async () => { acc.disabled = true; const { data, error } = await sb.rpc('live_accept', { p_id: id }); if (error) { acc.disabled = false; return errOut(error); } if (!data.ok) toast(`${data.agent || 'Another admin'} already took this chat.`); await tick(); };
+      const f = $('#lcF'); if (f) { f.onsubmit = async e => { e.preventDefault(); const i = $('#lcIn'), v = i.value.trim(); if (!v) return; i.value = ''; const { error } = await sb.rpc('live_reply', { p_id: id, p_body: v }); if (error) errOut(error); await tick(); i.focus(); }; if (matchMedia('(pointer:fine)').matches) $('#lcIn').focus(); }
+      const end = $('#lcEnd'); if (end) end.onclick = async () => { if (!confirm('End this chat?')) return; await sb.rpc('live_close', { p_id: id }); await tick(); };
+    }
+    const bubble = m => m.sender === 'system' ? `<div class="msg sys">${esc(m.body)}</div>` : `<div class="msg ${m.sender === 'admin' ? 'me' : 'bot'}">${esc(m.body)}<time>${new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time></div>`;
+    async function tick() {
+      const [{ data: ms }, { data: cc }] = await Promise.all([
+        sb.from('live_messages').select('id,sender,body,created_at').eq('chat_id', id).gt('id', last).order('id'),
+        sb.from('live_chats').select('status,accepted_by,accepted_name').eq('id', id).single()]);
+      if (location.hash.replace('#', '') !== 'live/' + id) return;
+      if (ms && ms.length) { const near = log.scrollHeight - log.scrollTop - log.clientHeight < 120; log.insertAdjacentHTML('beforeend', ms.map(bubble).join('')); last = ms[ms.length - 1].id; if (near) log.scrollTop = log.scrollHeight; }
+      if (cc && (cc.status !== chat.status || cc.accepted_by !== chat.accepted_by)) { Object.assign(chat, cc); $('#lcSt').innerHTML = lpill(chat.status); actions(); }
+    }
+    actions(); await tick(); log.scrollTop = log.scrollHeight; liveTimer = setInterval(() => tick().catch(() => {}), 2500);
+  }
+
+  /* ---------- Phone alerts (web push) + online status ---------- */
+  const VAPID = 'BK2zq3jyaE5VksKJz0E0TK2HZmGdY0e25Qcw5fzjkEt38-hEePcDHdbaST0nIvgMgLwh_Dar0wJB55liZE86KqI';
+  let alertsHTML = '';
+  const b64 = x => { const p = '='.repeat((4 - x.length % 4) % 4); const r = atob((x + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  async function alertState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIOS && !standalone ? 'ios' : 'none';
+    if (Notification.permission === 'denied') return 'denied';
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') { const j = sub.toJSON(); sb.rpc('push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent.slice(0, 200) }).then(() => {}, () => {}); return 'on'; }
+    return 'off';
+  }
+  const ALERT_T = {
+    on: '<b>🔔 Alerts are on</b><small>This device pops up for every new order, request, message and chat.</small><div><button type="button" class="btn sm ghost" data-a="test">Send test</button><button type="button" class="btn sm ghost" data-a="off">Turn off</button></div>',
+    off: '<b>🔕 Alerts are off</b><small>Get a pop-up on this device for every new order and chat, even when the phone is locked.</small><div><button type="button" class="btn sm" data-a="on">Turn on alerts</button></div>',
+    ios: '<b>🔔 Alerts on iPhone</b><small>Tap <b>Share</b> → <b>Add to Home Screen</b>. Open Onyx from your home screen, sign in to Admin and turn on alerts here.</small>',
+    denied: '<b>🔕 Alerts are blocked</b><small>Allow notifications for this site in your browser or phone settings, then reload this page.</small>',
+    none: '<b>Alerts not available</b><small>This browser can’t show alerts. Use Chrome on Android, or the home-screen app on iPhone.</small>'
+  };
+  let alertsChecked = false;
+  async function alertsBox() {
+    const el = $('#adAlerts'); if (!el) return;
+    if (!alertsChecked) { alertsChecked = true; alertsHTML = ALERT_T[await alertState().catch(() => 'none')] || ALERT_T.none; }
+    el.innerHTML = alertsHTML; el.classList.toggle('need', alertsHTML !== ALERT_T.on);
+    el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { b.disabled = true; try {
+      const reg = await navigator.serviceWorker.ready;
+      if (b.dataset.a === 'on') {
+        if (await Notification.requestPermission() !== 'granted') { alertsChecked = false; return alertsBox(); }
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) }); const j = sub.toJSON();
+        const { error } = await sb.rpc('push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent.slice(0, 200) }); if (error) throw error;
+        toast('Alerts are on for this device 🔔 Tap “Send test” to try it.');
+      } else if (b.dataset.a === 'off') {
+        const sub = await reg.pushManager.getSubscription(); if (sub) { await sb.rpc('push_remove', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+        toast('Alerts turned off on this device.');
+      } else {
+        const { error } = await sb.rpc('push_test'); if (error) throw error;
+        await fetch('/api/notify?a=push', { method: 'POST' }); toast('Test sent! It should pop up in a few seconds.');
+      }
+    } catch (e) { errOut(e); } alertsChecked = false; alertsBox(); });
+  }
+  const heartbeat = () => { if (document.visibilityState === 'visible') sb.rpc('admin_heartbeat').then(() => {}, () => {}); };
+  // A new chat request while the dashboard is open: update the badge and show a toast
+  let seenWaiting = null;
+  async function watchChats() {
+    const { data } = await sb.from('live_chats').select('id,name').eq('status', 'waiting');
+    if (!data) return; const ids = data.map(c => c.id);
+    if (seenWaiting) { const nw = data.filter(c => !seenWaiting.includes(c.id)); if (nw.length && !location.hash.startsWith('#live')) toast(`💬 ${nw[0].name} wants to talk to you. Open Live chats.`); }
+    seenWaiting = ids;
+    if ((badges.live || 0) !== ids.length) { badges.live = ids.length; const t = (location.hash.slice(1) || 'overview').split('/')[0]; const open = $('#adNav').classList.contains('open'); nav(t); if (open) $('#adNav').classList.add('open'); }
+  }
+
   auth.ready().then(async s => {
     if (!s) { location.replace('/login?next=/admin'); return; }
     const { data: prof } = await sb.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle();
     if (!prof || !prof.is_admin) { P.innerHTML = '<div class="empty"><h3>No access</h3><p class="muted">This area is for store administrators only.</p><a class="btn sm" href="/">Back to the store</a></div>'; return; }
     const { data: c } = await sb.from('categories').select('*').order('sort'); cats = c || [];
     $('#adNav').hidden = false; document.body.classList.add('is-admin'); await loadBadges().catch(() => {}); addEventListener('hashchange', route); route();
+    heartbeat(); setInterval(heartbeat, 30000); document.addEventListener('visibilitychange', heartbeat);
+    watchChats().catch(() => {}); setInterval(() => watchChats().catch(() => {}), 10000);
   });
 })();

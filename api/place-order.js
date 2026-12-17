@@ -2,6 +2,7 @@
 // then emails the shop (ORDER_EMAILS) and a confirmation to the customer.
 import { send, readJson, env } from './_lib.js';
 import { sendMail, layout, rows, h, ORDER_TO, mailReady } from './_mail.js';
+import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
@@ -64,6 +65,6 @@ export default async function handler(req, res) {
       : `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, we’ve received your order <b>${h(o.order_number)}</b>. We’ll contact you soon to confirm the ${o.has_unpriced ? 'prices, ' : ''}delivery cost and how to pay.</p>${intlCust}`}${table}
       <p style="margin:20px 0 0"><a href="${site(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my orders</a></p>${waBtn}`)
   });
-  const [m1] = await Promise.all([shop, customer]);
+  const [m1] = await Promise.all([shop, customer, pushNow()]);
   return send(res, 200, { order_number: o.order_number, emailed: !!(m1 && m1.ok), mail_configured: mailReady() });
 }

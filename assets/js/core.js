@@ -392,11 +392,11 @@
   function chromeHTML() {
     return `${path.startsWith('/admin') ? '' : `<button class="chat-fab" id="chatFab" aria-label="Chat with Onyx Assistant" aria-expanded="false"><img src="/assets/img/brand/mark.png?v=6" alt="" width="28" height="28"><span>Ask us</span></button>
     <section class="chat" id="chatBox" role="dialog" aria-label="Onyx Assistant" hidden>
-      <header class="chat-head"><img src="/assets/img/brand/mark.png?v=6" alt="" width="34" height="34"><div><b>Onyx Assistant</b><small><i></i> Here to help</small></div><button class="icon-btn" id="chatClose" aria-label="Close chat">${ICON.close}</button></header>
+      <header class="chat-head"><img src="/assets/img/brand/mark.png?v=6" alt="" width="34" height="34"><div><b>Onyx Assistant</b><small id="chatSub"><i></i> Here to help</small></div><button class="icon-btn" id="chatClose" aria-label="Close chat">${ICON.close}</button></header>
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
       <div class="chat-chips" id="chatChips"></div>
       <form class="chat-form" id="chatForm" autocomplete="off"><input id="chatIn" placeholder="Type your question…" maxlength="500" aria-label="Your message"><button aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></form>
-      <p class="chat-foot">AI assistant · it can make mistakes · <a href="/contact">Talk to a person</a></p>
+      <p class="chat-foot" id="chatFoot">AI assistant · it can make mistakes · <button type="button" id="chatHuman">Talk to a person</button></p>
     </section>`}
     <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">${ICON.wa}<span>Chat with us</span></a>
     <div class="drawer-backdrop" id="backdrop"></div>
@@ -617,14 +617,19 @@
       chipSet = pool.slice(0, 4); try { sessionStorage.setItem('swo_chips', JSON.stringify(chipSet)); } catch {} };
     const WELCOME = 'Hi there 👋 I’m the Onyx Assistant. Ask me about our books, hair products, website or design services, or your order.';
     function paint() {
-      log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}" translate="no">${fmtMsg(m.content)}</div>`).join('');
+      log.innerHTML = `<div class="msg bot">${fmtMsg(WELCOME)}</div>` + msgs.map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}" translate="no">${fmtMsg(m.content)}</div>`).join('') + liveHTML();
       if (!chipSet) pickChips();
-      chips.innerHTML = (msgs.length ? chipSet.slice(0, 2) : chipSet).map(q => `<button type="button">${esc(q)}</button>`).join('');
+      chips.innerHTML = live || askForm ? '' : (msgs.length ? chipSet.slice(0, 2) : chipSet).map(q => `<button type="button">${esc(q)}</button>`).join('');
+      bindLive(); liveHead();
       log.scrollTop = log.scrollHeight;
     }
     let busy = false;
     async function ask(q) {
-      if (busy || !q.trim()) return; busy = true;
+      if (!q.trim()) return;
+      if (live && (live.status === 'waiting' || live.status === 'active')) return liveSend(q);
+      if (live) foldLive();
+      if (HUMAN.test(q)) { msgs.push({ role: 'user', content: q.trim().slice(0, 500) }, { role: 'assistant', content: 'Sure! I’ll connect you with a member of our team. 😊' }); save(); askForm = true; paint(); return; }
+      if (busy) return; busy = true;
       msgs.push({ role: 'user', content: q.trim().slice(0, 500) }); save(); paint();
       log.insertAdjacentHTML('beforeend', '<div class="msg bot typing" translate="no"><i></i><i></i><i></i></div>'); log.scrollTop = log.scrollHeight;
       let reply;
@@ -635,7 +640,70 @@
       } catch { reply = 'I can’t connect right now. Please check your internet, or reach us on /contact.'; }
       msgs.push({ role: 'assistant', content: reply || 'Sorry, something went wrong.' }); save(); busy = false; paint();
     }
-    const open = o => { box.hidden = !o; fab.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('chat-open', o); if (o) { pickChips(); paint(); if (matchMedia('(pointer:fine)').matches) inp.focus(); } };
+    /* ---------- Talk to a real person (live chat) ---------- */
+    const HUMAN = /\b(agent|human|real person|a person|someone real|customer (care|service|support)|representative|live (agent|person|chat)|speak (to|with) (someone|somebody|admin|the owner|staff)|talk (to|with) (someone|somebody|admin|the owner|staff))\b/i;
+    let live = null, askForm = false, liveMsgs = [], pollT = null; try { live = JSON.parse(sessionStorage.getItem('swo_live') || 'null'); } catch {}
+    const saveLive = () => { try { live ? sessionStorage.setItem('swo_live', JSON.stringify(live)) : sessionStorage.removeItem('swo_live'); } catch {} };
+    const tm = t => { try { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+    const offlineCard = title => `<div class="msg bot lc-card"><b>${esc(title)}</b><p>We’ve saved your request and will get back to you at <b>${esc(live.contact || '')}</b>. For a quicker reply:</p><div class="lc-btns">${waNum ? `<a class="chat-link" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Shop With Onyx! I’d like to talk to someone.')}" target="_blank" rel="noopener">Chat on WhatsApp →</a>` : ''}<a class="chat-link" href="/contact">Send us a message →</a></div></div>`;
+    function liveHTML() {
+      let h = '';
+      if (askForm) h += `<div class="msg bot lc-card"><b>Talk to a person</b><p>Leave your name and email or phone number, so we can reach you even if you get disconnected.</p><form id="lcStart"><input name="n" placeholder="Your name" maxlength="80" autocomplete="name" required><input name="c" placeholder="Email or phone number" maxlength="120" autocomplete="email" required><div class="lc-btns"><button class="btn sm">Connect me</button><button type="button" class="btn sm ghost" id="lcCancel">Cancel</button></div></form></div>`;
+      if (live) {
+        h += liveMsgs.filter(m => !(m.sender === 'system' && /offline right now|in time/.test(m.body))).map(m => m.sender === 'system' ? `<div class="msg sys">${esc(m.body)}</div>` : `<div class="msg ${m.sender === 'visitor' ? 'me' : 'bot agent'}" translate="no">${m.sender === 'admin' ? `<small>${esc(live.agent || 'Shop With Onyx')}</small>` : ''}${esc(m.body)}<time>${tm(m.at)}</time></div>`).join('');
+        if (live.status === 'waiting') h += '<div class="msg sys lc-wait"><i></i><i></i><i></i> Waiting for our team to join… (up to 10 minutes)</div>';
+        if (live.status === 'missed') h += offlineCard(liveMsgs.some(m => /in time/.test(m.body)) ? 'Sorry, our team couldn’t join in time' : 'Our team is offline right now');
+        if (live.status === 'waiting' || live.status === 'active') h += '<div class="lc-end"><button type="button" id="lcLeave">End chat</button></div>';
+      }
+      return h;
+    }
+    function liveHead() {
+      const sub = $('#chatSub'), foot = $('#chatFoot'); if (!sub) return;
+      const on = live && (live.status === 'waiting' || live.status === 'active');
+      sub.innerHTML = !on ? '<i></i> Here to help' : live.status === 'active' ? `<i></i> Chatting with ${esc(live.agent || 'our team')}` : '<i class="wait"></i> Connecting you to our team…';
+      foot.hidden = !!on; inp.placeholder = on ? 'Type your message to our team…' : 'Type your question…';
+    }
+    function bindLive() {
+      const f = $('#lcStart');
+      if (f) {
+        sb.auth.getSession().then(({ data }) => { const u = data && data.session && data.session.user; if (u && !f.c.value) { f.c.value = u.email || ''; f.n.value = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || ''; } }).catch(() => {});
+        f.onsubmit = async e => {
+          e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Connecting…';
+          const { data, error } = await sb.rpc('live_start', { p_name: f.n.value, p_contact: f.c.value, p_transcript: msgs.slice(-12), p_page: location.pathname });
+          if (error) { toast(error.message || 'Couldn’t connect. Please try again.', { type: 'error' }); b.disabled = false; b.textContent = 'Connect me'; return; }
+          live = { id: data.id, token: data.token, status: data.status, contact: f.c.value.trim(), last: 0, agent: null }; liveMsgs = []; askForm = false; saveLive();
+          fetch('/api/notify?a=push', { method: 'POST', keepalive: true }).catch(() => {});
+          await livePoll(); startPoll();
+        };
+        $('#lcCancel').onclick = () => { askForm = false; paint(); };
+      }
+      const lv = $('#lcLeave'); if (lv) lv.onclick = async () => { if (!confirm('End this chat with our team?')) return; await sb.rpc('live_leave', { p_id: live.id, p_token: live.token }).then(() => {}, () => {}); await livePoll(); };
+    }
+    async function livePoll() {
+      if (!live) return;
+      const { data, error } = await sb.rpc('live_poll', { p_id: live.id, p_token: live.token, p_after: live.last || 0 });
+      if (error) { if (/not found/i.test(error.message)) { live = null; liveMsgs = []; saveLive(); paint(); } return; }
+      const fresh = data.messages || []; const changed = fresh.length || data.status !== live.status || data.agent !== live.agent;
+      if (fresh.length) { liveMsgs.push(...fresh); live.last = fresh[fresh.length - 1].id; if (box.hidden && fresh.some(m => m.sender === 'admin')) fab.classList.add('has-new'); }
+      live.status = data.status; live.agent = data.agent; saveLive();
+      if (changed) paint();
+      if (!['waiting', 'active'].includes(live.status)) stopPoll();
+    }
+    const startPoll = () => { stopPoll(); if (live && ['waiting', 'active'].includes(live.status)) pollT = setInterval(() => { if (!box.hidden || document.visibilityState === 'visible') livePoll().catch(() => {}); }, box.hidden ? 12000 : 3000); };
+    const stopPoll = () => { clearInterval(pollT); pollT = null; };
+    async function liveSend(q) {
+      const { error } = await sb.rpc('live_send', { p_id: live.id, p_token: live.token, p_body: q.trim().slice(0, 1000) });
+      if (error) toast(error.message || 'Message not sent.', { type: 'error' });
+      await livePoll();
+    }
+    // When the live chat is over, keep it in the conversation and go back to the assistant
+    function foldLive() {
+      liveMsgs.filter(m => m.sender !== 'system').forEach(m => msgs.push(m.sender === 'visitor' ? { role: 'user', content: m.body } : { role: 'assistant', content: `${live.agent || 'Our team'}: ${m.body}` }));
+      live = null; liveMsgs = []; saveLive(); save();
+    }
+    $('#chatHuman').onclick = () => { askForm = true; paint(); };
+    if (live) { live.last = 0; livePoll().then(startPoll).catch(() => {}); }
+    const open = o => { box.hidden = !o; if (o) fab.classList.remove('has-new'); if (live) startPoll(); fab.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('chat-open', o); if (o) { pickChips(); paint(); if (matchMedia('(pointer:fine)').matches) inp.focus(); } };
     fab.onclick = () => open(box.hidden);
     $('#chatClose').onclick = () => open(false);
     chips.onclick = e => { const b = e.target.closest('button'); if (b) { chipSet = chipSet.filter(q => q !== b.textContent); ask(b.textContent); } };
