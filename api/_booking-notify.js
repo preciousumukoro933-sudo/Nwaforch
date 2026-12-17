@@ -7,7 +7,7 @@ import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
-const site = req => env('SITE_URL') || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const site = req => (env('SITE_URL') || 'https://shopwithonyx.com');
 const serverKey = () => { const g = env('GROQ_API_KEY'); return g ? 'swo-tr:' + crypto.createHash('sha256').update('swo-translations|' + g).digest('hex') : ''; };
 const rpc = (fn, body) => fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const btn = (url, label) => `<p style="margin:20px 0 0"><a href="${url}" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${label}</a></p>`;

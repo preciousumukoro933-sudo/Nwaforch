@@ -10,4 +10,4 @@ export async function requireAdmin(req) {
   const ok = r && r.ok && (await r.json()) === true;
   return ok ? asUser(token) : null;
 }
-export const siteUrl = req => env('SITE_URL') || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+export const siteUrl = req => (env('SITE_URL') || 'https://shopwithonyx.com');

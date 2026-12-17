@@ -5,7 +5,7 @@ import { sendMail, layout, rows, h, ORDER_TO, mailReady } from './_mail.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
-const site = req => env('SITE_URL') || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const site = req => (env('SITE_URL') || 'https://shopwithonyx.com');
 const money = (n, c) => n === null || n === undefined || n === '' ? 'Price on request' : (c === 'GBP' ? '£' : '₦') + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 export default async function handler(req, res) {

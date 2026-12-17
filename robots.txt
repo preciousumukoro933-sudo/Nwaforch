@@ -8,4 +8,4 @@ Disallow: /order
 Disallow: /quote
 Disallow: /api/
 
-Sitemap: https://shopwithonyx.vercel.app/sitemap.xml
+Sitemap: https://shopwithonyx.com/sitemap.xml

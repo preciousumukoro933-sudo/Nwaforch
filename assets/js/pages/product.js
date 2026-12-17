@@ -30,7 +30,7 @@
   }
   // Search engines: page description, canonical link and product details (name, photo, price, stock)
   function seo(p) {
-    const site = 'https://shopwithonyx.vercel.app', url = `${site}/product?p=${encodeURIComponent(p.slug)}`;
+    const site = 'https://shopwithonyx.com', url = `${site}/product?p=${encodeURIComponent(p.slug)}`;
     const desc = (p.short_description || p.description || `${p.name} from Shop With Onyx.`).slice(0, 160);
     const setMeta = (sel, attr, val, make) => { let m = document.head.querySelector(sel); if (!m) { m = document.createElement(make[0]); Object.entries(make[1]).forEach(([k, v]) => m.setAttribute(k, v)); document.head.appendChild(m); } m.setAttribute(attr, val); };
     setMeta('meta[name="description"]', 'content', desc, ['meta', { name: 'description' }]);

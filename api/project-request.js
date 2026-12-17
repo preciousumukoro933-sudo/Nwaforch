@@ -5,7 +5,7 @@ import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
 const SB_KEY = env('SUPABASE_ANON_KEY') || 'sb_publishable_aEJ2dGYd5kgn7yq1B_NI6Q_GIxxMdLJ';
-const site = req => env('SITE_URL') || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const site = req => (env('SITE_URL') || 'https://shopwithonyx.com');
 const SVC = { website: 'Website', design: 'Graphic design', both: 'Website + graphic design' };
 const LABELS = {
   site_type: 'Type of website', current_site: 'Current website', current_url: 'Current website link', pages: 'Number of pages', features: 'Features needed',
