@@ -8,7 +8,13 @@
 import nodemailer from 'nodemailer';
 import { env } from './_lib.js';
 
-const FROM = env('MAIL_FROM') || 'preciousumukoro933@gmail.com';
+// Mail servers only send "from" their own mailbox, so when the login is an email address on another domain
+// than MAIL_FROM (e.g. after moving to hello@shopwithonyx.com), send from the login address.
+const LOGIN = env('SMTP_USER') || '';
+const dom = v => ((String(v).match(/@([^>\s]+)/) || [])[1] || '').toLowerCase();
+const FROM = (/@/.test(LOGIN) && dom(LOGIN) !== dom(env('MAIL_FROM') || '') && !/brevo/.test(LOGIN))
+  ? LOGIN
+  : (env('MAIL_FROM') || 'preciousumukoro933@gmail.com');
 export const ORDER_TO = (env('ORDER_EMAILS') || 'preciousumukoro933@gmail.com,chachaonyx@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
 export const PROJECT_TO = env('PROJECT_EMAILS') ? env('PROJECT_EMAILS').split(',').map(s => s.trim()).filter(Boolean) : ORDER_TO;
 
