@@ -23,9 +23,9 @@
     const a0 = (addrs && addrs[0]) || {};
     const meta = session.user.user_metadata || {};
     let sub = 0, unpriced = 0;
-    const rows = lines.map(({ p, v, vid, qty, size }) => {
+    const rows = lines.map(({ p, v, vid, qty, size, colour }) => {
       const pr = priceOf(p, SWO.currency, vid); if (pr === null) unpriced++; else sub += pr * qty;
-      return `<div class="co-line"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b>${v ? `<small>${esc((p.option_name || 'Option') + ': ' + v.label)}</small>` : ''}${size ? `<small>${esc('Size: ' + size)}</small>` : ''}${preP ? '<small>Pre-order · coming soon</small>' : `<small>Qty ${qty}</small>`}</div><span>${preP ? 'Price by email' : pr === null ? 'Price on request' : money(pr * qty)}</span></div>`;
+      return `<div class="co-line"><div class="thumb">${art(p)}</div><div><b>${esc(p.name)}</b>${v ? `<small>${esc((p.option_name || 'Option') + ': ' + v.label)}</small>` : ''}${size ? `<small>${esc('Size: ' + size)}</small>` : ''}${colour ? `<small>${esc('Colour: ' + colour)}</small>` : ''}${preP ? '<small>Pre-order · coming soon</small>' : `<small>Qty ${qty}</small>`}</div><span>${preP ? 'Price by email' : pr === null ? 'Price on request' : money(pr * qty)}</span></div>`;
     }).join('');
     root.innerHTML = `
       <form id="reqForm" class="co-form" novalidate>
@@ -160,7 +160,7 @@
   }
   function paintSummary() {
     const t = totals();
-    $('#coItems').innerHTML = lines().map(({ p, v, vid, qty, size }) => { const pr = priceOf(p, SWO.currency, vid); return `<div class="co-item"><div class="thumb">${art(p)}<span class="q">${qty}</span></div><div>${esc(p.name)}${v || size ? `<div class="tiny">${esc([v && v.label, size && 'Size ' + size].filter(Boolean).join(' · '))}</div>` : ''}</div><strong>${pr === null ? '—' : money(pr * qty)}</strong></div>`; }).join('');
+    $('#coItems').innerHTML = lines().map(({ p, v, vid, qty, size, colour }) => { const pr = priceOf(p, SWO.currency, vid); return `<div class="co-item"><div class="thumb">${art(p)}<span class="q">${qty}</span></div><div>${esc(p.name)}${v || size || colour ? `<div class="tiny">${esc([v && v.label, size && 'Size ' + size, colour && 'Colour: ' + colour].filter(Boolean).join(' · '))}</div>` : ''}</div><strong>${pr === null ? '—' : money(pr * qty)}</strong></div>`; }).join('');
     $('#coTotals').innerHTML = `<div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div><div class="row"><span>Delivery</span><span>${st.ship ? money(t.ship) : '—'}</span></div><div class="row total"><span>Total</span><span>${money(t.total)}</span></div>${t.bad.length ? `<div class="notice err">Please update your cart: ${esc(t.bad.join(', '))} ${t.bad.length > 1 ? 'aren’t' : 'isn’t'} available as selected. <a href="/cart" style="text-decoration:underline">Edit cart</a></div>` : ''}`;
     $('#payBtn').disabled = !!t.bad.length || !st.ship;
   }
@@ -179,7 +179,7 @@
     try {
       const { data } = await sb.auth.getSession();
       const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(data.session ? { Authorization: 'Bearer ' + data.session.access_token } : {}) },
-        body: JSON.stringify({ currency: SWO.currency, items: cart.items().map(i => ({ id: i.id, vid: i.vid || null, size: i.size || null, qty: i.qty })), email, full_name: name, phone, address, shipping_method_id: st.ship, save_address: st.addr === 'new' && !!($('#saveAddr') && $('#saveAddr').checked) }) });
+        body: JSON.stringify({ currency: SWO.currency, items: cart.items().map(i => ({ id: i.id, vid: i.vid || null, size: i.size || null, colour: i.colour || null, qty: i.qty })), email, full_name: name, phone, address, shipping_method_id: st.ship, save_address: st.addr === 'new' && !!($('#saveAddr') && $('#saveAddr').checked) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.url) throw new Error(j.error || 'We couldn’t start your payment. Please try again.');
       SWO.store.set('swo_pending_order', { n: j.order_number, t: Date.now() });

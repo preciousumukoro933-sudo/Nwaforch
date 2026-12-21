@@ -13,14 +13,14 @@
       root.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Your cart is empty</h3><p class="muted">Explore the collection and add something you love.</p><a class="btn" href="/shop">Continue shopping</a></div>`; return;
     }
     let sub = 0, missing = [], over = [];
-    const rows = lines.map(({ p, v, vid, qty, key, size }) => {
-      const pr = priceOf(p, SWO.currency, vid), max = SWO.stockOf(p, vid), label = p.name + (v || size ? ` (${[v && v.label, size && 'Size ' + size].filter(Boolean).join(', ')})` : '');
+    const rows = lines.map(({ p, v, vid, qty, key, size, colour }) => {
+      const pr = priceOf(p, SWO.currency, vid), max = SWO.stockOf(p, vid), label = p.name + (v || size || colour ? ` (${[v && v.label, size && 'Size ' + size, colour && 'Colour: ' + colour].filter(Boolean).join(', ')})` : '');
       if (pr === null) missing.push(label); else sub += pr * qty;
       if (qty > max) over.push(label);
       return `<div class="line" data-key="${esc(key)}" data-id="${p.id}" data-vid="${vid || ''}">
         <a class="thumb" href="/product?p=${esc(p.slug)}">${art(p)}</a>
         <div><span class="eyebrow">${esc(p.category.name)}</span><h3><a href="/product?p=${esc(p.slug)}">${esc(p.name)}</a></h3>
-          <p class="tiny">${v ? esc((p.option_name || 'Option') + ': ' + v.label) + ' · ' : ''}${size ? esc('Size: ' + size) + ' · ' : ''}${pr === null ? (SWO.CFG.onlinePayments ? 'Not available in this currency' : 'Price on request') : money(pr) + ' each'}${qty > max ? ` · <span style="color:var(--bad)">Only ${max} available</span>` : ''}</p>
+          <p class="tiny">${v ? esc((p.option_name || 'Option') + ': ' + v.label) + ' · ' : ''}${size ? esc('Size: ' + size) + ' · ' : ''}${colour ? esc('Colour: ' + colour) + ' · ' : ''}${pr === null ? (SWO.CFG.onlinePayments ? 'Not available in this currency' : 'Price on request') : money(pr) + ' each'}${qty > max ? ` · <span style="color:var(--bad)">Only ${max} available</span>` : ''}</p>
           <div style="display:flex;gap:16px"><button class="rm" data-rm>Remove</button><button class="rm" data-save>Save for later</button></div></div>
         <div class="qcell"><div class="qty"><button data-d="-1" aria-label="Decrease quantity">−</button><input type="number" value="${qty}" min="1" max="${max}" aria-label="Quantity for ${esc(label)}"><button data-d="1" aria-label="Increase quantity">+</button></div></div>
         <div class="lt">${pr === null ? '—' : money(pr * qty)}</div></div>`;
@@ -47,7 +47,7 @@
       </aside>`;
     const wo = $('#waOrder');
     if (wo) wo.onclick = () => {
-      const text = SWO.orderText(lines.map(({ p, v, vid, qty, size }) => { const pr = priceOf(p, SWO.currency, vid); return `• ${qty} × ${p.name}${v ? ` (${v.label})` : ''}${size ? ` (Size ${size})` : ''}${pr === null ? '' : ` — ${money(pr * qty)}`}`; }).concat(sub ? [`Subtotal: ${money(sub)}`] : []));
+      const text = SWO.orderText(lines.map(({ p, v, vid, qty, size, colour }) => { const pr = priceOf(p, SWO.currency, vid); return `• ${qty} × ${p.name}${v ? ` (${v.label})` : ''}${size ? ` (Size ${size})` : ''}${colour ? ` (Colour: ${colour})` : ''}${pr === null ? '' : ` — ${money(pr * qty)}`}`; }).concat(sub ? [`Subtotal: ${money(sub)}`] : []));
       if (SWO.waNum) window.open(SWO.waLink(text), '_blank', 'noopener');
       else { sessionStorage.setItem('swo_order_text', text); location.href = '/contact?order=1'; }
     };

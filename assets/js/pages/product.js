@@ -2,6 +2,7 @@
   const { $, $$, esc, art, priceHTML, priceOf, stockOf, hasVariants, availability, cardHTML, indexProducts, sb, toast, cart, wish, auth, money, initReveal, on, buyBlock, recent } = SWO;
   const slug = new URLSearchParams(location.search).get('p');
   let product = null, vid = null, size = null;
+  const colourVal = () => { const c = document.getElementById('colourIn'); return c ? c.value.replace(/[<>]/g, '').trim().slice(0, 40) : ''; };
 
   function notFound() {
     $('#pdp').innerHTML = '<div class="empty" style="grid-column:1/-1;margin:40px 0"><h3>We couldn’t find that product</h3><p class="muted">It may have moved or is no longer available.</p><a class="btn sm" href="/shop">Back to the shop</a></div>';
@@ -16,14 +17,15 @@
     const p = product, isAmz = p.sale_type === 'amazon';
     const needsPick = hasVariants(p) && !vid;
     const needsSize = !needsPick && SWO.hasSizes(p) && !size;
+    const needsColour = !needsPick && !needsSize && p.ask_colour && !colourVal();
     const s = stockOf(p, vid), st = availability(p, vid);
     $('#pdpPrice').innerHTML = priceHTML(p, vid);
     if (SWO.isLocalOnly(p) && !$('#intlNote')) SWO.geo().then(c => { if (c && c !== 'NG' && !$('#intlNote')) $('#pdpPrice').insertAdjacentHTML('afterend', '<p class="intl-note" id="intlNote"><b>Ships from Nigeria.</b> Ordering from outside Nigeria? You can still order. An extra DHL delivery fee applies, and we’ll agree it with you by email before you pay.</p>'); });
-    $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : needsSize ? 'Choose your size' : st.text;
+    $('#pdpStock').className = 'stock ' + st.cls; $('#pdpStock').textContent = needsPick ? 'Choose a ' + (p.option_name || 'option').toLowerCase() : needsSize ? 'Choose your size' : needsColour ? 'Type the colour you want' : st.text;
     const btn = $('#addBtn'); if (!btn) return;
     const priced = priceOf(p, SWO.currency, vid) !== null || !SWO.CFG.onlinePayments;
-    const ok = !needsPick && !needsSize && s > 0 && priced;
-    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : needsSize ? 'Select a size' : s <= 0 ? 'Sold out' : !priced ? 'Unavailable in this currency' : 'Add to cart';
+    const ok = !needsPick && !needsSize && !needsColour && s > 0 && priced;
+    btn.disabled = !ok; btn.textContent = needsPick ? `Select a ${(p.option_name || 'option').toLowerCase()}` : needsSize ? 'Select a size' : needsColour ? 'Type your colour' : s <= 0 ? 'Sold out' : !priced ? 'Unavailable in this currency' : 'Add to cart';
     const qi = $('#qty'); if (qi) { qi.max = Math.max(1, s); if (+qi.value > s && s > 0) qi.value = s; }
     const mb = $('#mbAdd'); if (mb) { mb.disabled = !ok; mb.textContent = btn.textContent; }
     const mp = $('#mbPrice'); if (mp) mp.innerHTML = isAmz ? 'Sold on Amazon' : priceHTML(p, vid);
@@ -69,6 +71,7 @@
         <span class="stock" id="pdpStock"></span>
         <p class="muted">${esc(p.short_description || '')}</p>
         ${hasVariants(p) ? `<div><span class="lbl">${esc(p.option_name || 'Option')}</span><div class="swatches" id="swatches" role="radiogroup" aria-label="${esc(p.option_name || 'Option')}" style="margin-top:10px">${p.variants.map(v => `<button type="button" role="radio" data-v="${v.id}" aria-pressed="${v.id === vid}" aria-checked="${v.id === vid}" ${v.stock <= 0 ? 'disabled' : ''}>${esc(v.label)}</button>`).join('')}</div></div>` : ''}
+        ${p.ask_colour ? `<div class="colour-field"><label class="lbl" for="colourIn">Colour you want</label><input class="input" id="colourIn" maxlength="40" autocomplete="off" placeholder="e.g. ${esc((p.subtitle || 'Gold, wine, emerald').split('·')[0].trim())}"><p class="tiny muted">Type the exact colour you want. We’ll confirm it with you after you order.</p></div>` : ''}
         ${SWO.hasSizes(p) ? `<div><span class="lbl">Size</span><div class="swatches sizes" id="sizes" role="radiogroup" aria-label="Size" style="margin-top:10px">${p.sizes.map(z => `<button type="button" role="radio" aria-checked="false" aria-pressed="false" data-size="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>` : ''}
         ${isAmz ? `<div class="amazon-note">${p.release_status === 'coming_soon' ? 'This book is coming soon. <b>Pre-order now</b> and you’ll be among the first to receive it when it launches. You won’t pay anything today; we’ll email you about the price and payment.' : 'This book is sold and delivered by Amazon. You’ll complete your purchase on Amazon’s website.'}</div>` : ''}
         <div class="pdp-buy">
@@ -86,6 +89,7 @@
     stage.onclick = () => stage.classList.toggle('zoom');
     stage.onmousemove = e => { if (!stage.classList.contains('zoom')) return; const r = stage.getBoundingClientRect(); const a = stage.querySelector('.art'); a.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; };
     stage.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stage.classList.toggle('zoom'); } };
+    const ci = $('#colourIn'); if (ci) ci.oninput = paintBuy;
     $$('#sizes button').forEach(b => b.onclick = () => { size = b.dataset.size; $$('#sizes button').forEach(x => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); paintBuy(); });
     $$('#swatches button').forEach(b => b.onclick = () => { vid = b.dataset.v; $$('#swatches button').forEach(x => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-checked', String(x === b)); }); paintBuy(); });
     const qi = $('#qty');
@@ -93,11 +97,11 @@
       const clamp = v => Math.max(1, Math.min(Math.max(1, stockOf(p, vid)), v | 0 || 1));
       $$('[data-q]').forEach(b => b.onclick = () => { qi.value = clamp(+qi.value + +b.dataset.q); });
       qi.onchange = () => { qi.value = clamp(+qi.value); };
-      $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid, size);
+      $('#addBtn').onclick = () => cart.add(p.id, clamp(+qi.value), $('#stage'), vid, size, colourVal() || null);
     }
     const mb = $('#mobileBuy');
     mb.innerHTML = `<div style="flex:1;min-width:0"><div style="font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="tiny" id="mbPrice"></div></div>${isAmz ? (p.release_status === 'coming_soon' ? `<a class="btn sm" href="/checkout?preorder=${esc(p.slug)}">Pre-order</a>` : p.amazon_url ? `<a class="btn sm" href="${esc(p.amazon_url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : '') : priceOf(p) === null && SWO.CFG.onlinePayments ? SWO.orderBtn(p, 'btn sm') : `<button class="btn sm" id="mbAdd">Add to cart</button>`}`;
-    const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (SWO.hasSizes(p) && !size) { $('#sizes').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid, size); };
+    const mba = $('#mbAdd'); if (mba) mba.onclick = () => { if (hasVariants(p) && !vid) { $('#swatches').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (SWO.hasSizes(p) && !size) { $('#sizes').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (p.ask_colour && !colourVal()) { const c = $('#colourIn'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => c.focus(), 400); return; } cart.add(p.id, qi ? +qi.value : 1, $('#stage'), vid, size, colourVal() || null); };
     const io = new IntersectionObserver(([e]) => mb.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe($('.pdp-buy'));
     paintBuy();

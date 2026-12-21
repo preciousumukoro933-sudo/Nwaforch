@@ -120,7 +120,7 @@
     },
     async product(id) {
       const isNew = id === 'new';
-      let p = { variants: [], option_name: '', release_status: 'available', name: '', slug: '', subtitle: '', short_description: '', description: '', details: [], sale_type: 'direct', amazon_url: '', price_ngn: '', price_gbp: '', stock: 0, is_featured: false, is_bestseller: false, is_placeholder: false, popularity: 0, status: 'draft', category_id: cats[0] && cats[0].id, images: [] };
+      let p = { variants: [], option_name: '', release_status: 'available', name: '', slug: '', subtitle: '', short_description: '', description: '', details: [], sale_type: 'direct', amazon_url: '', price_ngn: '', price_gbp: '', stock: 0, ask_colour: false, track_stock: true, is_featured: false, is_bestseller: false, is_placeholder: false, popularity: 0, status: 'draft', category_id: cats[0] && cats[0].id, images: [] };
       if (!isNew) { const { data, error } = await sb.from('products').select('*,images:product_images(id,url,alt,sort),variants:product_variants(id,label,price_ngn,price_gbp,stock,sort)').eq('id', id).single(); if (error) throw error; p = data; p.images.sort((a, b) => a.sort - b.sort); p.variants.sort((a, b) => a.sort - b.sort); }
       const f = (k, l, t = 'text', extra = '') => `<div class="field"><label for="f_${k}">${l}</label><input class="input" id="f_${k}" type="${t}" value="${esc(p[k] ?? '')}" ${extra}></div>`;
       P.innerHTML = `<a class="link" href="#products">← Products</a><h2 style="margin:18px 0 20px">${isNew ? 'New product' : esc(p.name)}</h2>
@@ -143,6 +143,11 @@
             <label class="check"><input type="checkbox" id="f_is_placeholder" ${p.is_placeholder ? 'checked' : ''}> Sample product (replace before launch)</label>
             <label class="check"><input type="checkbox" id="f_status" ${p.status === 'active' ? 'checked' : ''}> Live on the store</label>
           </div>
+          <div class="full" data-direct-f style="display:flex;gap:24px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px">
+            <label class="check"><input type="checkbox" id="f_por" ${!isNew && p.price_ngn === null && p.price_gbp === null ? 'checked' : ''}> Price on request (no price shown)</label>
+            <label class="check"><input type="checkbox" id="f_ask_colour" ${p.ask_colour ? 'checked' : ''}> Customer types the colour they want</label>
+            <label class="check"><input type="checkbox" id="f_no_stock" ${p.track_stock === false ? 'checked' : ''}> Don’t track stock (always available)</label>
+          </div>
           <div class="full" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" type="submit">Save product</button>${isNew ? '' : '<button class="btn ghost" type="button" id="delP">Delete</button>'}${!isNew && p.status === 'active' ? `<a class="link" href="/product?p=${esc(p.slug)}" target="_blank" style="align-self:center">View on store ↗</a>` : ''}</div>
         </form>
         ${isNew ? '<p class="muted">Save the product first, then add photos.</p>' : `<div class="admin-card"><h3 style="margin-bottom:14px">Photos</h3><div class="img-strip" id="imgs">${p.images.map(i => `<figure><img src="${esc(i.url)}" alt=""><button type="button" data-delimg="${i.id}" aria-label="Remove photo">×</button></figure>`).join('') || '<p class="muted">No photos yet. Generated artwork is shown until you add some.</p>'}</div>
@@ -160,9 +165,10 @@
         const row = { option_name: g('option_name') || null, release_status: g('release_status'), name: g('name'), slug: g('slug'), category_id: g('category_id'), sale_type: g('sale_type'), amazon_url: g('amazon_url') || null, subtitle: g('subtitle') || null, short_description: g('short_description') || null, description: g('description') || null,
           details: g('details').split('\n').map(l => l.split(':')).filter(x => x.length > 1 && x[0].trim()).map(([a, ...b]) => ({ label: a.trim(), value: b.join(':').trim() })),
           price_ngn: num(g('price_ngn')), price_gbp: num(g('price_gbp')), stock: Math.max(0, parseInt(g('stock') || '0', 10)), popularity: parseInt(g('popularity') || '0', 10),
-          is_featured: $('#f_is_featured').checked, is_bestseller: $('#f_is_bestseller').checked, is_placeholder: $('#f_is_placeholder').checked, status: $('#f_status').checked ? 'active' : 'draft' };
+          ask_colour: $('#f_ask_colour').checked, track_stock: !$('#f_no_stock').checked, is_featured: $('#f_is_featured').checked, is_bestseller: $('#f_is_bestseller').checked, is_placeholder: $('#f_is_placeholder').checked, status: $('#f_status').checked ? 'active' : 'draft' };
         if (!row.name || !/^[a-z0-9-]+$/.test(row.slug)) return toast('Add a name and a URL name using lowercase letters, numbers and dashes.', { type: 'error' });
-        if (row.sale_type === 'direct' && row.status === 'active' && row.price_ngn === null && row.price_gbp === null) return toast('Add at least one price before making it live.', { type: 'error' });
+        if ($('#f_por').checked) { row.price_ngn = null; row.price_gbp = null; }
+        else if (row.sale_type === 'direct' && row.status === 'active' && row.price_ngn === null && row.price_gbp === null) return toast('Add at least one price, or tick “Price on request”, before making it live.', { type: 'error' });
         const q = isNew ? sb.from('products').insert(row).select('id').single() : sb.from('products').update(row).eq('id', id).select('id').single();
         const { data, error } = await q; if (error) return errOut(error);
         invalidate(); toast('Product saved.'); if (isNew) location.hash = 'product/' + data.id; else V.product(id);

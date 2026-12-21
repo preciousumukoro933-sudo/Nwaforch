@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return send(res, 401, { error: 'Please sign in to place your order.' });
   const b = await readJson(req);
-  const items = Array.isArray(b.items) ? b.items.slice(0, 30).map(i => ({ id: String(i.id || ''), vid: i.vid ? String(i.vid) : null, size: i.size ? String(i.size).slice(0, 10) : null, qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) })) : [];
+  const items = Array.isArray(b.items) ? b.items.slice(0, 30).map(i => ({ id: String(i.id || ''), vid: i.vid ? String(i.vid) : null, size: i.size ? String(i.size).slice(0, 10) : null, colour: i.colour ? String(i.colour).replace(/[<>]/g, '').slice(0, 40) : null, qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) })) : [];
   const c = b.contact || {};
   const contact = { name: String(c.name || '').slice(0, 120), phone: String(c.phone || '').slice(0, 40), address: String(c.address || '').slice(0, 300), city: String(c.city || '').slice(0, 80), postcode: String(c.postcode || '').slice(0, 20), country: String(c.country || '').slice(0, 60), notes: String(c.notes || '').slice(0, 1000) };
 

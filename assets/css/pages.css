@@ -1409,3 +1409,8 @@ h3{font-weight:700}
 .lc-end button{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
 .chat-head small i.wait{background:#F7B731}
 .chat-fab.has-new::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#F7B731;border:2px solid #fff}
+
+/* v25: customer types the colour they want (lace) */
+.colour-field{display:grid;gap:8px}
+.colour-field .input{max-width:360px}
+.colour-field .tiny{margin:0}
