@@ -3,10 +3,11 @@
   const qs = new URLSearchParams(location.search);
   const state = { cat: qs.get('c') || '', q: qs.get('q') || '', sort: qs.get('sort') || 'new', stock: qs.get('stock') === '1' };
   const COPY = {
-    '': ['Shop all', 'Hair, bags, shoes, jewellery and books, all in one place.', 'Shop'],
+    '': ['Shop all', 'Hair, beaded lace, bags, shoes and books, all in one place.', 'Shop'],
     books: ['Books', 'Writing on faith, finance and personal growth. Sold through Amazon.', 'Books'],
     hair: ['Wigs &amp; hair', 'Wigs, braids and braiding hair in lots of colours and textures.', 'Wigs & hair'],
     'hair-care': ['Hair care', 'Treatments and care for healthy, happy hair.', 'Hair care'],
+    fabrics: ['Lace &amp; fabrics', 'Hand-beaded stone and crystal lace for weddings, owambe and special occasions. Price on request.', 'Lace & fabrics'],
     bags: ['Bags', 'Handbags, totes and shoulder bags for every day and every occasion.', 'Bags'],
     shoes: ['Shoes &amp; slides', 'Comfortable, stylish footwear.', 'Shoes & slides'],
     jewellery: ['Jewellery', 'Earrings, bracelets and pretty finishing touches.', 'Jewellery']
