@@ -39,14 +39,18 @@
 <main id="main">
 <section class="page-top"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Contact</span></nav><h1>Let’s <em>talk</em></h1><p class="lede" style="margin-top:12px">Questions about an order, a book, learning or our services? We’re here to help.</p></div></section>
 <section class="section"><div class="wrap contact-grid">
-  <div><p class="eyebrow" style="margin-bottom:14px">Reach us</p><div class="contact-ways" id="ways"><div><b>Loading…</b></div></div>
-    <div style="margin-top:28px;display:grid;gap:12px;justify-items:start"><a class="link" href="/track">Track an order <span class="arrow">→</span></a><a class="link" href="/consultation">Book a consultation <span class="arrow">→</span></a></div></div>
-  <form id="cForm" class="form-grid" novalidate>
-    <div class="field"><label for="cName">Your name</label><input class="input" id="cName" autocomplete="name" maxlength="120" required></div>
-    <div class="field"><label for="cEmail">Email</label><input class="input" id="cEmail" type="email" autocomplete="email" maxlength="200" required></div>
-    <div class="field full"><label for="cTopic">Topic</label><select class="select" id="cTopic"><option>An order</option><option>Books</option><option>Hair & beauty products</option><option>Website or design services</option><option>Something else</option></select></div>
-    <div class="field full"><label for="cMsg">Message</label><textarea class="textarea" id="cMsg" maxlength="3000" required></textarea></div>
-    <p class="form-msg full" id="cOut" role="status"></p><div class="full"><button class="btn" type="submit">Send message</button></div>
+  <div><p class="eyebrow" style="margin-bottom:14px">Reach us</p><div class="cw-list" id="ways"><p class="muted">Loading…</p></div>
+    <div class="cw-more"><a class="link" href="/track">Track an order <span class="arrow">→</span></a><a class="link" href="/consultation">Book a consultation <span class="arrow">→</span></a></div></div>
+  <form id="cForm" class="cf-card" novalidate>
+    <div class="cf-head"><h2>Send us a message</h2><p class="muted">We’ll reply to your email from <b id="cFrom">hello@shopwithonyx.com</b>.</p></div>
+    <div class="cf-sec"><span class="lbl">What’s it about?</span><div class="cf-topics" id="cTopics" role="radiogroup" aria-label="Topic"></div><input type="hidden" id="cTopic" value="An order"></div>
+    <div class="form-grid">
+      <div class="field"><label for="cName">Your name</label><input class="input" id="cName" autocomplete="name" maxlength="120" required></div>
+      <div class="field"><label for="cEmail">Your email</label><input class="input" id="cEmail" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="field full"><label for="cMsg">Message</label><textarea class="textarea" id="cMsg" maxlength="3000" required placeholder="How can we help?"></textarea><span class="tiny muted cf-count" id="cCount">0 / 3000</span></div>
+      <p class="form-msg full" id="cOut" role="status"></p>
+      <div class="full"><button class="btn cf-send" type="submit">Send message <span class="arrow">→</span></button></div>
+    </div>
   </form>
 </div></section>
 </main>

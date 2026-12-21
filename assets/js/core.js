@@ -27,8 +27,8 @@
   /* ---------- photography (Pexels, free for commercial use) ---------- */
   const PX = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const DIVISIONS = [
-    { key: 'publishing', n: '01', name: 'Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.', cta: 'Explore the books →' },
-    { key: 'store', n: '02', name: 'Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, bags, shoes and jewellery, chosen with care for you.', cta: 'Shop now →' },
+    { key: 'publishing', n: '01', name: 'Onyx Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.', cta: 'Explore the books →' },
+    { key: 'store', n: '02', name: 'Onyx Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, beaded lace, bags and shoes, chosen with care for you.', cta: 'Shop now →' },
     { key: 'consultation', n: '03', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' },
     { key: 'services', n: '04', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' }
 
