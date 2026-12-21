@@ -129,7 +129,7 @@
     ['white', 'off-white', 'cream', 'ivory'], ['cream', 'beige', 'nude', 'off-white', 'ivory'], ['brown', 'tan', 'chestnut', 'caramel', 'chocolate', 'coffee', 'taupe'],
     ['pink', 'rose', 'blush'], ['gold', 'golden'], ['blue', 'navy', 'denim'], ['green', 'olive', 'mint'], ['blonde', 'blond', 'honey', 'platinum']
   ];
-  const CAT_WORDS = { shoes: 'shoe shoes footwear', bags: 'bag bags handbag', hair: 'hair', 'hair-care': 'hair care haircare', books: 'book books', jewellery: 'jewellery jewelry' };
+  const CAT_WORDS = { shoes: 'shoe shoes footwear', bags: 'bag bags handbag', hair: 'hair', 'hair-care': 'hair care haircare', fabrics: 'fabric fabrics material materials beaded stone', books: 'book books', jewellery: 'jewellery jewelry' };
   const who = p => { const z = p.sizes || [], n = (p.name || '').toLowerCase(); if (z[0] === '41') return 'men mens'; if (/slide|sandal|slipper/.test(n)) return 'women ladies'; return ''; };
   const STOP = new Set(['a', 'an', 'the', 'and', 'or', 'for', 'with', 'in', 'of', 'to', 'my', 'me', 'i', 'want', 'need', 'show', 'some', 'any', 'please', 'colour', 'color', 'size']);
   const norm = w => w.replace(/[’']s$/, '').replace(/(ches|shes|sses|xes)$/, m => m.slice(0, -2)).replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
@@ -403,7 +403,7 @@
     <aside class="drawer left" id="navDrawer" aria-label="Menu" aria-hidden="true">
       <div class="drawer-head"><span class="brand"><img class="brand-mark" src="/assets/img/brand/mark.png?v=6" alt="" width="40" height="40"><img class="brand-word" src="/assets/img/brand/wordmark.svg?v=6" alt="Shop With Onyx" width="134" height="75"></span><button class="icon-btn" data-close aria-label="Close menu">${ICON.close}</button></div>
       <nav class="drawer-body mnav"><a href="/">Home <span class="arrow">→</span></a>
-        <details class="mgrp"><summary>Shop</summary><div class="sub"><a href="/shop">All products</a><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=hair-care">Hair care</a></div></details>
+        <details class="mgrp"><summary>Shop</summary><div class="sub"><a href="/shop">All products</a><a href="/shop?c=hair">Wigs & hair</a><a href="/shop?c=bags">Bags</a><a href="/shop?c=shoes">Shoes & slides</a><a href="/shop?c=hair-care">Hair care</a><a href="/shop?c=fabrics">Lace & fabrics</a></div></details>
         <a href="/books">Books <span class="arrow">→</span></a>
         <a href="/consultation">Consultation <span class="arrow">→</span></a>
         <a href="/word" class="mn-word">✨ Word for today <span class="arrow">→</span></a>

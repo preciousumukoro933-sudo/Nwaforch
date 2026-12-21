@@ -11,7 +11,7 @@
     shoes: ['Shoes &amp; slides', 'Comfortable, stylish footwear.', 'Shoes & slides'],
     jewellery: ['Jewellery', 'Earrings, bracelets and pretty finishing touches.', 'Jewellery']
   };
-  const ORDER = ['books', 'hair', 'hair-care', 'bags', 'shoes', 'jewellery'];
+  const ORDER = ['books', 'hair', 'hair-care', 'fabrics', 'bags', 'shoes', 'jewellery'];
   function chips(list) {
     const cats = {}; list.forEach(p => { cats[p.category.slug] = p.category.name; });
     const keys = Object.keys(cats).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
