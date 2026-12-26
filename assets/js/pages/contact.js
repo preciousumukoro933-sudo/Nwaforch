@@ -26,6 +26,7 @@
   if (draft) { setTopic('An order'); $('#cMsg').value = draft; cnt(); }
   if (about) SWO.indexProducts().then(l => { const p = l.find(x => x.slug === about); if (!p) return; setTopic(p.category.slug === 'books' ? 'Books' : p.category.slug === 'fabrics' ? 'Lace & fabrics' : 'Hair & beauty products'); if (!$('#cMsg').value) $('#cMsg').value = `Hello, I’d like to order ${p.name}. Please share the price, availability and delivery.`; cnt(); });
   auth.ready().then(s => { if (s) { $('#cEmail').value = s.user.email || ''; $('#cName').value = (s.user.user_metadata && s.user.user_metadata.full_name) || ''; } });
+  const T0 = Date.now();
   $('#cForm').onsubmit = async e => {
     e.preventDefault(); const out = $('#cOut');
     const name = $('#cName').value.trim(), email = $('#cEmail').value.trim(), message = $('#cMsg').value.trim();
@@ -33,7 +34,7 @@
     if (!/^\S+@\S+\.\S+$/.test(email)) return (out.className = 'form-msg err full', out.textContent = 'Please enter a valid email address.');
     if (message.length < 5) return (out.className = 'form-msg err full', out.textContent = 'Please write your message.');
     const btn = e.target.querySelector('[type=submit]'); btn.classList.add('is-busy');
-    const { error } = await sb.from('contact_messages').insert({ name, email, topic: $('#cTopic').value, message });
+    const { error } = await sb.from('contact_messages').insert({ name, email, topic: $('#cTopic').value, message, hp: ($('#cWeb') || {}).value || null, t_ms: Date.now() - T0 });
     if (!error) await fetch('/api/notify?a=message', { method: 'POST', keepalive: true }).catch(() => {});
     btn.classList.remove('is-busy');
     if (error) { out.className = 'form-msg err full'; out.textContent = 'We couldn’t send your message. Please try again.'; return; }
