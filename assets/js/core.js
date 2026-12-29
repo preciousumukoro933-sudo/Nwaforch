@@ -29,8 +29,8 @@
   const DIVISIONS = [
     { key: 'publishing', n: '01', name: 'Onyx Books', href: '/books', img: PX(4031547), alt: 'Open book with glasses', blurb: 'Becoming Whole and Banking with God. Our books, available on Amazon.', cta: 'Explore the books →' },
     { key: 'store', n: '02', name: 'Onyx Store', href: '/shop', img: '/assets/img/products/braided-notless-wigs.jpg', alt: 'Braided knotless wig', blurb: 'Wigs, braiding hair, beaded lace, bags and shoes, chosen with care for you.', cta: 'Shop now →' },
-    { key: 'consultation', n: '03', name: 'Consultation', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' },
-    { key: 'services', n: '04', name: 'Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' }
+    { key: 'consultation', n: '03', name: 'Speak to Onyx', href: '/consultation', img: PX(601170), alt: 'Two women talking over coffee and notes', blurb: 'One-on-one advice and personal training with Onyx, for your life, business and growth.', cta: 'Book a session →' },
+    { key: 'services', n: '04', name: 'Onyx Services', href: '/services', img: PX(7594479), alt: 'Laptop and notebook on a desk', blurb: 'Website design and graphic design: logos, flyers and brand graphics for your business.', cta: 'See our services →' }
 
   ];
 
@@ -376,7 +376,7 @@
         <a href="/shop"${cur(path === '/shop')}>Shop</a>
         <a href="/books"${cur(path === '/books')}>Books</a>
         <a href="/services"${cur(path === '/services' || path === '/start-project')}>Services</a>
-        <a href="/consultation"${cur(path === '/consultation')}>Consultation</a>
+        <a href="/consultation"${cur(path === '/consultation')}>Speak to Onyx</a>
         <a href="/about"${cur(path === '/about')}>About us</a>
         <a href="/contact"${cur(path === '/contact')}>Contact us</a>
       </nav>

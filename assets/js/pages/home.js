@@ -4,14 +4,14 @@
   /* welcome typewriter */
   (function () {
     const el = $('#tw'); if (!el) return;
-    const lines = ['Welcome to Shop With Onyx', 'Books worth keeping.', 'Beauty you’ll love.', 'Advice that helps you grow.'];
+    const lines = ['Welcome to Shop With Onyx', 'Onyx Books', 'Onyx Store', 'Speak to Onyx', 'Onyx Services'];
     if (reduced) { el.textContent = lines[0]; return; }
     let li = 0, ci = 0, del = false;
     (function tick() {
       const t = lines[li];
       ci += del ? -1 : 1; el.textContent = t.slice(0, ci);
       let wait = del ? 35 : 75;
-      if (!del && ci === t.length) { del = true; wait = li === 0 ? 3200 : 2200; }
+      if (!del && ci === t.length) { del = true; wait = li === 0 ? 3200 : 1800; }
       else if (del && ci === 0) { del = false; li = (li + 1) % lines.length; wait = 400; }
       setTimeout(tick, wait);
     })();
