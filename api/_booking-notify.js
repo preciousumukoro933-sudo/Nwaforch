@@ -3,7 +3,7 @@
 // Each item is sent once; if an email fails it is released and retried on the next run.
 import crypto from 'node:crypto';
 import { send, env } from './_lib.js';
-import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
+import { sendMail, layout, rows, h, ROUTE, TEAM, contactRoute, mailReady } from './_mail.js';
 import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
@@ -26,21 +26,21 @@ export async function sendPending(req) {
   for (const k of bookings) {
     const when = `${k.slot_local} (${String(k.timezone).replace('_', ' ')} time)`;
     const detail = rows([['Reference', k.reference], ['Session', k.service], ['Length', k.minutes ? `${k.minutes} minutes` : ''], ['Requested time', when], ['Name', k.name], ['Email', k.email], ['Phone', k.phone], ['Notes', k.notes]]);
-    const m = await sendMail({ to: PROJECT_TO, replyTo: k.email, subject: `📅 New consultation request ${k.reference}: ${k.service}`,
+    const m = await sendMail({ to: ROUTE.booking, replyTo: k.email, subject: `📅 New consultation request ${k.reference}: ${k.service}`,
       html: layout('New consultation request', `${detail}${btn(base + '/admin#bookings', 'Open in admin')}<p style="font-size:13px;color:#6B5D64">Reply to this email to confirm the time, price and how you’ll meet (call, video or in person).</p>`) });
     if (!m.ok) { failed++; await release('booking', k.id); continue; }
     sent++;
-    await sendMail({ to: k.email, replyTo: PROJECT_TO[0], subject: `We’ve received your consultation request (${k.reference})`,
+    await sendMail({ to: k.email, replyTo: TEAM.info, subject: `We’ve received your consultation request (${k.reference})`,
       html: layout('Thank you! Your request is in.', `<p style="font-size:15px;line-height:1.6">Hi ${h(String(k.name).split(' ')[0])}, thanks for booking a <b>${h(k.service)}</b>. We’ll confirm your appointment, the price and how we’ll meet by email soon.</p>${detail}`) });
   }
 
   for (const c of messages) {
     const detail = rows([['Topic', c.topic], ['Name', c.name], ['Email', c.email], ['Message', c.message]]);
-    const m = await sendMail({ to: PROJECT_TO, replyTo: c.email, subject: `✉️ New message from ${c.name}${c.topic ? ': ' + c.topic : ''}`,
+    const m = await sendMail({ to: contactRoute(c.topic), replyTo: c.email, subject: `✉️ New message from ${c.name}${c.topic ? ': ' + c.topic : ''}`,
       html: layout('New message from the website', `${detail}${btn(base + '/admin#messages', 'Open in admin')}<p style="font-size:13px;color:#6B5D64">Reply to this email to answer the customer directly.</p>`) });
     if (!m.ok) { failed++; await release('message', c.id); continue; }
     sent++;
-    await sendMail({ to: c.email, replyTo: PROJECT_TO[0], subject: 'We’ve received your message',
+    await sendMail({ to: c.email, replyTo: contactRoute(c.topic)[2] || TEAM.info, subject: 'We’ve received your message',
       html: layout('Thank you for your message', `<p style="font-size:15px;line-height:1.6">Hi ${h(String(c.name).split(' ')[0])}, thanks for reaching out to Shop With Onyx. We’ve got your message and will reply by email soon.</p>${detail}`) });
   }
   return { ok: true, sent, failed };

@@ -3,8 +3,7 @@
 //   SMTP_USER    Brevo SMTP login (looks like xxxx@smtp-brevo.com)
 //   SMTP_PASS    Brevo SMTP key
 //   MAIL_FROM    the verified Brevo sender email (default preciousumukoro933@gmail.com)
-//   ORDER_EMAILS   who gets new-order alerts, comma separated (default preciousumukoro933@gmail.com)
-//   PROJECT_EMAILS optional: who gets project requests and bookings (default: same people as ORDER_EMAILS)
+//   Who receives which alert is set in ROUTE below (ORDER_EMAILS / PROJECT_EMAILS are no longer used).
 import nodemailer from 'nodemailer';
 import { env } from './_lib.js';
 
@@ -15,8 +14,26 @@ const dom = v => ((String(v).match(/@([^>\s]+)/) || [])[1] || '').toLowerCase();
 const FROM = (/@/.test(LOGIN) && dom(LOGIN) !== dom(env('MAIL_FROM') || '') && !/brevo/.test(LOGIN))
   ? LOGIN
   : (env('MAIL_FROM') || 'preciousumukoro933@gmail.com');
-export const ORDER_TO = (env('ORDER_EMAILS') || 'preciousumukoro933@gmail.com,chachaonyx@gmail.com').split(',').map(s => s.trim()).filter(Boolean);
-export const PROJECT_TO = env('PROJECT_EMAILS') ? env('PROJECT_EMAILS').split(',').map(s => s.trim()).filter(Boolean) : ORDER_TO;
+// Who gets which email (all business inboxes are on Zoho). info@ and admin@ see everything.
+const D = '@shopwithonyx.com';
+export const TEAM = { info: 'info' + D, admin: 'admin' + D, sales: 'sales' + D, support: 'support' + D };
+const ALL = [TEAM.info, TEAM.admin];
+export const ROUTE = {
+  order: [...ALL, TEAM.sales],      // orders, pre-orders, product questions
+  support: [...ALL, TEAM.support],  // "talk to us", website and design work (IT)
+  booking: [...ALL]                 // Speak to Onyx (consultation) bookings
+};
+// Contact form topic -> inboxes
+const SALES_TOPICS = /order|book|hair|beauty|lace|fabric|product|bag|shoe/i;
+export function contactRoute(topic) {
+  const t = String(topic || '');
+  if (/consult|speak to onyx/i.test(t)) return ROUTE.booking;
+  if (/website|design|service/i.test(t)) return ROUTE.support;
+  if (SALES_TOPICS.test(t)) return ROUTE.order;
+  return ROUTE.support;
+}
+export const ORDER_TO = ROUTE.order;
+export const PROJECT_TO = ROUTE.support;
 
 let tx = null;
 function transport() {

@@ -1,6 +1,6 @@
 // Admin: email the customer about an order update (status, total, delivery fee, payment instructions).
 import { send, readJson } from './_lib.js';
-import { sendMail, layout, rows, h, ORDER_TO, mailReady } from './_mail.js';
+import { sendMail, layout, rows, h, ORDER_TO, TEAM, mailReady } from './_mail.js';
 import { requireAdmin, siteUrl } from './_admin.js';
 
 const money = (n, c) => n === null || n === undefined ? 'Price on request' : (c === 'GBP' ? '£' : '₦') + Number(n).toLocaleString('en-GB', { maximumFractionDigits: 2 });
@@ -47,6 +47,6 @@ export default async function handler(req, res) {
     <p style="margin:20px 0 0"><a href="${siteUrl(req)}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my order</a></p>
     <p style="font-size:13px;color:#6B5D64">Questions? Just reply to this email.</p>`);
   if (!mailReady()) return send(res, 200, { emailed: false, error: 'Email isn’t set up yet (SMTP settings in Vercel)' });
-  const m = await sendMail({ to: o.email, replyTo: ORDER_TO[0], subject: `${title}: ${o.order_number}`, html });
+  const m = await sendMail({ to: o.email, replyTo: TEAM.sales, subject: `${title}: ${o.order_number}`, html });
   return send(res, 200, { emailed: !!m.ok, error: m.error || undefined });
 }

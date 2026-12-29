@@ -1,6 +1,6 @@
 // Admin: email a quote to the client with a link to view and accept it.
 import { send, readJson } from './_lib.js';
-import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
+import { sendMail, layout, rows, h, PROJECT_TO, TEAM, mailReady } from './_mail.js';
 import { requireAdmin, siteUrl } from './_admin.js';
 
 const SVC = { website: 'Website', design: 'Graphic design', both: 'Website + graphic design' };
@@ -22,6 +22,6 @@ export default async function handler(req, res) {
     <p style="margin:22px 0 8px"><a href="${link}" style="background:#C8175D;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">View &amp; accept quote</a></p>
     <p style="font-size:13px;color:#6B5D64">Have questions or want changes? Just reply to this email. Once you accept, we’ll send the next steps and payment details.</p>`);
   if (!mailReady()) return send(res, 200, { emailed: false, error: 'Email isn’t set up yet (SMTP settings in Vercel)' });
-  const m = await sendMail({ to: p.email, replyTo: PROJECT_TO[0], subject: `Your quote from Shop With Onyx (${p.reference})`, html });
+  const m = await sendMail({ to: p.email, replyTo: TEAM.support, subject: `Your quote from Shop With Onyx (${p.reference})`, html });
   return send(res, 200, { emailed: !!m.ok, error: m.error || undefined });
 }

@@ -2,7 +2,7 @@
 // Stops for an order once the admin changes its status, ticks "Customer replied", or turns follow-ups off.
 import crypto from 'node:crypto';
 import { send, env } from './_lib.js';
-import { sendMail, layout, h, ORDER_TO, mailReady } from './_mail.js';
+import { sendMail, layout, h, ORDER_TO, TEAM, mailReady } from './_mail.js';
 import { SB_URL, SB_KEY, siteUrl } from './_admin.js';
 import { sendPending } from './_booking-notify.js';
 
@@ -34,7 +34,7 @@ export default async function followups(req, res) {
       ${o.items ? `<p style="font-size:14px;line-height:1.6;background:#FFF4F6;border-radius:10px;padding:12px 14px"><b>Your order ${h(o.order_number)}</b><br>${h(o.items)}</p>` : ''}
       <p style="margin:20px 0 0"><a href="${site}/account#orders" style="background:#C8175D;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View my order</a></p>
       <p style="font-size:13px;color:#6B5D64">You can simply reply to this email.</p>`);
-    const m = await sendMail({ to: o.email, replyTo: ORDER_TO[0], subject: `${title} (${o.order_number})`, html });
+    const m = await sendMail({ to: o.email, replyTo: TEAM.sales, subject: `${title} (${o.order_number})`, html });
     if (m.ok) sent++;
   }
   return send(res, 200, { ok: true, due: due.length, sent, pending });

@@ -1,7 +1,7 @@
 // Places an order (no card payment yet): saves it in the database for the signed-in customer,
-// then emails the shop (ORDER_EMAILS) and a confirmation to the customer.
+// then emails the shop (info@, admin@, sales@) and a confirmation to the customer.
 import { send, readJson, env } from './_lib.js';
-import { sendMail, layout, rows, h, ORDER_TO, mailReady } from './_mail.js';
+import { sendMail, layout, rows, h, ORDER_TO, TEAM, mailReady } from './_mail.js';
 import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
     } catch {}
   }
   const customer = sendMail({
-    to: o.email, replyTo: ORDER_TO[0],
+    to: o.email, replyTo: TEAM.sales,
     subject: o.is_preorder ? `Your pre-order is confirmed (${o.order_number})` : `We’ve received your order ${o.order_number}`,
     html: layout(o.is_preorder ? 'You’re on the list! 📚' : 'Thank you for your order!', `${o.is_preorder
       ? `<p style="font-size:15px;line-height:1.6">Hi ${h(o.name.split(' ')[0])}, thank you for pre-ordering! Your pre-order <b>${h(o.order_number)}</b> is confirmed, and you’ll be <b>among the first to receive the book</b> as soon as it’s published.</p><p style="font-size:15px;line-height:1.6">You haven’t been charged anything. We’ll email you about the price, delivery and how to pay before the launch.</p>`

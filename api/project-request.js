@@ -1,7 +1,7 @@
 // Website & graphic design project requests: saves the brief, emails the team (PROJECT_EMAILS)
 // and sends the client a confirmation with their reference number.
 import { send, readJson, env } from './_lib.js';
-import { sendMail, layout, rows, h, PROJECT_TO, mailReady } from './_mail.js';
+import { sendMail, layout, rows, h, PROJECT_TO, TEAM, mailReady } from './_mail.js';
 import { pushNow } from './_push.js';
 
 const SB_URL = env('SUPABASE_URL') || 'https://ajuvjnlvlefvkeygrhjr.supabase.co';
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
       <p style="font-size:13px;color:#6B5D64">Reply to this email to contact the client directly.</p>`)
   });
   const client = sendMail({
-    to: payload.email, replyTo: PROJECT_TO[0],
+    to: payload.email, replyTo: TEAM.support,
     subject: `We’ve received your project request (${ref})`,
     html: layout('Thank you! We’ve got your request.', `<p style="font-size:15px;line-height:1.6">Hi ${h(String(payload.name).split(' ')[0])}, thanks for telling us about your ${h(SVC[payload.service].toLowerCase())} project. Your reference is <b>${h(ref)}</b>.</p>
       <p style="font-size:15px;line-height:1.6">We’ll look at your details and get back to you soon with any questions and a price. Once you’re happy with the price, we’ll get to work.</p>${detail}`)

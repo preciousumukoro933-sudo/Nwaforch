@@ -1,6 +1,6 @@
 (function () {
   const { $, $$, esc, sb, settings, auth } = SWO;
-  const TOPICS = ['An order', 'Books', 'Hair & beauty products', 'Lace & fabrics', 'Consultation', 'Website or design services', 'Something else'];
+  const TOPICS = ['An order', 'Books', 'Hair & beauty products', 'Lace & fabrics', 'Speak to Onyx', 'Website or design services', 'Something else'];
   const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
   const fmtPhone = d => d.startsWith('234') && d.length === 13 ? `+234 ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}` : '+' + d;
   const handle = u => { try { return '@' + new URL(u).pathname.replace(/^\/@?|\/$/g, ''); } catch { return 'Follow us'; } };
