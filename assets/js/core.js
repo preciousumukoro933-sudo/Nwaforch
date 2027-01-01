@@ -541,7 +541,40 @@
     paintCounts(); bindCards(document.body);
     auth.ready().then(s => { const a = $('#acctBtn'); if (a) a.setAttribute('aria-label', s ? 'My account' : 'Sign in'); });
     indexProducts().catch(() => {});
-    initReveal(); initParallax(); initRails(); initPWA(); initChat(); auth.ready().then(checkAdmin).catch(() => {}); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee); initI18n();
+    initReveal(); initParallax(); initRails(); initPWA(); initChat(); auth.ready().then(checkAdmin).catch(() => {}); initTracking(); initTapRipple(); $$('.hero, [data-ripple]').forEach(initRipple); $$('.marquee').forEach(initMarquee); initI18n(); initUnveil();
+  }
+
+  /* ---------- launch unveil: the site is wrapped like a gift; everyone unwraps it once (Jan 2027) ---------- */
+  function initUnveil() {
+    const KEY = 'swo_unveiled_2027', END = Date.parse('2027-02-01T00:00:00Z');
+    try { if (localStorage.getItem(KEY) || Date.now() > END) return; } catch (e) { return; }
+    if (/^\/(admin|checkout|reset|auth)/.test(location.pathname)) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ov = document.createElement('div'); ov.className = 'unveil'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Welcome to Shop With Onyx');
+    ov.innerHTML = `<div class="uv-half uv-l"></div><div class="uv-half uv-r"></div>
+      <i class="uv-rib uv-v"></i><i class="uv-rib uv-h"></i>
+      <button class="uv-bow" type="button" aria-label="Unwrap the website"><i class="uv-loop a"></i><i class="uv-loop b"></i><i class="uv-tail a"></i><i class="uv-tail b"></i><i class="uv-knot"></i></button>
+      <div class="uv-text"><img src="/assets/img/brand/mark.png" alt="" width="64" height="62"><p class="uv-k">It's here</p><h2>Welcome to the new<br>Shop With Onyx</h2><p class="uv-s">Books, hair, clothes, consultation and services, all in one place.</p></div><button class="uv-go" type="button">Tap to unwrap</button><button class="uv-skip" type="button">Skip</button>`;
+    document.body.appendChild(ov); document.documentElement.classList.add('uv-lock');
+    requestAnimationFrame(() => ov.classList.add('in'));
+    let done = false;
+    const open = () => {
+      if (done) return; done = true;
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      if (still) { ov.classList.add('fade'); } else { ov.classList.add('open'); confetti(ov); }
+      setTimeout(() => { ov.remove(); document.documentElement.classList.remove('uv-lock'); }, still ? 450 : 2300);
+    };
+    ov.querySelector('.uv-bow').onclick = open; ov.querySelector('.uv-go').onclick = open;
+    ov.querySelector('.uv-skip').onclick = () => { done = true; try { localStorage.setItem(KEY, '1'); } catch (e) {} ov.classList.add('fade'); setTimeout(() => { ov.remove(); document.documentElement.classList.remove('uv-lock'); }, 450); };
+    addEventListener('keydown', function k(e) { if (e.key === 'Escape' && !done) { ov.querySelector('.uv-skip').click(); removeEventListener('keydown', k); } });
+    setTimeout(() => ov.querySelector('.uv-go') && ov.querySelector('.uv-go').focus({ preventScroll: true }), 700);
+    function confetti(host) {
+      const cols = ['#D2B47C', '#A8844C', '#C8175D', '#FFFFFF', '#F6F2EC'];
+      for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.className = 'uv-cf';
+        const a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 420;
+        c.style.cssText = `background:${cols[i % cols.length]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 120}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .15}s;width:${6 + Math.random() * 8}px;height:${8 + Math.random() * 10}px`;
+        host.appendChild(c); }
+    }
   }
 
   /* ---------- installable web app ---------- */
