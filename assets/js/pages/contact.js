@@ -34,6 +34,8 @@
     if (!/^\S+@\S+\.\S+$/.test(email)) return (out.className = 'form-msg err full', out.textContent = 'Please enter a valid email address.');
     if (message.length < 5) return (out.className = 'form-msg err full', out.textContent = 'Please write your message.');
     const btn = e.target.querySelector('[type=submit]'); btn.classList.add('is-busy');
+    // the hidden field only a bot fills, or a form sent within 3 seconds of opening the page
+    if ((($('#cWeb') || {}).value || Date.now() - T0 < 3000) && SWO.flagBot) SWO.flagBot('contact-trap');
     const { error } = await sb.from('contact_messages').insert({ name, email, topic: $('#cTopic').value, message, hp: ($('#cWeb') || {}).value || null, t_ms: Date.now() - T0 });
     if (!error) await fetch('/api/notify?a=message', { method: 'POST', keepalive: true }).catch(() => {});
     btn.classList.remove('is-busy');

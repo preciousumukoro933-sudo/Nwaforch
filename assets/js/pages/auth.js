@@ -65,7 +65,7 @@
   const rateMsg = m => /rate|seconds|security purposes/i.test(m) ? 'Please wait a minute before asking for another code.' : m;
 
   /* ---- sign in ---- */
-  let email = '';
+  let email = ''; const fails = [];
   $('#inForm').onsubmit = async e => {
     e.preventDefault(); const m = $('#inMsg'); const em = $('#inEmail').value.trim().toLowerCase(), pw = $('#inPw').value;
     if (!validEmail(em)) return say(m, 'Please enter a valid email address.');
@@ -73,6 +73,8 @@
     busy(e.target, true); const { error } = await sb.auth.signInWithPassword({ email: em, password: pw }); busy(e.target, false);
     if (!error) { toast('Welcome back.'); return location.replace(next); }
     if (/not confirmed/i.test(error.message)) { email = em; await sb.auth.resend({ type: 'signup', email }); return openVerify('Your email isn’t verified yet. We’ve sent a new code to'); }
+    // three wrong passwords inside 20 seconds is a script, not a person
+    fails.push(Date.now()); while (fails.length && Date.now() - fails[0] > 20000) fails.shift(); if (fails.length >= 3 && SWO.flagBot) SWO.flagBot('login-burst');
     say(m, /invalid/i.test(error.message) ? 'Incorrect email or password.' : error.message);
   };
 

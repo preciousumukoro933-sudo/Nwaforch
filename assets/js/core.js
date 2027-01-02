@@ -961,6 +961,8 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  window.SWO = { searchProducts, COUNTRIES, countryBy, geo, rates, fmtCur, isLocalOnly, hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
+  // a page that sees bot behaviour marks this browser's visitor id, so the dashboard leaves it out of the counts
+  const flagBot = reason => { try { const v = localStorage.getItem('swo_vid'); if (v) sb.rpc('flag_bot', { p_visitor: v, p_reason: reason }).then(() => {}, () => {}); } catch {} };
+  window.SWO = { flagBot, searchProducts, COUNTRIES, countryBy, geo, rates, fmtCur, isLocalOnly, hasSizes, waNumber, CFG, sb, $, $$, esc, store, PX, DIVISIONS, photo, money, priceOf, stockOf, hasVariants, get currency() { return currency; }, setCurrency, loadProducts, indexProducts, settings, availability, art, priceHTML, cardHTML, skeletonCards, buyBlock, initMarquee, orderBtn, orderText, waLink, get waNum() { return waNum; }, cart, wish, auth, recent, toast, quickView, initReveal, initRails, on, emit, ICON, openLayer, closeLayer, reduced, isNew };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
